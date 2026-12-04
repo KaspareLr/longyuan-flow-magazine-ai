@@ -204,7 +204,7 @@ body.issue-directory-open { overflow:hidden; }
   .qikan-mobile-ready .magazines-home-issue { padding-block:4px; }
 }
 
-.qikan-mobile-search,.qikan-chat-back,.qikan-header-directory,.kx-label-short,.qikan-member-icon { display:none; }
+.qikan-mobile-search,.qikan-chat-back,.qikan-header-directory,.kx-label-short { display:none; }
 body .qikan-nav .qikan-header-directory { display:none; }
 
 @media(max-width:760px) {
@@ -218,8 +218,7 @@ body .qikan-nav .qikan-header-directory { display:none; }
     min-height:32px;
     padding-inline:8px 12px;
   }
-  .qikan-mobile-ready .qikan-nav-member::before { display:none; }
-  .qikan-mobile-ready .qikan-member-icon { display:inline-block; font-size:16px; }
+  .qikan-mobile-ready .qikan-nav .qikan-member-icon { width:16px; height:16px; font-size:16px; }
   .qikan-mobile-ready :is(.qikan-mobile-search,.qikan-chat-back,.qikan-header-directory) {
     place-items:center;
     flex:none;

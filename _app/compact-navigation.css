@@ -119,9 +119,8 @@ body > :is(.site-header,.topbar) > .qikan-nav .qikan-nav-account :is(.login,.nav
   background:#f0f5ff;color:#2f54eb;font:700 14px/20px Figtree,"PingFang SC",sans-serif;
   text-decoration:none;white-space:nowrap;
 }
-.qikan-nav .qikan-nav-member::before {
-  content:"";width:24px;height:24px;flex:none;
-  background:url("assets/navigation/membership.svg") center no-repeat;
+.qikan-nav .qikan-member-icon {
+  display:grid;place-items:center;flex:none;width:24px;height:24px;font-size:20px;line-height:1;
 }
 .qikan-nav .qikan-nav-member:hover { background:#e3edff; }
 .qikan-nav .is-signed-in ~ .qikan-nav-member { display:none; }
