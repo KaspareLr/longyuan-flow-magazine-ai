@@ -1,0 +1,545 @@
+.qikan-mobile-nav { display:none; }
+
+@media(max-width:760px) {
+  body.qikan-mobile-ready {
+    --qikan-gutter:clamp(16px, 4.6vw, 20px);
+    --qikan-nav-space:calc(76px + env(safe-area-inset-bottom));
+  }
+  body.qikan-mobile-browsing { padding-bottom:var(--qikan-nav-space); }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) {
+    align-items:center;
+    gap:8px;
+    box-sizing:border-box;
+    height:auto;
+    min-height:0;
+    padding:calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) > .qikan-nav {
+    width:min(620px, 100%);
+    max-width:100%;
+    flex:0 1 auto;
+    min-height:54px;
+    padding:4px 12px;
+  }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) > .qikan-nav nav { display:none; }
+  body.qikan-mobile-ready .qikan-nav .qikan-nav-account {
+    gap:8px;
+    padding:0;
+    border:0;
+  }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) > .qikan-nav :is(.login,.nav-login) {
+    min-height:44px;
+    min-width:44px;
+    justify-content:center;
+  }
+  body.qikan-mobile-ready .qikan-nav .club-account-name { display:none; }
+  body.qikan-mobile-ready .qikan-nav .club-account-avatar { width:28px; height:28px; }
+  body.qikan-mobile-ready .qikan-nav .dsu-avatar-meter .club-account-avatar { width:22px; height:22px; }
+  body.qikan-mobile-ready > .site-header > .portal-back:not([hidden]) {
+    position:static;
+    transform:none;
+    width:44px;
+    height:44px;
+    min-width:44px;
+    margin:0;
+  }
+
+  .qikan-mobile-nav:not([hidden]) {
+    position:fixed;
+    z-index:110;
+    inset:auto max(8px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:2px;
+    box-sizing:border-box;
+    width:min(340px, calc(100% - 40px));
+    margin-inline:auto;
+    padding:4px;
+    border:1px solid #fff;
+    border-radius:999px;
+    background:#ffffffed;
+    backdrop-filter:blur(20px);
+    box-shadow:0 4px 24px #1319211a;
+  }
+  .qikan-mobile-nav > a {
+    display:grid;
+    justify-items:center;
+    align-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:48px;
+    border-radius:999px;
+    color:#606266;
+    font:500 11px/16px Figtree,"PingFang SC",sans-serif;
+    text-decoration:none;
+  }
+  .qikan-mobile-nav .iconfont { font-size:21px; line-height:24px; }
+  .qikan-mobile-nav > a:is([aria-current="page"],:active) {
+    background:#edf0f3;
+    color:#131921;
+    font-weight:700;
+  }
+  .qikan-mobile-nav > a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+  body.qikan-mobile-ready .pe-chat-reopen {
+    top:auto !important;
+    right:max(16px, env(safe-area-inset-right)) !important;
+    bottom:calc(16px + env(safe-area-inset-bottom)) !important;
+  }
+  body.qikan-mobile-browsing {
+    --qikan-dock-gutter:max(12px, calc((100% - 396px) / 2));
+    --qikan-guide-slot:56px;
+  }
+  body.qikan-mobile-browsing:has(.pe-chat-reopen[aria-expanded="false"]) .qikan-mobile-nav {
+    left:max(var(--qikan-dock-gutter), env(safe-area-inset-left));
+    right:calc(max(var(--qikan-dock-gutter), env(safe-area-inset-right)) + var(--qikan-guide-slot));
+    width:auto;
+    margin:0;
+  }
+  body.qikan-mobile-browsing .pe-chat-reopen {
+    right:max(var(--qikan-dock-gutter), env(safe-area-inset-right)) !important;
+    bottom:calc(17px + env(safe-area-inset-bottom)) !important;
+    width:44px !important;
+    max-width:44px;
+    height:44px !important;
+    padding:0 !important;
+    border-radius:50%;
+  }
+  body.qikan-mobile-browsing .pe-chat-reopen .guide-nudge-copy { display:none; }
+  body.qikan-mobile-ready:is(.issue-preview-page,:has(#portal-main[data-page="article"])) .pe-chat-reopen {
+    bottom:calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  body.qikan-mobile-ready.portal-body:not(.magazine-home) #portal-main {
+    padding-top:var(--qikan-header-offset, 88px);
+  }
+  body.qikan-mobile-ready #portal-main[data-page="article"] {
+    width:calc(100% - 2 * var(--qikan-gutter));
+  }
+  body.issue-preview-page .issue-preview-reader {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr);
+    gap:16px;
+  }
+  body.issue-preview-page .issue-preview-stream { padding-inline:0; min-width:0; }
+  body.issue-preview-page .issue-preview-article {
+    scroll-margin-top:calc(var(--qikan-header-offset, 88px) + 52px);
+  }
+  body.issue-preview-page .issue-directory-toggle {
+    position:sticky;
+    top:var(--qikan-header-offset, 88px);
+    z-index:18;
+    justify-self:start;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    padding:8px 14px;
+    border:1px solid #e4e7ed;
+    border-radius:100px;
+    background:#fff;
+    color:#131921;
+    font:500 14px/20px Figtree,"PingFang SC",sans-serif;
+  }
+  body.issue-preview-page .issue-directory-toggle .iconfont { font-size:20px; }
+  body.issue-preview-page .issue-toc-slot { display:none; }
+  body.issue-preview-page .issue-directory-dialog .portal-toc { display:block; translate:none; }
+}
+
+body.issue-directory-open { overflow:hidden; }
+@media(max-width:760px) {
+  .magazine-home.qikan-mobile-ready .mh-hero {
+    padding-top:var(--qikan-header-offset, 88px);
+  }
+  .magazine-home.qikan-mobile-ready :is(.mh-main,.mh-footer) {
+    width:calc(100% - 2 * var(--qikan-gutter));
+  }
+  .magazine-home.qikan-mobile-ready .mh-section-nav a {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+  }
+  body.issue-preview-page .issue-directory-dialog .reader-toc-article strong {
+    white-space:normal;
+    overflow:visible;
+    display:block;
+    overflow-wrap:anywhere;
+  }
+  body.issue-preview-page .issue-directory-dialog .portal-toc nav .reader-toc-article[aria-current] {
+    background:#edf0f3;
+    color:#131921;
+  }
+}
+
+@media(max-width:760px) {
+  .qikan-mobile-ready .magazines-home-hero {
+    min-height:0;
+    padding:var(--qikan-header-offset, 88px) var(--qikan-gutter) 28px;
+  }
+  .qikan-mobile-ready .magazines-home-feature {
+    grid-template-columns:minmax(0, 1fr);
+    gap:12px;
+  }
+  .qikan-mobile-ready .magazines-home-cover {
+    grid-area:1 / 1;
+    height:clamp(180px, 51vw, 260px);
+    padding-block:8px;
+  }
+  .qikan-mobile-ready .magazines-home-thumbnails {
+    grid-area:3 / 1;
+    flex-direction:row;
+    gap:6px;
+    padding:4px;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .qikan-mobile-ready .magazines-home-thumbnails button {
+    flex:0 0 44px;
+    width:44px;
+    height:48px;
+    padding:5px;
+    border-radius:12px;
+  }
+  .qikan-mobile-ready .magazines-home-thumbnails img { height:34px; max-width:32px; }
+  .qikan-mobile-ready .magazines-home-info { grid-area:2 / 1; gap:16px; }
+  .qikan-mobile-ready .magazines-home-identity h1 { font-size:clamp(28px, 8vw, 36px); line-height:1.25; }
+  .qikan-mobile-ready .magazines-home-issue { padding-block:4px; }
+}
+
+.qikan-mobile-search,.qikan-chat-back,.qikan-header-directory,.kx-label-short,.qikan-member-icon { display:none; }
+body .qikan-nav .qikan-header-directory { display:none; }
+
+@media(max-width:760px) {
+  .qikan-mobile-ready > :is(.club-site-footer,.site-footer,.portal-footer,.mh-footer) { display:none; }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) > .qikan-nav { padding-inline:8px; column-gap:6px; }
+  body.qikan-mobile-ready .qikan-nav .qikan-nav-account { gap:2px; min-width:0; }
+  body.qikan-mobile-ready .qikan-nav .qikan-nav-account:has(.qikan-nav-member) { padding-inline-end:0; }
+  body.qikan-mobile-ready .qikan-nav .qikan-nav-account :is(.login,.nav-login) { min-width:40px; padding-inline:6px; }
+  body.qikan-mobile-ready .qikan-nav .qikan-nav-member {
+    gap:4px;
+    min-height:32px;
+    padding-inline:8px 12px;
+  }
+  .qikan-mobile-ready .qikan-nav-member::before { display:none; }
+  .qikan-mobile-ready .qikan-member-icon { display:inline-block; font-size:16px; }
+  .qikan-mobile-ready :is(.qikan-mobile-search,.qikan-chat-back,.qikan-header-directory) {
+    place-items:center;
+    flex:none;
+    width:44px;
+    min-width:44px;
+    height:44px;
+    padding:0;
+    border:0;
+    border-radius:12px;
+    background:transparent;
+    color:#606266;
+    text-decoration:none;
+    font-size:21px;
+  }
+  .qikan-mobile-ready .qikan-mobile-search {
+    position:relative;
+    display:grid;
+    margin-inline-end:8px;
+    isolation:isolate;
+  }
+  .qikan-mobile-search[aria-current="page"] { color:#131921; }
+  .qikan-mobile-search[aria-current="page"]::before,
+  .qikan-header-directory::before {
+    content:"";
+    position:absolute;
+    inset:6px;
+    z-index:-1;
+    border-radius:50%;
+    background:#edf0f3;
+  }
+  .qikan-mobile-ready:has(> :is(.topbar,.site-header) > :is(.portal-back,.detail-page-back):not([hidden])) .qikan-nav .brand img {
+    width:min(100%, 90px);
+  }
+  body.qikan-mobile-ready > .topbar > .detail-page-back:not([hidden]) { width:44px; min-width:44px; height:44px; }
+  .qikan-mobile-ready:has(> :is(.topbar,.site-header) > :is(.portal-back,.detail-page-back):not([hidden])) :is(.qikan-account-return,.oc-dock-back,.story-back) {
+    display:none;
+  }
+
+  body.qikan-mobile-ready.issue-preview-page .issue-preview-reader > .issue-directory-toggle { display:none; }
+  body.qikan-mobile-ready.issue-preview-page .qikan-header-directory {
+    position:relative;
+    display:grid;
+    place-items:center;
+    min-height:44px;
+    padding:0;
+    border:0;
+    background:transparent;
+    isolation:isolate;
+  }
+  .qikan-header-directory > .iconfont {
+    display:grid;
+    place-items:center;
+    width:24px;
+    height:24px;
+    margin:0;
+    line-height:24px;
+  }
+  body.issue-preview-page .issue-preview-article { scroll-margin-top:var(--qikan-header-offset, 88px); }
+  .issue-preview-page .issue-purchase-entry { width:min(520px, calc(100% - 24px)); justify-content:space-between; }
+  .issue-preview-page .issue-purchase-summary { flex:1; justify-content:space-between; }
+  .issue-preview-page .issue-purchase-entry .button { min-width:88px; }
+
+  .kx-intro h1 > span { display:block; white-space:nowrap; }
+  .kx-label-full { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .kx-label-short { display:inline; }
+  .kx-composer-actions,.kx-composer-tools,.kx-composer-buttons { flex-wrap:nowrap; gap:4px; }
+  .kx-composer-tools { gap:5px; }
+  .kx-composer-tools .kx-pill { min-height:30px; padding:3px 12px; }
+  .kx-composer-tools .kx-toggle { gap:2px; }
+  .kx-composer-tools .kx-toggle .iconfont { font-size:14px; line-height:14px; }
+  #view-kexin .kx-scenes {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:4px;
+    overflow:visible;
+    padding-bottom:0;
+  }
+  #view-kexin .kx-scenes button {
+    display:grid;
+    place-items:center;
+    min-width:0;
+    min-height:36px;
+    padding:4px 2px;
+    border-radius:99px;
+    text-align:center;
+  }
+  #view-kexin .kx-scenes strong { font-size:clamp(11px, 3.4vw, 14px); line-height:18px; white-space:nowrap; }
+  #view-kexin .kx-scenes small { display:none; }
+  #view-kexin .kx-scenes button[aria-selected="true"] { background:#131921; color:#fff; }
+
+  body.qikan-chat-page > .topbar > .qikan-chat-back { display:grid; background:#fff; }
+  .qikan-chat-back .iconfont { transform:rotate(180deg); }
+  body.qikan-chat-page > .topbar > .ai-history-opener {
+    display:grid;
+    position:static;
+    flex:none;
+    width:44px;
+    height:44px;
+    background:#fff;
+  }
+  body.qikan-chat-page .qikan-nav .qikan-nav-member { display:none; }
+  body.qikan-chat-page .ai-workspace { top:calc(var(--qikan-header-offset, 88px) - 16px); }
+  body.qikan-chat-page .ai-history { padding-top:12px; }
+  body.qikan-chat-page .ai-workspace:not(.ai-sidebar-collapsed) .ai-history {
+    width:100%;
+    padding-bottom:max(12px, env(safe-area-inset-bottom));
+    background:#fff;
+    box-shadow:none;
+  }
+  body.qikan-chat-page .ai-workspace:not(.ai-sidebar-collapsed) .ai-main { visibility:hidden; }
+  body.qikan-chat-page .ai-history header button { display:none; }
+  body.qikan-chat-page .ai-history-item > button:first-child { min-height:44px; }
+  body.qikan-chat-page .ai-history footer { display:none; }
+  body.qikan-chat-page .ai-main-header { display:none; }
+  body.qikan-chat-page .ai-scroll { width:100%; margin-inline:0; }
+  body.qikan-chat-page .ai-thread,
+  body.qikan-chat-page .ai-thread:has(.ai-welcome) { padding:16px 12px 20px; width:100%; }
+  body.qikan-chat-page #view-search .ai-composer-area {
+    width:100vw;
+    align-self:center;
+    padding:4px 8px max(8px, env(safe-area-inset-bottom));
+    max-width:none;
+    margin:0;
+  }
+  body.qikan-chat-page #view-search .ai-composer.is-kexin-composer {
+    width:100%;
+    margin-inline:0;
+  }
+  body.qikan-chat-page .ai-research-sources ol { gap:8px; }
+  body.qikan-chat-page .ai-research-sources li > a {
+    box-sizing:border-box;
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:flex-start;
+    gap:2px 8px;
+    width:100%;
+    min-height:44px;
+    padding:8px 10px;
+    border-radius:10px;
+    background:#f5f7fa;
+    white-space:normal;
+  }
+  body.qikan-chat-page .ai-research-sources li > a::before { display:none; }
+  body.qikan-chat-page .ai-research-sources strong { white-space:normal; overflow-wrap:anywhere; }
+
+
+  .qikan-mobile-ready .magazines-home-thumbnails { justify-content:center; overflow:visible; gap:0; }
+  .qikan-mobile-ready .magazines-home-thumbnails button {
+    position:relative;
+    flex:0 0 24px;
+    width:24px;
+    height:32px;
+    padding:0;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .qikan-mobile-ready .magazines-home-thumbnails img { display:none; }
+  .qikan-mobile-ready .magazines-home-thumbnails button::after {
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#909399;
+  }
+  .qikan-mobile-ready .magazines-home-thumbnails button[aria-pressed="true"]::after { width:18px; border-radius:99px; background:#131921; }
+  .qikan-mobile-ready .magazines-home-info,
+  .qikan-mobile-ready .magazines-home-identity { align-items:center; text-align:center; }
+  .qikan-mobile-ready .magazines-home-issue { justify-content:center; flex-wrap:wrap; }
+  .qikan-mobile-ready .magazines-editor-note { align-items:center; gap:16px; text-align:center; }
+  .qikan-mobile-ready .magazines-home-read { width:100%; }
+  .qikan-mobile-ready .magazines-home-progress { flex-wrap:wrap; text-align:start; }
+  .qikan-mobile-ready .magazines-home-join { width:100%; }
+
+  .magazine-home.qikan-mobile-ready .mh-featured-copy {
+    width:100%;
+    box-sizing:border-box;
+    text-align:center;
+    align-items:center;
+    justify-items:center;
+  }
+  .magazine-home.qikan-mobile-ready .mh-featured-copy .mh-latest-stories { margin-inline:0; text-align:start; }
+  .magazine-home.qikan-mobile-ready .mh-featured-copy .mh-latest-story { justify-content:space-between; text-align:start; }
+  .magazine-home.qikan-mobile-ready .mh-featured-copy > .mh-button { width:100%; justify-content:center; }
+  body.qikan-mobile-ready:has(#view-books.active) #app {
+    padding-top:calc(var(--qikan-header-offset, 88px) - 16px);
+  }
+  .qikan-mobile-ready .books-home-actions .books-home-read {
+    width:min(100%, 360px);
+    justify-self:center;
+    align-self:center;
+    margin-inline:auto;
+    text-align:center;
+  }
+  .qikan-mobile-ready .books-library-heading { flex-direction:column; align-items:flex-start; gap:16px; }
+  .qikan-mobile-ready .books-library-filters { width:100%; flex-wrap:wrap; overflow:visible; gap:8px; }
+
+  body.qikan-mobile-ready #portal-main[data-page="me"]:has(.qikan-account) {
+    padding-top:var(--qikan-header-offset, 88px);
+    padding-bottom:24px;
+  }
+  .qikan-account-hub .qikan-account-stats { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .qikan-account-hub .qikan-account-stats > div { grid-column:auto; background:#fff; }
+  .qikan-account-hub .qikan-account-stats > div:nth-child(-n+2) { display:none; }
+  .qikan-account[data-account-tab="overview"] .portal-account { display:none; }
+  .qikan-account-links { display:grid; padding:4px 14px; border-radius:16px; background:#fff; }
+  .qikan-account-links .qikan-account-member { padding:13px 2px; background:transparent; color:#131921; border-radius:0; }
+  .qikan-account-links .qikan-account-member + .qikan-account-member { border-top:1px solid #edf0f3; }
+  .qikan-account-links .qikan-account-member > i { font-size:19px; }
+  html:has(body.qikan-mobile-ready .qikan-account[data-account-tab="overview"]),
+  body.qikan-mobile-ready:has(.qikan-account[data-account-tab="overview"]) {
+    min-height:100dvh;
+    background:#f5f7fa;
+  }
+  body.qikan-mobile-ready #portal-main[data-page="me"]:has(.qikan-account[data-account-tab="overview"]) {
+    --account-bottom:calc(16px + env(safe-area-inset-bottom));
+    box-sizing:border-box;
+    min-height:100dvh;
+    padding-bottom:var(--account-bottom);
+  }
+  .qikan-account-hub {
+    display:flex;
+    flex-direction:column;
+    min-height:calc(100dvh - var(--qikan-header-offset, 88px) - var(--account-bottom, 16px));
+  }
+  .qikan-account-hub .qikan-account-logout { min-height:48px; margin-top:auto; color:#a32929; }
+  body.qikan-mobile-ready:has(.qikan-account[data-account-tab="overview"]) .pe-chat-reopen {
+    bottom:calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  .qikan-reading-tabs {
+    display:grid;
+    grid-template-columns:repeat(5, minmax(0, 1fr));
+    gap:4px;
+  }
+  .qikan-reading-tabs button {
+    min-width:0;
+    min-height:44px;
+    padding-inline:2px;
+    font-size:clamp(11px, 3.3vw, 14px);
+    white-space:nowrap;
+  }
+}
+
+@media(max-width:760px) {
+  html body:has(.qikan-guide-dialog[open]) { overflow:hidden; }
+  .qikan-guide-dialog {
+    position:fixed;
+    inset:0;
+    width:100%;
+    max-width:none;
+    height:100dvh;
+    max-height:none;
+    margin:0;
+    padding:0;
+    border:0;
+    background:#fff;
+  }
+  html body.qikan-mobile-ready .qikan-guide-dialog[open] > .pe-chat {
+    position:fixed !important;
+    inset:0 !important;
+    box-sizing:border-box;
+    width:100% !important;
+    max-width:none !important;
+    height:100dvh !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border:0 !important;
+    border-radius:0 !important;
+    background:#fff;
+    transform:none !important;
+  }
+  html body.qikan-mobile-ready .qikan-guide-dialog .pe-chat-messages {
+    box-sizing:border-box;
+    padding-inline:12px;
+  }
+  html body.qikan-mobile-ready .qikan-guide-dialog .pe-chat-toggle {
+    display:inline-grid !important;
+    place-items:center;
+    min-width:44px;
+    min-height:44px;
+  }
+}
+
+@media(max-width:760px) {
+  body.qikan-mobile-ready > :is(.site-header,.topbar) { flex-wrap:nowrap; }
+  body.qikan-mobile-ready > :is(.site-header,.topbar) > .qikan-nav .qikan-nav-member::after {
+    content:"";
+    position:absolute;
+    inset:-6px 0;
+  }
+  .qikan-mobile-ready .qikan-nav-member { position:relative; }
+  body.qikan-mobile-ready.qikan-chat-page > .topbar { display:flex; }
+  .qikan-chat-back { pointer-events:auto; }
+  body.qikan-mobile-ready #view-kexin.kx-home { width:100%; padding-top:24px; }
+  body.qikan-chat-page .ai-main { width:100%; max-width:none; margin:0; padding:0; }
+
+}
+
+.qikan-mobile-search > span {
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+@media(max-width:360px) {
+  body.qikan-mobile-ready.issue-preview-page .qikan-nav-member { display:none; }
+  .kx-composer-tools { gap:3px; }
+  .kx-composer-tools .kx-pill { padding-inline:8px; }
+  body.qikan-mobile-ready #view-kexin.kx-home {
+    width:calc(100% + 16px);
+    margin-inline:-8px;
+  }
+  body.qikan-mobile-ready .kx-home .kx-composer,
+  body.qikan-chat-page #view-search .ai-composer.is-kexin-composer {
+    padding-inline:6px;
+  }
+}

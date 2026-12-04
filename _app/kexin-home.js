@@ -61,9 +61,9 @@
         <article class="kx-question">
           <div class="kx-question-copy">
             <h4>${question}</h4><p>${desc}</p>
-            <div class="kx-chips">${chips(sources.split('、'))}</div>
           </div>
           <div class="kx-question-foot">
+            <div class="kx-chips">${chips(sources.split('、'))}</div>
             <button class="kx-question-action" type="button" data-kexin-question="${i}" aria-label="用可信分析：${question}">${arrow}</button>
           </div>
         </article>`).join('')}</div>`;
@@ -131,8 +131,9 @@
         other.elements.mode.value = composer.elements.mode.value;
         other.elements.knowledge.checked = composer.elements.knowledge.checked;
         other.elements.webSearch.checked = composer.elements.webSearch.checked;
-        other.querySelector('[data-kexin-mode-trigger]').textContent =
-          other.querySelector('.kx-mode-options :checked').labels[0].querySelector('strong').textContent;
+        const mode = other.querySelector('.kx-mode-options :checked').labels[0].querySelector('strong').textContent;
+        const button = other.querySelector('[data-kexin-mode-trigger]');
+        button.textContent = mode;
       }
       status.textContent = chatStatus.textContent = '';
     });

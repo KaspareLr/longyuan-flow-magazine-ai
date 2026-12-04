@@ -43,20 +43,11 @@ body:has(#view-kexin.active) { background: #fff; }
   white-space:nowrap;
   cursor:pointer;
 }
-.kx-composer-tools .kx-toggle { position:relative; padding-inline-start:6px; }
+.kx-composer-tools .kx-toggle { position:relative; }
 .kx-toggle input,.kx-mode-options input { position:absolute; opacity:0; }
-.kx-toggle-track {
-  display:flex;
-  align-items:center;
-  width:34px;
-  height:20px;
-  padding:0 3px;
-  border-radius:999px;
-  background:#909399;
-}
-.kx-toggle-track::after { content:""; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0f172a29; }
-.kx-toggle input:checked + .kx-toggle-track { justify-content:flex-end; background:#17191d; }
-.kx-toggle input:focus-visible + .kx-toggle-track { outline:2px solid #2766bd; outline-offset:2px; }
+.kx-composer-tools .kx-toggle .iconfont { font-size:16px; line-height:16px; }
+.kx-composer-tools .kx-toggle:has(input:checked) { background:#e8eeff; color:#274bcc; }
+.kx-composer-tools .kx-toggle:has(input:focus-visible) { outline:2px solid #2766bd; outline-offset:2px; }
 .kx-mode-picker { position:relative; }
 .kx-mode-options {
   position:absolute;
@@ -99,7 +90,7 @@ body:has(#view-kexin.active) { background: #fff; }
 
 .kx-research { display:grid; gap:40px; margin-top:clamp(56px,7vw,100px); }
 .kx-research h2 { display:flex; align-items:center; justify-content:center; gap:8px; margin:0; text-align:center; font:700 32px/40px var(--serif); }
-.kx-laurel { display:block; flex:none; mask:url(https://kasparelr.github.io/agentui-shared-images/objects/1a/1a22569264c804430176ff4e4a76180d0993e553c09694c6dd129a60bac1e73c.svg) center no-repeat; }
+.kx-laurel { display:block; flex:none; mask:url(assets/kexin-laurel-mask.svg) center no-repeat; }
 .kx-laurel-right { transform:scaleX(-1); }
 
 .kx-scenes { display:flex; gap:20px; overflow-x:auto; padding-bottom:6px; align-items:stretch; }
@@ -139,10 +130,10 @@ body:has(#view-kexin.active) { background: #fff; }
 }
 .kx-question-copy { display:grid; gap:10px; }
 .kx-question-copy::before { content:""; width:32px; height:2px; background:#131921; }
-.kx-question-copy .kx-chips { padding-block:20px; }
 .kx-question h4 { margin:0; font:700 20px/32px var(--serif); }
 .kx-question p { margin:0; color:#606266; font-size:14px; line-height:20px; }
-.kx-question-foot { justify-content:flex-end; margin-top:auto; }
+.kx-question-foot { flex-wrap:nowrap; justify-content:space-between; margin-top:auto; padding-top:12px; }
+.kx-question-foot .kx-chips { min-width:0; }
 .kx-question-foot .kx-question-action {
   display:grid;
   place-items:center;
@@ -174,7 +165,7 @@ body:has(#view-kexin.active) { background: #fff; }
   .kx-research h2 { font-size:clamp(22px,8vw,32px); }
   .kx-scene-intro { padding-top:24px; }
   .kx-scene-intro h3 { font-size:32px; line-height:40px; }
-  .kx-question-foot { margin-top:12px; }
+
 }
 
 .kx-composer-buttons .iconfont { font-size:24px; line-height:1; }
@@ -192,3 +183,15 @@ body:has(#view-kexin.active) { background: #fff; }
   border-radius:12px;
 }
 .ai-composer.is-kexin-composer .kx-composer-buttons .kx-send { background:#020617; color:#fff; }
+
+.kx-home .kx-composer-buttons .kx-send,
+.ai-composer.is-kexin-composer .kx-composer-buttons .kx-send {
+  padding:0;
+}
+.kx-composer-buttons .kx-send > .iconfont {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  margin:0;
+}

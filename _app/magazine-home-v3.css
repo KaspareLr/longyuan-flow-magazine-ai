@@ -172,6 +172,7 @@ body.magazine-home{background:#f3f6fa}
  .magazine-home #picks,.magazine-home #archive{padding-top:56px}
  .magazine-home .mh-featured-issue{grid-template-columns:minmax(0,1fr)}
  .magazine-home .mh-featured-issue .mh-latest-cover{grid-row:1;width:min(100%,220px);margin-top:24px}
+ .magazine-home .mh-featured-issue .mh-latest-cover img{height:auto;object-fit:contain}
 }
 
 /* The large illustration sets the desktop grid height. */

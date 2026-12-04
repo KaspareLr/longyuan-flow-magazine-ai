@@ -83,13 +83,13 @@ body:has(#view-books.active),#view-books{background:#fff}
 .books-library :is(a,button):focus-visible{outline:2px solid rgba(255,255,255,.5);outline-offset:4px}
 .books-library-empty{margin:20px 0;color:#909399;font-size:14px}
 @media(max-width:1000px){.books-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.books-library-heading{align-items:flex-start;flex-direction:column}.books-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.books-library{padding-block:60px}.books-library-cover-area{padding-block:24px}.books-library-info h3{font-size:20px;line-height:28px}}
-@media(max-width:420px){.books-library-card{padding:14px}.books-library-grid{gap:14px}.books-library-cover-area{padding-block:16px}.books-library-info h3{font-size:18px;line-height:26px}}
+@media(max-width:760px){.books-library-heading{align-items:flex-start;flex-direction:column}.books-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.books-library{padding-block:60px}.books-library-cover-area{padding-block:12px}.books-library-info h3{font-size:18px;line-height:24px}}
+@media(max-width:420px){.books-library-card{padding:14px}.books-library-grid{gap:14px}.books-library-cover-area{padding-block:8px}.books-library-info h3{font-size:16px;line-height:22px}}
 @media(prefers-reduced-motion:reduce){.books-library-cover{transition:none}.books-library-card:is(:hover,:focus-visible) .books-library-cover{transform:none}}
 .books-library-cover-area{position:relative}
 .books-library-volume{position:absolute;top:40px;left:50%;height:calc(100% - 80px);width:max-content;transform:translateX(-50%)}
-@media(max-width:760px){.books-library-volume{top:24px;height:calc(100% - 48px)}}
-@media(max-width:420px){.books-library-volume{top:16px;height:calc(100% - 32px)}}
+@media(max-width:760px){.books-library-volume{top:12px;height:calc(100% - 24px)}}
+@media(max-width:420px){.books-library-volume{top:8px;height:calc(100% - 16px)}}
 
 /* Keep book categories to the right, with a reserved 120px gap. */
 .books-library-heading{flex-direction:row;align-items:flex-end;gap:120px}

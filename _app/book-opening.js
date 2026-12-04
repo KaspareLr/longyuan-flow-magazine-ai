@@ -18,20 +18,34 @@
   const previousVisibility=source.style.visibility;
   const rect=(volume||image).getBoundingClientRect(),originRotation=volume?getComputedStyle(volume.querySelector('.oc-book-object')).transform:'none',sheet=document.createElement('div');sheet.className='book-opening-sheet';
   const cover=document.createElement('div');cover.className='book-opening-cover';const front=image.cloneNode();front.removeAttribute('id');front.removeAttribute('class');front.removeAttribute('style');const back=document.createElement('div');back.className='book-opening-back';cover.append(front,back);sheet.append(cover);stage.append(sheet);document.body.append(stage);
-  const height=Math.min(innerHeight*.72,680),width=height*14/19;
+  const narrow=matchMedia('(max-width:760px)').matches;
+  const viewportWidth=document.documentElement.clientWidth;
+  const viewportHeight=window.visualViewport?.height||innerHeight;
+  const aspect=narrow&&image.naturalHeight?image.naturalWidth/image.naturalHeight:14/19;
+  const height=narrow?Math.min(viewportHeight*.68,(viewportWidth-48)/(2*aspect)):Math.min(innerHeight*.72,680);
+  const width=height*aspect;
   Object.assign(sheet.style,{left:(innerWidth-width)/2+'px',top:(innerHeight-height)/2+'px',width:width+'px',height:height+'px'});
-  const x=rect.left+rect.width/2-innerWidth/2,y=rect.top+rect.height/2-innerHeight/2;
+  const sourceScale=Math.min(rect.width/width,rect.height/height,1);
+  const clamp=(value,limit)=>Math.max(-limit,Math.min(limit,value));
+  const dx=rect.left+rect.width/2-innerWidth/2,dy=rect.top+rect.height/2-innerHeight/2;
+  const x=narrow?clamp(dx,(viewportWidth-width*sourceScale)/2-16):dx;
+  const y=narrow?clamp(dy,(viewportHeight-height*sourceScale)/2-16):dy;
+  const sourceTransform=narrow?`scale(${sourceScale})`:`scale(${rect.width/width},${rect.height/height}) ${originRotation==='none'?'':originRotation}`;
   image.closest('dialog')?.close();
   cleanup=()=>{source.style.visibility=previousVisibility;document.body.classList.remove('is-reading-publication');};
   if(source){source.style.visibility='hidden';document.body.classList.add('is-reading-publication');}
   const wait=animation=>animation.finished.catch(()=>{});
-  await wait(sheet.animate([{transform:`translate(${x}px,${y}px) scale(${rect.width/width},${rect.height/height}) ${originRotation==='none'?'':originRotation}`},{transform:'translate(0,0) scale(1)'}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)'}));if(active!==stage)return;
+  await wait(sheet.animate([{transform:`translate(${x}px,${y}px) ${sourceTransform}`},{transform:'translate(0,0) scale(1)'}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)'}));if(active!==stage)return;
   const turn=cover.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-180deg)'}],{duration:650,easing:'cubic-bezier(.2,.65,.2,1)',fill:'forwards'});
   const centre=sheet.animate([{transform:'translateX(0px)'},{transform:`translateX(${width/2}px)`}],{duration:650,easing:'cubic-bezier(.2,.65,.2,1)',fill:'forwards'});
   await Promise.all([wait(turn),wait(centre)]);if(active!==stage)return;
   // Commit the full two-page rectangle before enlarging; the leaf no longer protrudes.
   cover.remove();centre.cancel();sheet.style.left=(innerWidth-width*2)/2+'px';sheet.style.width=width*2+'px';sheet.style.transformOrigin='50% 50%';
-  await wait(sheet.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${Math.max(innerWidth/(width*2),innerHeight/height)*1.05})`,opacity:1}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+  if(narrow){
+   await wait(stage.animate([{backgroundColor:'transparent'},{backgroundColor:'#fff'}],{duration:200,fill:'forwards'}));
+  }else{
+   await wait(sheet.animate([{transform:'scale(1)',opacity:1},{transform:`scale(${Math.max(innerWidth/(width*2),innerHeight/height)*1.05})`,opacity:1}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+  }
   if(active!==stage)return;
   // Navigate only once the white paper covers the viewport completely.
   stage.style.background='#fff';

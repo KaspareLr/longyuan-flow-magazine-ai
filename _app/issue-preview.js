@@ -36,7 +36,37 @@
   const full=fullArticle(a);
   return full?blocks(a,issueExcerpt(full.blocks)):trialBody(a);
  }
- let railFrame=0,directoryState=null;
+ const mobileDirectory=matchMedia('(max-width:760px)');
+ let railFrame=0,directoryState=null,directoryDialog=null;
+ function openMobileDirectory(toggle,slot){
+  const rail=slot.querySelector('.portal-toc');
+  if(!rail)return;
+  const dialog=document.createElement('dialog');
+  dialog.className='reader-directory-dialog issue-directory-dialog';
+  dialog.id='issue-directory-modal';
+  dialog.setAttribute('aria-label','本期目录');
+  dialog.innerHTML='<header class="reader-directory-heading"><h2>本期目录</h2><button type="button" aria-label="关闭目录" autofocus><i class="iconfont icon-Close" aria-hidden="true"></i></button></header><div class="reader-directory-body"></div>';
+  dialog.querySelector('.reader-directory-body').append(rail);
+  dialog.querySelector('button').addEventListener('click',()=>dialog.close());
+  function restore(){
+   slot.append(rail);
+   dialog.remove();
+   directoryDialog=null;
+   document.body.classList.remove('issue-directory-open');
+   toggle.setAttribute('aria-expanded','false');
+   toggle.setAttribute('aria-controls','issue-preview-directory');
+   if(toggle.isConnected&&mobileDirectory.matches)toggle.focus({preventScroll:true});
+  }
+  dialog.addEventListener('close',restore,{once:true});
+  document.body.append(dialog);
+  directoryDialog=dialog;
+  document.body.classList.add('issue-directory-open');
+  toggle.setAttribute('aria-expanded','true');
+  toggle.setAttribute('aria-controls','issue-directory-modal');
+  dialog.showModal();
+  rail.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+ }
+ mobileDirectory.addEventListener('change',()=>directoryDialog?.close());
  function syncCurrentArticle(){
   if(!directoryState)return;
   const {articles,links,rail}=directoryState;
@@ -105,7 +135,7 @@
   const list=a.list;const mk=i=>'#issue-preview-'+i;
   const rows=list.map((item,index)=>({...item,index,summary:item.excerpt||item.summary,resource:a.resource,group:item.group||'本期文章'}));
   const tocData={...a,list:list.map(item=>({...item,excerpt:'',summary:''}))};
-  return `<div class="portal-reader issue-preview-reader"><button type="button" class="issue-directory-toggle" aria-expanded="false" aria-controls="issue-preview-directory">本期目录 <span aria-hidden="true">☰</span></button><div class="issue-toc-slot" id="issue-preview-directory">${toc(tocData,mk).replace(/<img[^>]*>/g,'').replace(/aria-label="返回期刊详情"/,'aria-label="返回刊物首页"')}</div><section class="portal-reader-content issue-preview-stream" aria-label="本期文章预览"><nav class="issue-purchase-entry" aria-label="购买本期">
+  return `<div class="portal-reader issue-preview-reader"><button type="button" class="issue-directory-toggle" aria-expanded="false" aria-controls="issue-preview-directory">本期目录 <i class="iconfont icon-list" aria-hidden="true"></i></button><div class="issue-toc-slot" id="issue-preview-directory">${toc(tocData,mk).replace(/<img[^>]*>/g,'').replace(/aria-label="返回期刊详情"/,'aria-label="返回刊物首页"')}</div><section class="portal-reader-content issue-preview-stream" aria-label="本期文章预览"><nav class="issue-purchase-entry" aria-label="购买本期">
    <div class="issue-purchase-summary">
     <div class="issue-purchase-identity"><strong>${esc(a.resource)}</strong><span>${issueEdition}</span></div>
     <strong class="issue-purchase-price">${issuePrice.toFixed(2)} DSU</strong>
@@ -115,6 +145,7 @@
   ${rows.map(item=>{const full=fullArticle(item);return `<article class="issue-preview-article" id="issue-preview-${item.index}" data-preview-index="${item.index}"><header class="portal-article-head"><span class="club-overline">${String(item.index+1).padStart(2,'0')} · ${esc(item.group)}</span><h1>${esc(item.title)}</h1><div class="portal-article-meta">${full?.authors?.length?`<span>${esc(full.authors.join(' / '))}</span>`:''}<span>${esc(a.resource)} · 2026年09期</span></div></header><div class="issue-preview-excerpt portal-prose">${previewBody(item)}</div><footer class="issue-preview-bottom"><a class="button" href="portal.html#/article/${item.index}?context=magazine&resource=${encodeURIComponent(a.rid)}&full=1">继续阅读全文</a></footer></article>`;}).join('')}</section></div>`;
  },
  mount(a,params){
+  directoryDialog?.close();
   const preview=api.isPreview(a,params);if(params.get('full')==='1'&&a.rid==='第一财经'){try{localStorage.setItem('magazine-home:last-read',JSON.stringify({index:a.index}));}catch{}}document.body.classList.toggle('issue-preview-page',preview);document.body.classList.toggle('issue-full-page',a.context==='magazine'&&params.get('full')==='1');
   refreshIssuePurchase();
   if(api.directoryObserver){api.directoryObserver.disconnect();api.directoryObserver=null;}
@@ -151,6 +182,6 @@
  }
  };
  window.clubIssuePreview=api;
- window.addEventListener('keydown',event=>{if(event.key==='Escape'){document.querySelector('.issue-toc-slot')?.classList.remove('is-open');document.querySelector('.issue-directory-toggle')?.setAttribute('aria-expanded','false');}});
- window.addEventListener('click',event=>{const toggle=event.target.closest('.issue-directory-toggle');if(toggle){const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.issue-toc-slot')?.classList.toggle('is-open',open);if(directoryState)directoryState.revealed=null;scheduleRails();return;}const link=event.target.closest('a[href^="#issue-preview-"]');if(!link||!document.body.classList.contains('issue-preview-page'))return;if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopImmediatePropagation();document.querySelector('.issue-toc-slot')?.classList.remove('is-open');document.querySelector('.issue-directory-toggle')?.setAttribute('aria-expanded','false');document.querySelector(link.getAttribute('href'))?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});},true);
+ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!directoryDialog?.open){document.querySelector('.issue-toc-slot')?.classList.remove('is-open');document.querySelector('.issue-directory-toggle')?.setAttribute('aria-expanded','false');}});
+ window.addEventListener('click',event=>{const toggle=event.target.closest('.issue-directory-toggle,.qikan-header-directory');if(toggle){const slot=document.querySelector('.issue-toc-slot');if(mobileDirectory.matches&&slot&&document.body.classList.contains('qikan-mobile-ready')){openMobileDirectory(toggle,slot);return;}const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.issue-toc-slot')?.classList.toggle('is-open',open);if(directoryState)directoryState.revealed=null;scheduleRails();return;}const link=event.target.closest('a[href^="#issue-preview-"]');if(!link||!document.body.classList.contains('issue-preview-page'))return;if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopImmediatePropagation();directoryDialog?.close();document.querySelector('.issue-toc-slot')?.classList.remove('is-open');document.querySelector('.issue-directory-toggle')?.setAttribute('aria-expanded','false');document.querySelector(link.getAttribute('href'))?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});},true);
 })();

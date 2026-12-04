@@ -57,6 +57,20 @@
   if(header){
    historyOpener.classList.add('ai-history-opener');
    header.append(historyOpener);
+   const workspace=view.querySelector('.ai-workspace');
+   const narrowHistory=matchMedia('(max-width:760px)');
+   function syncHistoryOpener(){
+    const open=!workspace.classList.contains('ai-sidebar-collapsed');
+    const showClose=narrowHistory.matches&&open;
+    const label=showClose?'关闭历史记录':'展开历史记录';
+    historyOpener.setAttribute('aria-expanded',String(open));
+    historyOpener.setAttribute('aria-label',label);
+    historyOpener.title=label;
+    historyOpener.querySelector('.iconfont').className='iconfont '+(showClose?'icon-Close':'icon-Slider');
+   }
+   new MutationObserver(syncHistoryOpener).observe(workspace,{attributes:true,attributeFilter:['class']});
+   narrowHistory.addEventListener('change',syncHistoryOpener);
+   syncHistoryOpener();
   }
  }
  function render(){
@@ -137,18 +151,29 @@
   showQuote(input.value,form.matches('.pe-chat-form'));},true);
  document.addEventListener('input',event=>{if(!event.target.closest('[data-issue-guide]')&&event.target.matches('.ai-composer textarea,.pe-chat-form textarea')){const c=current()||fresh(event.target.closest('.pe-chat-form')?context():null);c.draft=event.target.value;save();event.target.style.height='auto';event.target.style.height=Math.min(event.target.scrollHeight,200)+'px';}});
  document.addEventListener('keydown',event=>{if(!event.target.closest('[data-issue-guide]')&&event.target.matches('.ai-composer textarea,.pe-chat-form textarea')&&event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!busy)event.target.form.requestSubmit();}});
+ function closeMobileHistory(){
+  if(!view?.classList.contains('active')||!matchMedia('(max-width:760px)').matches)return false;
+  const workspace=view.querySelector('.ai-workspace');
+  if(!workspace||workspace.classList.contains('ai-sidebar-collapsed'))return false;
+  workspace.classList.add('ai-sidebar-collapsed');
+  historyOpener?.focus({preventScroll:true});
+  return true;
+ }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]')&&closeMobileHistory())event.preventDefault();
+ });
  document.addEventListener('click',async event=>{
   const b=event.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-ai-cost-cancel')){quote=null;render();return;}
   if(b.hasAttribute('data-ai-cost-confirm')){await confirmQuote();return;}
   if(quote?.charging&&b.matches('[data-ai-new],[data-ai-select],[data-ai-delete],[data-ai-edit]'))return;
   if(b.matches('[data-ai-new],[data-ai-select],[data-ai-delete],[data-ai-edit]'))quote=null;
-  if(b.hasAttribute('data-ai-new')){fresh();editing=null;render();view?.querySelector('textarea').focus();}
-  if(b.dataset.aiSelect){stop();state.active=b.dataset.aiSelect;editing=null;save();render();}
+  if(b.hasAttribute('data-ai-new')){fresh();editing=null;render();closeMobileHistory();view?.querySelector('textarea').focus();}
+  if(b.dataset.aiSelect){stop();state.active=b.dataset.aiSelect;editing=null;save();render();closeMobileHistory();}
   if(b.dataset.aiDelete){stop();state.items=state.items.filter(x=>x.id!==b.dataset.aiDelete);if(state.active===b.dataset.aiDelete)state.active=state.items[0]?.id||null;save();render();}
   if(b.hasAttribute('data-ai-sidebar')){
    const collapsed=view?.querySelector('.ai-workspace').classList.toggle('ai-sidebar-collapsed');
-   (collapsed?historyOpener:view?.querySelector('.ai-history [data-ai-sidebar]'))?.focus({preventScroll:true});
+   (collapsed||matchMedia('(max-width:760px)').matches?historyOpener:view?.querySelector('.ai-history [data-ai-sidebar]'))?.focus({preventScroll:true});
   }
   if(b.hasAttribute('data-ai-restore')){const returnUrl=guideReturn();if(returnUrl){sessionStorage.setItem('club-demo-reading-guide-collapsed','false');sessionStorage.setItem('longyuan-reading-guide-collapsed','false');sessionStorage.removeItem(guideReturnKey);location.href=returnUrl;}}
   if(b.dataset.aiPrompt)showQuote(b.dataset.aiPrompt);

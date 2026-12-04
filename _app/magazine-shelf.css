@@ -93,3 +93,13 @@
 @media(max-width:400px){
  .magazine-home .mh-actions .mh-subscribe{flex:none;padding-inline:14px}
 }
+
+@media(max-width:760px){
+ .magazine-home .mh-shelf{
+  --mh-mobile-cover-height:min(360px, 56svh, calc((100vw - 40px) * 1321 / 980));
+  height:calc(var(--mh-mobile-cover-height) + 72px);
+ }
+ .magazine-home .mh-shelf .shelf-stage{top:48px}
+ .magazine-home .mh-shelf .shelf-cover{height:var(--mh-mobile-cover-height)}
+ .magazine-home .mh-shelf .shelf-cover img{object-fit:contain}
+}

@@ -4,6 +4,23 @@
  const root=()=>document.querySelector('#app > .view.active,#portal-main,body > main:not(#app)');
  const easing='cubic-bezier(.23,1,.32,1)';
  const handoffKey='club-publication-arrival';
+ const accountHandoffKey='club-account-arrival';
+ const isAccount=url=>url.pathname.endsWith('/portal.html')&&/^#\/me(?:\?|$)/.test(url.hash);
+ let accountSource=history.state?.clubAccountSource||null;
+
+ function rememberAccountSource(source){
+  accountSource=source;
+  history.replaceState({...history.state,clubAccountSource:source},'');
+ }
+
+ // A cross-document entry needs the full source URL, including its hash route.
+ try{
+  const arrival=JSON.parse(sessionStorage.getItem(accountHandoffKey));
+  if(arrival?.target===location.href&&isAccount(new URL(location.href))){
+   sessionStorage.removeItem(accountHandoffKey);
+   rememberAccountSource(arrival.source);
+  }
+ }catch{}
  let historyRestore=null;
  const content=main=>main?.querySelector('.oc-publication .oc-main')||main;
  const special=()=>!!document.querySelector('.book-opening-stage,.publication-entry-stage,.book-entry-veil');
@@ -90,7 +107,11 @@
   if(main&&!reduced()&&!special()){
    exitAnimation=main.animate([{opacity:1},{opacity:.82}],{duration:110,easing,fill:'forwards'});await Promise.all([exitAnimation.finished.catch(()=>{}),navigationExit]);
   }else await navigationExit;
-  if(token===sequence)location.assign(target.href);
+  if(token!==sequence)return;
+  if(isAccount(target)&&!isAccount(new URL(location.href))){
+   try{sessionStorage.setItem(accountHandoffKey,JSON.stringify({target:target.href,source:location.href}));}catch{}
+  }
+  location.assign(target.href);
  }
  async function back(fallback){const token=++sequence;cancel();const main=root();
   const previous=window.navigation?.entries().find(entry=>entry.index===window.navigation.currentEntry?.index-1)?.url;
@@ -103,10 +124,24 @@
   if(history.state?.clubPublicationSource&&history.length>1)return back(fallback);
   return navigate(fallback);
  }
- window.clubPageMotion={navigate,back,publicationHome,publicationBack,restore,update(callback){++sequence;cancel();callback();scheduleEntry();}};
+ function accountBack(){
+  const entries=window.navigation?.entries()||[];
+  const index=window.navigation?.currentEntry?.index;
+  const source=entries.slice(0,index).reverse().find(entry=>{
+   const url=entry.url&&new URL(entry.url);
+   return url?.origin===location.origin&&!isAccount(url)&&(!accountSource||url.href===accountSource);
+  });
+  if(source){history.go(source.index-index);return;}
+  return navigate(accountSource||'index.html#/frontpage');
+ }
+ window.clubPageMotion={navigate,back,accountBack,publicationHome,publicationBack,restore,update(callback){++sequence;cancel();callback();scheduleEntry();}};
  window.addEventListener('hashchange',()=>{
   if(lastURL===location.href)return;
   const previous=new URL(lastURL);lastURL=location.href;
+  if(isAccount(new URL(lastURL))){
+   if(!isAccount(previous))rememberAccountSource(history.state?.clubAccountSource||previous.href);
+   else if(accountSource)rememberAccountSource(accountSource);
+  }else accountSource=null;
   if(previous.hash.split('?')[0]===location.hash.split('?')[0]&&location.hash.startsWith('#/find'))return;
   if(!document.querySelector('#app,#portal-main')&&!location.hash.startsWith('#/'))return;
   ++sequence;cancel();
