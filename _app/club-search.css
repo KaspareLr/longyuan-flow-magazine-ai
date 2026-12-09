@@ -117,3 +117,79 @@ html body .cs-page .cs-facet-button:focus-visible{outline:none;box-shadow:0 2px 
 .cf-modal-open{overflow:hidden}
 
 body:has(#view-find.active) > .club-site-footer { display: none; }
+
+@property --cs-cover-position {
+  syntax:"<number>";
+  inherits:false;
+  initial-value:0;
+}
+
+/* The search landing uses the existing periodical covers as a decorative arc. */
+.cs-cover-arc {
+  --cs-cover-cycle:34s;
+  container-type:inline-size;
+  position:relative;
+  left:50%;
+  translate:-50% 0;
+  width:min(1240px, calc(100vw - 32px));
+  height:clamp(206px, 24vw, 334px);
+  margin-bottom:12px;
+  overflow:clip;
+  mask-image:linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.cs-cover-arc[hidden] { display:none; }
+.cs-cover-arc img {
+  position:absolute;
+  --cs-cover-position:var(--cover-slot);
+  --cs-cover-angle:calc(var(--cs-cover-position) * 5deg);
+  --cs-cover-radius:100cqw;
+  top:calc(16px + (1 - cos(var(--cs-cover-angle))) * var(--cs-cover-radius));
+  left:calc(50% + sin(var(--cs-cover-angle)) * var(--cs-cover-radius));
+  width:clamp(48px, 6.8vw, 96px);
+  aspect-ratio:14 / 19;
+  object-fit:contain;
+  background:#fff;
+  border-radius:6px;
+  transform:translateX(-50%) rotate(var(--cs-cover-angle));
+  box-shadow:0 8px 20px #1319211a;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .cs-cover-arc.is-waiting img { opacity:0; }
+  .cs-cover-arc:is(.is-entering,.is-rolling) img {
+    animation:
+      cs-cover-travel var(--cs-cover-cycle) linear calc(-1 * var(--cs-cover-cycle) * var(--cover-phase)) infinite,
+      cs-cover-arrive 720ms cubic-bezier(.2,.7,.3,1) var(--cover-delay) backwards;
+  }
+  .cs-cover-arc.is-entering img { animation-play-state:paused, running; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .cs-cover-arc.is-rolling:has(img:hover) img { animation-play-state:paused, running; }
+}
+@keyframes cs-cover-travel {
+  from { --cs-cover-position:6.5; }
+  to { --cs-cover-position:-6.5; }
+}
+@keyframes cs-cover-arrive {
+  from { opacity:0; translate:0 26px; }
+  to { opacity:1; translate:0 0; }
+}
+@media(max-width:760px) {
+  .cs-cover-arc {
+    height:clamp(175px, 32vw, 226px);
+    margin-bottom:8px;
+  }
+  .cs-cover-arc img {
+    --cs-cover-angle:calc(var(--cs-cover-position) * 8deg);
+    width:clamp(36px, 12vw, 70px);
+  }
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce) {
+  .cs-cover-arc img:nth-child(-n+3),
+  .cs-cover-arc img:nth-last-child(-n+3) { display:none; }
+}
+
+
+@media(min-width:761px) {
+  #view-find:has(.cs-cover-arc:not([hidden])) { padding-top:100px; }
+  #view-find .cs-cover-arc { margin-bottom:calc(-46px - clamp(20px, 2.5vw, 40px)); }
+}

@@ -33,10 +33,31 @@
  const wiredSmall=a=>`<a class="wired-small-story" href="${e(a.href)}">${wiredPhoto(a)}<div><span class="wired-kicker">${e(a.category)}</span><h3>${e(a.title)}</h3>${wiredMeta(a)}</div></a>`;
  const wiredText=a=>`<a class="wired-text-story" href="${e(a.href)}"><span class="wired-kicker">${e(a.category)}</span><h3>${e(a.title)}</h3>${wiredExcerpt(a)?`<p>${e(wiredExcerpt(a))}</p>`:''}${wiredMeta(a)}</a>`;
  const wiredHero=`<section class="wired-firstscreen" aria-label="首页精选"><header class="wired-picks-heading"><span>TODAY’S PICKS</span><h2>今日精选</h2></header><header class="wired-rail-heading"><span>IN-DEPTH READS</span><h2>深度选读</h2></header><div class="wired-main"><a class="wired-lead" href="${e(wiredLead.href)}"><span class="wired-kicker">科技 · 时代观察</span><h3>${e(wiredLead.title)}</h3><p>${e(wiredExcerpt(wiredLead))}</p>${wiredMeta(wiredLead)}<span class="wired-main-picture"><img src="${e(galleryImage(wiredLead))}" alt="" fetchpriority="high" decoding="async"></span></a><div class="wired-main-bottom">${[pictured[26],pictured[3],pictured[6],pictured[10]].map(wiredText).join('')}</div></div><div class="wired-left">${[pictured[27],pictured[12],pictured[11],pictured[14],pictured[15],pictured[17],pictured[18],pictured[25]].map(wiredSmall).join('')}</div><aside class="wired-rail"><div class="wired-rail-list">${[pictured[22],pictured[23],pictured[24]].map(a=>`<a href="${e(a.href)}"><span class="wired-kicker">${e(a.category)}</span><h3>${e(a.title)}</h3>${wiredMeta(a)}</a>`).join('')}</div><a class="wired-interview" href="${e(pictured[21].href)}">${wiredPhoto(pictured[21])}<div><span class="wired-kicker">人物 · 思想</span><h3>${e(pictured[21].title)}</h3>${wiredMeta(pictured[21])}</div></a></aside></section>`;
+ const bannerAssets = [
+  [15, '202609141018309f26.png'], [24, '20260610022624a063.jpg'],
+  [74, '20261113055624b9ea.jpg'], [22, '202411080318238fbe.jpg'],
+  [23, '202411080303064e01.jpg'], [25, '202411080311240062.jpg'],
+  [70, '20250523103357bff0.jpg'], [72, '20241108031635d32a.jpg']
+ ];
+ const banners = `<section class="frontpage-banner" aria-label="活动横幅">
+  <div class="frontpage-banner-stage">
+  <div class="frontpage-banner-slides">
+   ${bannerAssets.map(([id, file], index) => `<a href="https://ad.qikan.cn/ADWeb/Click.aspx?P_ID=${id}" target="_blank" rel="noopener" aria-label="查看龙源期刊网活动，第 ${index + 1} 张" ${index ? 'inert' : ''}>
+    <img src="https://ad.qikan.cn/Manager/Public/ADCount/${file}" alt="" width="2400" height="660" loading="lazy" decoding="async">
+   </a>`).join('')}
+  </div>
+   <button type="button" class="frontpage-banner-arrow" data-banner-step="-1" aria-label="上一张横幅">${arrow}</button>
+   <button type="button" class="frontpage-banner-arrow" data-banner-step="1" aria-label="下一张横幅">${arrow}</button>
+  </div>
+  <div class="frontpage-banner-controls">
+   ${bannerAssets.map((_, index) => `<button type="button" data-banner-index="${index}" aria-label="切换到第 ${index + 1} 张横幅" aria-pressed="${index === 0}"></button>`).join('')}
+  </div>
+ </section>`;
  view.innerHTML=`<div class="frontpage frontpage-wired"><h1 class="frontpage-sr-only">龙源期刊网首页</h1>${wiredHero}
 
  <section id="frontpage-feature" class="frontpage-shared-topic topics-home-feature oc-publication" aria-label="深度专题"></section>
- <section id="frontpage-covers" class="frontpage-covers" aria-labelledby="frontpage-cover-title"><header class="frontpage-cover-heading"><div class="frontpage-module-title"><span>LATEST ISSUES</span><h2 id="frontpage-cover-title">最新期刊封面</h2></div></header><div class="frontpage-cover-layout"><div class="frontpage-cover-copy" aria-live="polite"><div><span data-front-cover-issue></span><h3 data-front-cover-name></h3><p data-front-cover-copy></p><a data-front-cover-link>阅读本期 ${arrow}</a></div></div><div class="frontpage-cover-carousel"><div class="frontpage-cover-window"><div class="frontpage-cover-track">${covers.map((c,i)=>`<a class="frontpage-cover-slide" href="#/magazine/${encodeURIComponent(c.title)}" aria-label="阅读${c.title}"><span class="books-library-volume"><span class="books-library-paper" aria-hidden="true"></span><img class="books-library-cover" src="assets/home-magazine-wall/${c.file}.webp" alt="${c.title}封面" loading="lazy"></span><span>${c.title} · ${c.issue}</span></a>`).join('')}</div></div><div class="frontpage-cover-controls"><button type="button" data-front-cover-prev aria-label="上一本期刊"><i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i></button><div class="frontpage-cover-dots">${covers.map((c,i)=>`<button type="button" data-front-cover-index="${i}" aria-label="切换到${c.title}" aria-pressed="${i===0}"></button>`).join('')}</div><button type="button" data-front-cover-next aria-label="下一本期刊">${arrow}</button></div></div></div></section>
+ ${banners}
+ <section id="frontpage-covers" class="frontpage-covers" aria-labelledby="frontpage-cover-title"><div class="frontpage-cover-layout"><header class="frontpage-cover-heading"><div class="frontpage-module-title"><span>LATEST ISSUES</span><h2 id="frontpage-cover-title">最新期刊封面</h2></div></header><div class="frontpage-cover-copy" aria-live="polite"><div><span data-front-cover-issue></span><h3 data-front-cover-name></h3><p data-front-cover-copy></p><a data-front-cover-link>阅读本期 ${arrow}</a></div></div><div class="frontpage-cover-carousel"><div class="frontpage-cover-window"><div class="frontpage-cover-track">${covers.map((c,i)=>`<a class="frontpage-cover-slide" href="#/magazine/${encodeURIComponent(c.title)}" aria-label="阅读${c.title}，${c.issue}"><span class="books-library-volume"><span class="books-library-paper" aria-hidden="true"></span><img class="books-library-cover" src="assets/home-magazine-wall/${c.file}.webp" alt="${c.title}封面" loading="lazy"></span></a>`).join('')}</div></div><div class="frontpage-cover-controls"><button type="button" data-front-cover-prev aria-label="上一本期刊"><i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i></button><div class="frontpage-cover-dots">${covers.map((c,i)=>`<button type="button" data-front-cover-index="${i}" aria-label="切换到${c.title}" aria-pressed="${i===0}"></button>`).join('')}</div><button type="button" data-front-cover-next aria-label="下一本期刊">${arrow}</button></div></div></div></section>
  <section id="frontpage-people" class="frontpage-people" aria-labelledby="frontpage-people-heading">${title('人物与生活','frontpage-people-heading','#/magazine/南风窗?claimed=1')}<div class="frontpage-people-grid">${[pictured[21],pictured[17],pictured[25],pictured[13]].map(a=>story(a)).join('')}</div></section>
  <section id="frontpage-ideas" class="frontpage-ideas" aria-labelledby="frontpage-ideas-heading">${title('观点','frontpage-ideas-heading','#/academic')}${textRow([pictured[6],pictured[10],pictured[22],pictured[23]])}</section>
  ${category('社会观察','frontpage-society',pictured[11],pictured[14],pictured[15],[pictured[12],pictured[18],pictured[19],pictured[20]])}
@@ -52,6 +73,83 @@
  const topicArticles=window.natureTopicData?.articles;
  if(topicArticles?.length)topicFeature.querySelector('.oc-topic-articles').innerHTML=topicArticles.map((a,i)=>`<a class="oc-topic-article" href="portal.html#/article/${i}?context=magazine&resource=${encodeURIComponent('十月少年文学')}&topic=topic-mudsnwbq"><div class="oc-topic-top"><span>${String(i+1).padStart(2,'0')}</span><i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i></div><h3>${e(a.title)}</h3><p class="oc-topic-author">${e(a.author)}</p><p class="oc-topic-issue">${e(a.issueLabel)}</p></a>`).join('');
  view.querySelector('.frontpage-shared-topic').append(topicFeature);
+ const banner = view.querySelector('.frontpage-banner');
+ const bannerViewport = banner.querySelector('.frontpage-banner-slides');
+ const bannerSlides = [...bannerViewport.children];
+ const bannerDots = [...banner.querySelectorAll('[data-banner-index]')];
+ const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+ let bannerIndex = 0;
+ let bannerVisible = false;
+ let bannerPaused = false;
+ let bannerTimer;
+ let bannerPointer;
+ let suppressBannerClick = false;
+
+ function selectBanner(index) {
+  bannerSlides[bannerIndex].inert = true;
+  bannerDots[bannerIndex].setAttribute('aria-pressed', 'false');
+  bannerIndex = index;
+  bannerSlides[bannerIndex].inert = false;
+  bannerDots[bannerIndex].setAttribute('aria-pressed', 'true');
+ }
+
+ function updateBannerPlayback() {
+  clearInterval(bannerTimer);
+  if (!bannerVisible || bannerPaused || bannerPointer || motionPreference.matches || document.hidden || banner.matches(':hover, :focus-within')) return;
+  bannerTimer = setInterval(() => selectBanner((bannerIndex + 1) % bannerSlides.length), 5000);
+ }
+
+ banner.addEventListener('click', event => {
+  const dot = event.target.closest('[data-banner-index]');
+  const arrowButton = event.target.closest('[data-banner-step]');
+  if (!dot && !arrowButton) return;
+  const index = dot ? Number(dot.dataset.bannerIndex) :
+   (bannerIndex + Number(arrowButton.dataset.bannerStep) + bannerSlides.length) % bannerSlides.length;
+  selectBanner(index);
+  bannerPaused = true;
+  updateBannerPlayback();
+ });
+ bannerViewport.addEventListener('dragstart', event => event.preventDefault());
+ bannerViewport.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  suppressBannerClick = false;
+  bannerPointer = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  updateBannerPlayback();
+ });
+ function finishBannerGesture(event) {
+  if (bannerPointer?.id !== event.pointerId) return;
+  const deltaX = event.clientX - bannerPointer.x;
+  const deltaY = event.clientY - bannerPointer.y;
+  bannerPointer = undefined;
+  if (event.type === 'pointerup' && Math.abs(deltaX) >= 36 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+   suppressBannerClick = true;
+   const step = deltaX < 0 ? 1 : -1;
+   selectBanner((bannerIndex + step + bannerSlides.length) % bannerSlides.length);
+   bannerPaused = true;
+  }
+  updateBannerPlayback();
+ }
+ window.addEventListener('pointerup', finishBannerGesture);
+ window.addEventListener('pointercancel', finishBannerGesture);
+ bannerViewport.addEventListener('click', event => {
+  if (!suppressBannerClick || event.detail === 0) return;
+  suppressBannerClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+ }, true);
+ banner.addEventListener('pointerenter', updateBannerPlayback);
+ banner.addEventListener('pointerleave', updateBannerPlayback);
+ banner.addEventListener('focusin', updateBannerPlayback);
+ banner.addEventListener('focusout', () => requestAnimationFrame(updateBannerPlayback));
+ document.addEventListener('visibilitychange', updateBannerPlayback);
+ motionPreference.addEventListener('change', updateBannerPlayback);
+ const bannerObserver = new IntersectionObserver(([entry]) => {
+  bannerVisible = entry.isIntersecting;
+  updateBannerPlayback();
+ }, {threshold:0.2});
+ bannerObserver.observe(banner);
+ updateBannerPlayback();
+
  let selected=0;const track=view.querySelector('.frontpage-cover-track'),prev=view.querySelector('[data-front-cover-prev]'),next=view.querySelector('[data-front-cover-next]');
  const scroller=view.querySelector('.frontpage-cover-window'),slides=[...track.children];
  function select(index,scroll=true){selected=Math.max(0,Math.min(covers.length-1,index));const c=covers[selected];if(scroll)scroller.scrollTo({left:slides[selected].offsetLeft-track.offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});view.querySelector('[data-front-cover-issue]').textContent=c.issue;view.querySelector('[data-front-cover-name]').textContent=c.title;view.querySelector('[data-front-cover-copy]').textContent=c.copy;view.querySelector('[data-front-cover-link]').href='#/magazine/'+encodeURIComponent(c.title);prev.disabled=selected===0;next.disabled=selected===covers.length-1;view.querySelectorAll('[data-front-cover-index]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));view.querySelectorAll('.frontpage-cover-slide').forEach((a,i)=>{a.tabIndex=i===selected||i===selected+1?0:-1;});}

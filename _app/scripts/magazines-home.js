@@ -3,6 +3,8 @@
  const root=document.querySelector('#view-magazines'),data=window.magazinesHomeData;if(!root||!data)return;
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const arrow='<img src="assets/figma-magazines/card-arrow.svg" alt="">';
+ const renderMagazineCard=m=>`<a class="magazines-all-card" href="${e(window.magazineHomeDestination(m.title)||m.href)}"><div class="magazines-card-cover books-library-cover-area"><span class="books-library-volume"><span class="books-library-paper" aria-hidden="true"></span><img class="books-library-cover" src="${e(m.cover)}" alt="《${e(m.title)}》封面" loading="lazy"></span></div><div class="magazines-card-info"><h3>${e(m.title)}</h3><p>${e(m.issue)}</p></div></a>`;
+ window.renderMagazineCard=renderMagazineCard;
  const editorNote=m=>m.title==='第一财经'?periodicalReference.intro:m.title==='南风窗'?window.nanfcIssueReference.intro:({
  '瞭望东方周刊':'从新闻现场和人物故事出发，关注社会生活中的变化，在不同视角之间理解当下。',
  '南都周刊':'从城市与日常生活切入，关注人物、文化和公共话题，发现值得继续追问的细节。',
@@ -49,7 +51,7 @@
   show(index,true);
  }
  function filter(category='全部'){
- page.querySelector('.magazines-all-grid').innerHTML=data.magazines.filter(m=>category==='全部'||m.category===category).map(m=>`<a class="magazines-all-card" href="${e(window.magazineHomeDestination(m.title)||m.href)}"><div class="magazines-card-cover books-library-cover-area"><span class="books-library-volume"><span class="books-library-paper" aria-hidden="true"></span><img class="books-library-cover" src="${e(m.cover)}" alt="《${e(m.title)}》封面" loading="lazy"></span></div><div class="magazines-card-info"><h3>${e(m.title)}</h3><p>${e(m.issue)}</p></div></a>`).join('');
+ page.querySelector('.magazines-all-grid').innerHTML=data.magazines.filter(m=>category==='全部'||m.category===category).map(renderMagazineCard).join('');
  page.querySelectorAll('[data-magazine-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.magazineCategory===category)));
  }
  function expandStory(index){

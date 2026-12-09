@@ -319,7 +319,6 @@ body .qikan-nav .qikan-header-directory { display:none; }
     height:44px;
     background:#fff;
   }
-  body.qikan-chat-page .qikan-nav .qikan-nav-member { display:none; }
   body.qikan-chat-page .ai-workspace { top:calc(var(--qikan-header-offset, 88px) - 16px); }
   body.qikan-chat-page .ai-history { padding-top:12px; }
   body.qikan-chat-page .ai-workspace:not(.ai-sidebar-collapsed) .ai-history {
@@ -530,7 +529,18 @@ body .qikan-nav .qikan-header-directory { display:none; }
 }
 
 @media(max-width:360px) {
-  body.qikan-mobile-ready.issue-preview-page .qikan-nav-member { display:none; }
+  body.qikan-mobile-ready:is(.qikan-chat-page,.issue-preview-page) .qikan-nav .qikan-nav-member {
+    width:32px;
+    padding-inline:0;
+    justify-content:center;
+  }
+  body.qikan-mobile-ready:is(.qikan-chat-page,.issue-preview-page) .qikan-member-label {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
   .kx-composer-tools { gap:3px; }
   .kx-composer-tools .kx-pill { padding-inline:8px; }
   body.qikan-mobile-ready #view-kexin.kx-home {

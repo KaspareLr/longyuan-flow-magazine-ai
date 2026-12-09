@@ -123,9 +123,20 @@ body > :is(.site-header,.topbar) > .qikan-nav .qikan-nav-account :is(.login,.nav
   display:grid;place-items:center;flex:none;width:24px;height:24px;font-size:20px;line-height:1;
 }
 .qikan-nav .qikan-nav-member:hover { background:#e3edff; }
-.qikan-nav .is-signed-in ~ .qikan-nav-member { display:none; }
+@media(min-width:761px) {
+  .qikan-nav .qikan-nav-account:has(.qikan-nav-member) {
+    margin-inline-start:-20px;
+    padding-inline-start:0;
+    border-inline-start:0;
+    gap:20px;
+  }
+  body > :is(.site-header,.topbar) > .qikan-nav .qikan-nav-account:has(.qikan-nav-member) :is(.login,.nav-login) {
+    padding-inline-start:28px;
+    border-inline-start:1px solid #d8dadd;
+  }
+}
 @media(max-width:760px) {
   .qikan-nav .qikan-nav-account { grid-column:2;gap:8px;padding-inline:10px 0; }
-  .qikan-nav .qikan-nav-account:has(.qikan-nav-member):not(:has(.is-signed-in)) { padding-inline-end:16px; }
+  .qikan-nav .qikan-nav-account:has(.qikan-nav-member) { padding-inline-end:16px; }
   .qikan-nav .qikan-nav-member { min-height:32px;font-size:12px; }
 }
