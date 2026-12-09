@@ -27,12 +27,9 @@
         </div>
       </form>
     </div>
-    <div class="sketch-cover-strip magazines-home" role="region" aria-label="馆藏期刊封面"></div>`;
-  const stage = document.createElement('div');
-  stage.className = 'sketch-home-stage';
-  stage.append(intro);
+    <div class="sketch-cover-strip magazines-home" role="region" aria-label="馆藏期刊封面" tabindex="0"></div>`;
   view.classList.add('sketch-home');
-  view.prepend(stage);
+  view.prepend(intro);
   view.querySelector('.frontpage-sr-only')?.remove();
 
   const form = intro.querySelector('form');
@@ -69,46 +66,6 @@
   ];
   const magazines = titles.map(title => window.magazinesHomeData.magazines.find(item => item.title === title));
   strip.innerHTML = magazines.filter(Boolean).map(window.renderMagazineCard).join('');
-
-  const linkedScroll = matchMedia('(min-width:761px) and (prefers-reduced-motion:no-preference)');
-  let scrollDistance = 0;
-  let stickyTop = 0;
-  let previousProgress;
-  let scrollFrame = 0;
-
-  function syncCoverScroll() {
-    scrollFrame = 0;
-    if (!scrollDistance || !view.classList.contains('active')) return;
-    const progress = Math.max(0, Math.min(scrollDistance, stickyTop - stage.getBoundingClientRect().top));
-    if (progress === previousProgress) return;
-    previousProgress = progress;
-    strip.scrollLeft = progress;
-  }
-
-  function measureCoverScroll() {
-    const first = strip.firstElementChild;
-    const last = strip.lastElementChild;
-    if (!strip.clientWidth || !first) return;
-    const endPadding = parseFloat(getComputedStyle(strip).paddingInlineEnd);
-    const coverWidth = last.offsetLeft - first.offsetLeft + last.offsetWidth + endPadding;
-    scrollDistance = linkedScroll.matches ? Math.max(0, coverWidth - strip.clientWidth) : 0;
-    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
-    stickyTop = Math.min(stageTop, window.innerHeight - intro.offsetHeight - 24);
-    stage.classList.toggle('sketch-cover-linked', scrollDistance > 0);
-    stage.style.setProperty('--sketch-cover-travel', `${scrollDistance}px`);
-    stage.style.setProperty('--sketch-cover-top', `${stickyTop}px`);
-    previousProgress = undefined;
-    syncCoverScroll();
-  }
-
-  window.addEventListener('scroll', () => {
-    if (scrollDistance && !scrollFrame) scrollFrame = requestAnimationFrame(syncCoverScroll);
-  }, {passive:true});
-  window.addEventListener('resize', measureCoverScroll);
-  linkedScroll.addEventListener('change', measureCoverScroll);
-  const coverSizeObserver = new ResizeObserver(measureCoverScroll);
-  coverSizeObserver.observe(intro);
-  measureCoverScroll();
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 

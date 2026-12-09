@@ -24,19 +24,6 @@
 .sketch-home-intro .cs-heading h1 span { display:inline-block; white-space:nowrap; }
 .sketch-home-intro .cf-search-form { padding-bottom:0; }
 .sketch-home-intro .cs-types button { min-height:36px; }
-.sketch-cover-linked::after {
-  content:"";
-  display:block;
-  height:var(--sketch-cover-travel);
-}
-.sketch-cover-linked > .sketch-home-intro {
-  position:sticky;
-  top:var(--sketch-cover-top);
-}
-.sketch-cover-linked .sketch-cover-strip {
-  scroll-snap-type:none;
-  scroll-behavior:auto;
-}
 .sketch-cover-strip {
   --sketch-cover-width:clamp(118px, 14vw, 235px);
   display:flex;
