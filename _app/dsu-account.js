@@ -375,45 +375,52 @@
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
     const annual=period==='year'||(period!=='month'&&plan?.months===12);
     const base=annual?'year':'month';
-    const uses=[
-      ['解锁文章','按篇解锁，继续阅读全文'],
-      ['购买期刊','选购单期或全年订阅'],
-      ['阅读向导与可信问答','按实际使用量消耗 DSU']
-    ];
     const billing=`<nav class="dsu-billing-switch" aria-label="普通会员计费周期"><a href="${pricing}?period=month" ${annual?'':'aria-current="true"'}>月</a><a href="${pricing}?period=year" ${annual?'aria-current="true"':''}>年</a></nav>`;
-    const included=new URL('assets/membership/included.svg',root).href;
-    const card=(key,title,description)=>{
-      const item=plans[key];
-      const pro=key==='pro';
-      const cycle=item.months===1?'月':'年';
-      const selected=key+'-auto';
-      const selectedPlan=plans[selected];
-      return `<article class="dsu-price-card ${pro?'dsu-price-pro':''}">
-        <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div>${pro?'':billing}</div>
-        <div class="dsu-plan-purchase">
-          <div class="dsu-plan-price-row">
-            <div><div class="dsu-price-amount"><strong data-dsu-plan-price>¥${selectedPlan.price}</strong><span>/${cycle}</span></div>
-            <p class="dsu-price-quota">每${cycle}获得 <strong>${item.quota} DSU</strong></p></div>
-            <button type="button" class="dsu-switch dsu-plan-renewal" role="switch" aria-label="${title}连续包${cycle}" aria-checked="true" data-dsu-plan-switch="${key}">
-              连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span>
-            </button>
-          </div>
-          <button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${selected}">购买</button>
-        </div>
-        <ul class="dsu-plan-features">${uses.map(([name,detail])=>`<li><img src="${included}" alt="" width="20" height="20"><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}</ul>
-      </article>`;
-    };
+    const item=plans[base];
+    const cycle=annual?'年':'月';
+    const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
+      <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
     const faq=[
       ['如何开具发票？','当前是演示环境，支付为模拟操作，无法开具发票。会员购买和充值的演示订单可在个人中心的「消费记录」查看。'],
       ['如何升级会员套餐？','可在本页选择新的会员套餐。演示中支付成功后，新套餐立即生效，当前已消耗的会员额度计入新套餐。'],
       ['DSU 用完了，如何购买额外额度？',`点击上方的「购买额度」即可充值，单笔 ${minimum} DSU 起充。消费时优先使用会员额度，剩余部分从可用的充值余额扣除。`],
-      ['会员权益有效期是多久？','月度会员自开通起有效 1 个月，普通年费会员和 Pro 会员有效 1 年。连续订阅会在到期后进入下一周期，本期未用完的会员额度到期失效。'],
+      ['会员权益有效期是多久？','月度会员自开通起有效 1 个月，普通年费会员和已开通的年度 Pro 套餐有效 1 年。连续订阅会在到期后进入下一周期，本期未用完的会员额度到期失效。'],
       ['在哪里查看额度与消耗明细？','打开个人中心的「会员与 DSU」，可以查看会员额度、可用的充值余额，以及购买和问答的消耗明细。'],
       ['怎么取消自动续费？','在个人中心的「会员与 DSU」打开当前套餐，选择「取消订阅」。取消后，本期剩余额度仍可用至到期。']
     ];
     return `<section class="dsu-pricing dsu-pricing-comparison">
-      <header><h1>龙源期刊网会员</h1><p>用 DSU 阅读文章、选购期刊和使用 AI 问答。</p></header>
-      <div class="dsu-membership-grid">${card(base,'普通会员','适合日常阅读和提问')}${card('pro','Pro会员','更高的年度额度，适合频繁阅读和问答')}</div>
+      <header class="dsu-offer-hero">
+        <p class="dsu-offer-name">龙源期刊网 AI 会员</p>
+        <h1>从翻开一本杂志，<br>到追问一个好问题。</h1>
+        <p>读喜欢的期刊，收藏值得细读的文章。遇到想弄懂的问题，随时用可信搜索或 AI 问答继续探索。</p>
+        <p class="dsu-offer-value"><strong>¥${monthlyPrice}</strong> / 月 <span>获得价值 600 元的会员权益</span></p>
+        <button type="button" class="dsu-button dsu-primary" data-dsu-checkout="month">开通 AI 会员</button>
+      </header>
+
+      <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
+        <h2 id="dsu-uses-heading">每月 ${monthlyQuota} DSU，按你的兴趣用</h2>
+        <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
+        ${examples([
+          ['约 50 本','期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
+          ['约 300 篇','文章','通勤时读一篇短文，晚上再细读一篇专题。'],
+          ['约 200 次','AI 查询或对话','遇到感兴趣的议题，先找资料，再接着追问。']
+        ])}
+        <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
+      </section>
+
+      <article class="dsu-price-card dsu-offer-section">
+        <div class="dsu-plan-head"><div><h2>AI 会员套餐</h2><p class="dsu-plan-description">按月或按年开通</p></div>${billing}</div>
+        <div class="dsu-plan-purchase">
+          <div class="dsu-plan-price-row">
+            <div><div class="dsu-price-amount"><strong data-dsu-plan-price>¥${item.price}</strong><span>/${cycle}</span></div>
+            <p class="dsu-price-quota">每${cycle}获得 <strong>${item.quota.toLocaleString('zh-CN')} DSU</strong></p></div>
+            <button type="button" class="dsu-switch dsu-plan-renewal" role="switch" aria-label="AI 会员连续包${cycle}" aria-checked="false" data-dsu-plan-switch="${base}">
+              连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span>
+            </button>
+          </div>
+          <button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${base}">购买 AI 会员</button>
+        </div>
+      </article>
       <footer class="dsu-pricing-foot">
         <div>${state?`<span class="dsu-pricing-balance-label">当前余额</span>
           <strong data-dsu-pricing-balance>${(remaining(state)+walletAvailable(state)).toLocaleString('zh-CN')} DSU 可用</strong>`:'<strong>单独购买额度</strong>'}
@@ -426,6 +433,13 @@
           <summary>${esc(question)}<i class="iconfont icon-Arrow_Forward-3 dsu-faq-arrow" aria-hidden="true"></i></summary>
           <p>${esc(answer)}</p>
         </details>`).join('')}</div>
+      </section>
+      <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
+        <h2 id="dsu-pro-heading">Pro 会员</h2>
+        <p>面向学术和专业研究。围绕一个课题查阅多期期刊、梳理相关文章，再用 AI 持续追问。</p>
+        <p class="dsu-pro-quota">每月 <strong>2,000 DSU</strong></p>
+        ${examples([['约 300 本','期刊'],['约 2,000 篇','文章'],['约 3,000 次','AI 对话']])}
+        <p class="dsu-price-note">以上为单项用途的权益示例。月度 Pro 方案暂未开放购买。</p>
       </section>
     </section>`;
   }
