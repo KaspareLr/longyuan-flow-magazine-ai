@@ -411,7 +411,7 @@
           }).join('')}
         </dl>
       </div>`;
-    const featuredIssues=['环球美酒','第一财经','财经']
+    const featuredIssues=['读者','第一财经','意林']
       .map(title=>window.magazinesHomeData?.magazines.find(issue=>issue.title===title))
       .filter(Boolean);
     const siteLink=route=>new URL(`index.html#/${route}`,root).href;
@@ -488,12 +488,14 @@
           <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
           <p>DSU 是龙源的阅读单位，可用于读期刊、读文章、可信搜索、AI 对话和调用可信 API。</p>
         </div>
-        <fieldset class="dsu-usage-switch" aria-label="查看会员额度">
-          <label><input type="radio" name="dsu-usage-tier" value="ai" aria-controls="dsu-usage-ai" checked><span>AI会员</span></label>
-          <label><input type="radio" name="dsu-usage-tier" value="pro" aria-controls="dsu-usage-pro"><span>Pro会员</span></label>
-        </fieldset>
-        ${usagePanel('ai','AI会员','每一份 DSU，都花在阅读与思考上','适合日常阅读与提问。每月 300 DSU，可按需阅读期刊和文章，使用可信搜索和 AI 对话。',monthlyQuota,aiUsage)}
-        ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans['pro-month'].quota,proUsage)}
+        <div class="dsu-usage-content">
+          <fieldset class="dsu-usage-switch" aria-label="查看会员额度">
+            <label><input type="radio" name="dsu-usage-tier" value="ai" aria-controls="dsu-usage-ai" checked><span>AI会员</span></label>
+            <label><input type="radio" name="dsu-usage-tier" value="pro" aria-controls="dsu-usage-pro"><span>Pro会员</span></label>
+          </fieldset>
+          ${usagePanel('ai','AI会员','每一份 DSU，都花在阅读与思考上','适合日常阅读与提问。每月 300 DSU，可按需阅读期刊和文章，使用可信搜索和 AI 对话。',monthlyQuota,aiUsage)}
+          ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans['pro-month'].quota,proUsage)}
+        </div>
         <p class="dsu-price-note">数字按单项用途估算，各项共用同一额度。演示站以实际扣费为准。</p>
       </section>
 
@@ -504,7 +506,7 @@
           <article class="dsu-reading-card dsu-reading-periodicals">
             <div class="dsu-reading-copy">
               <h3><a href="${siteLink('magazines')}">翻开一本期刊</a></h3>
-              <p>从《读者》的生活故事，到《第一财经》的商业观察，再到《译林》的外国文学。</p>
+              <p>从《读者》的生活故事，到《第一财经》的商业观察，再到《意林》的成长与思考。</p>
             </div>
             <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
           </article>

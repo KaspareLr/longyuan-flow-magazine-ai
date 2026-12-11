@@ -328,7 +328,8 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   background-image: radial-gradient(ellipse min(780px, 88vw) 420px at 50% 250px, #e7edff, transparent 100%);
 }
 
-.dsu-pricing-comparison { max-width: 1320px; }
+body.portal-body > #portal-main:has(> .dsu-pricing-comparison) { padding-bottom: 0; }
+.dsu-pricing.dsu-pricing-comparison { max-width: 1320px; padding-bottom: 0; }
 .dsu-pricing > .dsu-offer-hero {
   max-width: 892px;
   margin: 0 auto;
@@ -359,11 +360,15 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-usage-heading { text-align: center; }
 .dsu-usage-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 48px); line-height: 1.3; }
 .dsu-usage-heading p { margin: 0; color: #606266; line-height: 1.65; }
+.dsu-usage-content { position: relative; }
 .dsu-usage-switch {
+  position: absolute;
+  inset-block-start: 100px;
+  inset-inline-end: 8.5%;
   display: flex;
   width: max-content;
   min-inline-size: 0;
-  margin: 20px auto 0;
+  margin: 0;
   padding: 4px;
   border: 0;
   border-radius: 100px;
@@ -390,6 +395,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-usage-stat strong { font-size: clamp(20px, 2.8vw, 36px); line-height: 1.22; }
 .dsu-usage-stat dd span { font-size: clamp(12px, 1.2vw, 16px); }
 @media (max-width: 840px) {
+  .dsu-usage-switch { position: static; margin: 20px 0 0 auto; }
   .dsu-usage-panel { grid-template-columns: 1fr; gap: 20px; padding: 24px 0; }
   .dsu-usage-stat { padding-inline-start: 10px; }
 }
@@ -555,10 +561,11 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
   background: #131921;
   color: #fff;
 }
-.dsu-faq-inner { max-width: 1360px; margin-inline: auto; }
-.dsu-pricing-faq .dsu-faq-list { border-color: #46515e; background: #1e2733; }
+.dsu-faq-inner { max-width: 960px; margin-inline: auto; }
+.dsu-pricing-faq .dsu-faq-list { border: 0; border-radius: 0; background: transparent; }
 .dsu-pricing-faq .dsu-faq-list details + details { border-color: #46515e; }
 .dsu-pricing-faq .dsu-faq-list summary, .dsu-pricing-faq .dsu-faq-arrow { color: #fff; }
-.dsu-pricing-faq .dsu-faq-list details p { color: #e0e7f0; }
-.dsu-pricing-faq .dsu-faq-list summary:hover { background: #2c3848; }
+.dsu-pricing-faq .dsu-faq-list summary { min-height: 66px; padding: 16px 0; font-size: clamp(16px, 1.3vw, 20px); }
+.dsu-pricing-faq .dsu-faq-list details p { padding: 0 0 20px; color: #e0e7f0; font-size: 16px; line-height: 1.65; }
+.dsu-pricing-faq .dsu-faq-list summary:hover, .dsu-pricing-faq .dsu-faq-list summary:hover .dsu-faq-arrow { color: #c5d5ff; }
 .dsu-pricing-faq .dsu-faq-list summary:focus-visible { outline-color: #c5d5ff; }
