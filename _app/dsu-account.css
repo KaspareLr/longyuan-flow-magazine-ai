@@ -567,5 +567,4 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-pricing-faq .dsu-faq-list summary, .dsu-pricing-faq .dsu-faq-arrow { color: #fff; }
 .dsu-pricing-faq .dsu-faq-list summary { min-height: 66px; padding: 16px 0; font-size: clamp(16px, 1.3vw, 20px); }
 .dsu-pricing-faq .dsu-faq-list details p { padding: 0 0 20px; color: #e0e7f0; font-size: 16px; line-height: 1.65; }
-.dsu-pricing-faq .dsu-faq-list summary:hover, .dsu-pricing-faq .dsu-faq-list summary:hover .dsu-faq-arrow { color: #c5d5ff; }
 .dsu-pricing-faq .dsu-faq-list summary:focus-visible { outline-color: #c5d5ff; }
