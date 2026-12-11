@@ -422,7 +422,7 @@
         <p>把喜欢的内容读进去，把好奇的问题问下去。用一份 DSU，读期刊、读文章，也能用可信搜索和 AI 问答继续探索。</p>
       </header>
       <div class="dsu-membership-grid" aria-label="会员套餐">
-        ${planCard(ordinaryPlan,'AI 会员',annual?'适合长期阅读与提问':'日常阅读与提问，获得价值 600 元的会员权益',[
+        ${planCard(ordinaryPlan,'AI 会员',annual?'适合长期阅读与提问':'享 600 元权益',[
           [`解锁${ordinaryUsage.articles}文章`,'按篇解锁，继续阅读全文'],
           [`阅读${ordinaryUsage.issues}期刊`,'挑一期喜欢的杂志，从封面故事读起'],
           [`${ordinaryUsage.queries} AI 查询或对话`,'围绕感兴趣的话题查资料、接着问']
