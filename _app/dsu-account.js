@@ -496,7 +496,6 @@
           ${usagePanel('ai','AI会员','每一份 DSU，都花在阅读与思考上','适合日常阅读与提问。每月 300 DSU，可按需阅读期刊和文章，使用可信搜索和 AI 对话。',monthlyQuota,aiUsage)}
           ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans['pro-month'].quota,proUsage)}
         </div>
-        <p class="dsu-price-note">数字按单项用途估算，各项共用同一额度。演示站以实际扣费为准。</p>
       </section>
 
       <section class="dsu-offer-section dsu-reading-section" aria-labelledby="dsu-reading-scenes">
