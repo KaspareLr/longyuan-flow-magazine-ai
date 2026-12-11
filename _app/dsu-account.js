@@ -5,7 +5,8 @@
   const minimum = 100, monthlyPrice = 99, monthlyQuota = 300, articlePrice = 1, aiPrice = 3;
   // Demo prices and quotas can be changed together without changing payment flows.
   const plans = {
-    month:{name:'月度会员',price:99,quota:300,months:1},
+    month:{name:'月度会员',price:monthlyPrice,quota:monthlyQuota,months:1},
+    'pro-month':{name:'月度 Pro 会员',price:599,quota:2000,months:1},
     'month-auto':{name:'连续包月',price:89,quota:300,months:1,auto:true},
     year:{name:'年度会员',price:999,quota:3600,months:12},
     'year-auto':{name:'连续包年',price:899,quota:3600,months:12,auto:true},
@@ -367,17 +368,19 @@
       ai:used.reduce((total,row)=>total+(row.type==='ai'?row.amount:0),0),
       articles:used.reduce((total,row)=>total+(purchaseTypes.has(row.type)?row.amount:0),0)};
   }
-  function membership(code, period=null){
-    const plan=Object.hasOwn(plans,code)?plans[code]:null;
+  function membership(){
     const owner=identity(profile());
     const state=owner?load(owner):null;
-    const pricing='#/membership';
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
-    const annual=period==='year'||(period!=='month'&&plan?.months===12);
-    const base=annual?'year':'month';
-    const billing=`<nav class="dsu-billing-switch" aria-label="普通会员计费周期"><a href="${pricing}?period=month" ${annual?'':'aria-current="true"'}>月</a><a href="${pricing}?period=year" ${annual?'aria-current="true"':''}>年</a></nav>`;
-    const item=plans[base];
-    const cycle=annual?'年':'月';
+    const planCard=(code,title,description)=>`
+      <article class="dsu-price-card ${code==='pro-month'?'dsu-price-pro':''}">
+        <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div></div>
+        <div class="dsu-plan-purchase">
+          <div class="dsu-price-amount"><strong>¥${plans[code].price}</strong><span> / 月</span></div>
+          <p class="dsu-price-quota">每月 <strong>${plans[code].quota.toLocaleString('zh-CN')} DSU</strong></p>
+          <button type="button" class="dsu-button ${code==='month'?'dsu-primary':''} dsu-plan-buy" data-dsu-checkout="${code}">开通${title}</button>
+        </div>
+      </article>`;
     const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
       <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
     const faq=[
@@ -393,13 +396,16 @@
         <p class="dsu-offer-name">龙源期刊网 AI 会员</p>
         <h1>从翻开一本杂志，<br>到追问一个好问题。</h1>
         <p>读喜欢的期刊，收藏值得细读的文章。遇到想弄懂的问题，随时用可信搜索或 AI 问答继续探索。</p>
-        <p class="dsu-offer-value"><strong>¥${monthlyPrice}</strong> / 月 <span>获得价值 600 元的会员权益</span></p>
-        <button type="button" class="dsu-button dsu-primary" data-dsu-checkout="month">开通 AI 会员</button>
       </header>
+      <div class="dsu-membership-grid" aria-label="月度会员套餐">
+        ${planCard('month','AI 会员','日常阅读与提问，获得价值 600 元的会员权益')}
+        ${planCard('pro-month','Pro 会员','适合学术和专业研究')}
+      </div>
 
       <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
-        <h2 id="dsu-uses-heading">每月 ${monthlyQuota} DSU，按你的兴趣用</h2>
+        <h2 id="dsu-uses-heading">手里的 DSU，可以怎么用？</h2>
         <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
+        <h3 class="dsu-example-title">AI 会员每月 300 DSU 的用量示例</h3>
         ${examples([
           ['约 50 本','期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
           ['约 300 篇','文章','通勤时读一篇短文，晚上再细读一篇专题。'],
@@ -408,19 +414,12 @@
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
       </section>
 
-      <article class="dsu-price-card dsu-offer-section">
-        <div class="dsu-plan-head"><div><h2>AI 会员套餐</h2><p class="dsu-plan-description">按月或按年开通</p></div>${billing}</div>
-        <div class="dsu-plan-purchase">
-          <div class="dsu-plan-price-row">
-            <div><div class="dsu-price-amount"><strong data-dsu-plan-price>¥${item.price}</strong><span>/${cycle}</span></div>
-            <p class="dsu-price-quota">每${cycle}获得 <strong>${item.quota.toLocaleString('zh-CN')} DSU</strong></p></div>
-            <button type="button" class="dsu-switch dsu-plan-renewal" role="switch" aria-label="AI 会员连续包${cycle}" aria-checked="false" data-dsu-plan-switch="${base}">
-              连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span>
-            </button>
-          </div>
-          <button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${base}">购买 AI 会员</button>
-        </div>
-      </article>
+      <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
+        <h2 id="dsu-pro-heading">用 Pro 深入做研究</h2>
+        <p>围绕一个课题查阅多期期刊、梳理相关文章，再用 AI 持续追问。</p>
+        ${examples([['约 300 本','期刊'],['约 2,000 篇','文章'],['约 3,000 次','AI 对话']])}
+        <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
+      </section>
       <footer class="dsu-pricing-foot">
         <div>${state?`<span class="dsu-pricing-balance-label">当前余额</span>
           <strong data-dsu-pricing-balance>${(remaining(state)+walletAvailable(state)).toLocaleString('zh-CN')} DSU 可用</strong>`:'<strong>单独购买额度</strong>'}
@@ -433,13 +432,6 @@
           <summary>${esc(question)}<i class="iconfont icon-Arrow_Forward-3 dsu-faq-arrow" aria-hidden="true"></i></summary>
           <p>${esc(answer)}</p>
         </details>`).join('')}</div>
-      </section>
-      <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
-        <h2 id="dsu-pro-heading">Pro 会员</h2>
-        <p>面向学术和专业研究。围绕一个课题查阅多期期刊、梳理相关文章，再用 AI 持续追问。</p>
-        <p class="dsu-pro-quota">每月 <strong>2,000 DSU</strong></p>
-        ${examples([['约 300 本','期刊'],['约 2,000 篇','文章'],['约 3,000 次','AI 对话']])}
-        <p class="dsu-price-note">以上为单项用途的权益示例。月度 Pro 方案暂未开放购买。</p>
       </section>
     </section>`;
   }
@@ -582,17 +574,6 @@
   }
 
   document.addEventListener('click', async event => {
-    const planSwitch=event.target.closest('[data-dsu-plan-switch]');
-    if(planSwitch){
-      const auto=planSwitch.getAttribute('aria-checked')!=='true';
-      const selected=planSwitch.dataset.dsuPlanSwitch+(auto?'-auto':'');
-      const card=planSwitch.closest('.dsu-price-card');
-      const purchase=card.querySelector('.dsu-plan-buy');
-      card.querySelector('[data-dsu-plan-price]').textContent='¥'+plans[selected].price;
-      planSwitch.setAttribute('aria-checked',String(auto));
-      purchase.dataset.dsuCheckout=selected;
-      return;
-    }
     const checkout=event.target.closest('[data-dsu-checkout],[data-dsu-renew]');
     if(checkout){
       const selected=checkout.dataset.dsuCheckout;
