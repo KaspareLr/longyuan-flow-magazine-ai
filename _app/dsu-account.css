@@ -332,18 +332,8 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   margin: 0 auto;
   padding: clamp(24px, 3vw, 40px) 12px;
 }
-.dsu-offer-hero .dsu-offer-name,
 .dsu-pricing .dsu-offer-hero h1 {
   font-family: var(--serif, "Songti SC", "Noto Serif CJK SC", serif);
-}
-.dsu-offer-hero .dsu-offer-name {
-  margin-bottom: 16px;
-  color: #606266;
-  font-size: clamp(14px, 1.6vw, 22px);
-  font-weight: 400;
-  letter-spacing: .1em;
-}
-.dsu-pricing .dsu-offer-hero h1 {
   margin-bottom: 20px;
   font-size: clamp(30px, 5.3vw, 72px);
   font-weight: 700;
@@ -352,11 +342,22 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 }
 @media (min-width: 761px) {
   .dsu-offer-hero h1 br { display: none; }
+  .dsu-offer-hero h1 span { margin-inline-start: .22em; }
 }
 .dsu-pricing .dsu-offer-hero p { line-height: 1.65; }
-.dsu-offer-hero h1 + p { max-width: 34em; margin-inline: auto; }
+.dsu-offer-hero h1 + p { max-width: 52em; margin-inline: auto; text-wrap: pretty; }
 .dsu-pricing-comparison .dsu-membership-grid { margin-top: 16px; }
-.dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; }
+.dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; border-bottom: 0; }
+.dsu-plan-art {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin-top: 8px;
+  border-radius: 14px;
+  background: #edf0fb;
+}
 .dsu-membership-grid .dsu-plan-description { color: #606266; }
 .dsu-membership-grid .dsu-plan-features { padding-bottom: 0; }
 .dsu-example-title { margin: 24px 0 0; font-size: 16px; }
@@ -383,7 +384,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 
 .dsu-reading-scenes {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 20px;
 }
@@ -394,8 +395,9 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   border: 1px solid #e4e7ed;
   border-radius: 24px;
   background: #fff;
+  padding: 6px;
+  box-shadow: 0 2px 4px #1319210a;
 }
-.dsu-reading-card:first-child { background: #eef3fc; }
 .dsu-reading-copy { padding: clamp(16px, 3vw, 28px); }
 .dsu-reading-copy h3 { margin: 0 0 8px; font-size: clamp(18px, 2vw, 24px); }
 .dsu-reading-copy p { margin: 0 0 8px; color: #606266; line-height: 1.65; }
@@ -413,8 +415,17 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin-top: auto;
-  padding: 0 clamp(16px, 3vw, 28px) clamp(16px, 3vw, 28px);
+  align-items: center;
+  justify-items: center;
+  box-sizing: border-box;
+  padding: 12px clamp(14px, 3vw, 34px);
+  background: linear-gradient(150deg, #e8eefc, #f5f7fa);
+}
+.dsu-mini-covers, .dsu-reading-photo {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 2;
+  border-radius: 17px;
 }
 .dsu-mini-covers img, .dsu-cover-gallery img {
   display: block;
@@ -426,7 +437,8 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   background: #fff;
   box-shadow: 0 4px 12px #13192118;
 }
-.dsu-reading-photo { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; }
+.dsu-mini-covers img { width: auto; height: clamp(66px, 10vw, 145px); max-width: 100%; }
+.dsu-reading-photo { display: block; height: auto; object-fit: cover; }
 .dsu-gallery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
 .dsu-gallery-heading h2 { margin: 0; font-size: clamp(22px, 3vw, 32px); }
 .dsu-cover-gallery {

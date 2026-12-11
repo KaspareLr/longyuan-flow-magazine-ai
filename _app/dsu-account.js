@@ -384,10 +384,12 @@
     const planCard=(key,title,description,benefits)=>{
       const plan=plans[key];
       const isPro=key==='pro-month';
+      const art=isPro?'https://kasparelr.github.io/agentui-shared-images/objects/40/401eaa802696d27af07010b3d855118fed61be286b6b370e60ef94fd9d97d8cd.webp':'https://kasparelr.github.io/agentui-shared-images/objects/24/24fbb0c19a1c64402399264df304b78554755438f72b7bc41bc6161f73a312ae.webp';
       const cycle=plan.months===12?'年':'月';
       return `
       <article class="dsu-price-card ${isPro?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div>${isPro?'':billing}</div>
+        <img class="dsu-plan-art" src="${new URL(art,root).href}" alt="" width="900" height="600">
         <div class="dsu-plan-purchase">
           <div class="dsu-price-amount"><strong>¥${plan.price}</strong><span> / ${cycle}</span></div>
           <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
@@ -417,8 +419,7 @@
     ];
     return `<section class="dsu-pricing dsu-pricing-comparison">
       <header class="dsu-offer-hero">
-        <p class="dsu-offer-name">龙源期刊网 AI 会员</p>
-        <h1>阅读更尽兴，<br>思考更深入。</h1>
+        <h1>阅读更尽兴，<br><span>思考更深入</span></h1>
         <p>把喜欢的内容读进去，把好奇的问题问下去。用一份 DSU，读期刊、读文章，也能用可信搜索和 AI 问答继续探索。</p>
       </header>
       <div class="dsu-membership-grid" aria-label="会员套餐">
@@ -438,12 +439,12 @@
         <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得。</h2>
         <div class="dsu-reading-scenes">
           <article class="dsu-reading-card">
+            <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
             <div class="dsu-reading-copy">
               <h3>整本期刊，慢慢读</h3>
               <p>从封面故事读起，留一点时间，慢慢翻完一本喜欢的杂志。</p>
               <a class="dsu-reading-link" href="${siteLink('magazines')}">浏览期刊 ${arrow}</a>
             </div>
-            <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
           </article>
           <article class="dsu-reading-card">
             <img class="dsu-reading-photo" src="${new URL('assets/claimed-october/topic.png',root).href}" alt="" width="640" height="360" loading="lazy">
