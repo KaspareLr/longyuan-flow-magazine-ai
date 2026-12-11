@@ -410,7 +410,29 @@
     const siteLink=route=>new URL(`index.html#/${route}`,root).href;
     const arrow='<i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i>';
     const cover=issue=>`<img src="${esc(new URL(issue.cover,root).href)}" alt="" loading="lazy" width="180" height="244">`;
-    const issueLink=issue=>esc(new URL(issue.title==='第一财经'?'magazine-home.html':`magazine-home.html?publication=${encodeURIComponent(issue.title)}`,root).href);
+    const posterIssues=['读者','第一财经','译林','北京文学','环球人文地理','摄影世界','南风窗','瞭望东方周刊','科学24小时','财经','当代','南都周刊'];
+    const posterTitles=[
+      '屋之忆','一煲鸡带火一座城，幸福的烦恼','艾雅苏克河的猞猁','波伏瓦，在中国的40年',
+      '活成“一人公司”，他们决定单干','悲剧“重生”为希望','创业补贴背后，一条灰色生意链','对话姚洋：AI过热遮住了更紧迫的现实',
+      '知识产权案，挤爆中国法院？','《霍去病》爆火背后，AI短剧要变天了吗？','进口滴眼液涨价3倍，谁在助推？','伊朗战争干扰美国战略调整'
+    ];
+    const stories=(window.nanfcIssueReference?.groups||[]).flatMap(group=>group.articles);
+    const natureArt='assets/claimed-october/topic.png';
+    const natureTitle='艾雅苏克河的猞猁';
+    const posterTracks=[0,4,8].map(start=>{
+      const tiles=posterIssues.slice(start,start+4).flatMap((name,index)=>{
+        const issue=name==='南风窗'?{title:name,cover:'assets/claimed-nanfc/nafc202609-z.jpg'}:
+          window.magazinesHomeData?.magazines.find(item=>item.title===name);
+        const title=posterTitles[start+index];
+        const article=stories.find(item=>item.title===title);
+        const photo=title===natureTitle?natureArt:window.articleImageSets?.[article?.url]?.[0]?.src;
+        return [
+          issue?`<li class="dsu-poster-cover"><img src="${esc(new URL(issue.cover,root).href)}" alt="${esc(issue.title)}" loading="lazy" decoding="async" width="180" height="244"></li>`:'',
+          photo?`<li class="dsu-poster-story"><img src="${esc(new URL(photo,root).href)}" alt="" loading="lazy" decoding="async" width="320" height="180"><div><span>${title===natureTitle?'十月少年文学':'南风窗'}</span><strong>${esc(title)}</strong></div></li>`:''
+        ];
+      }).join('');
+      return tiles?`<div class="dsu-poster-row"><div class="dsu-poster-track"><ul>${tiles}</ul><ul aria-hidden="true">${tiles}</ul></div></div>`:'';
+    }).join('');
     const faq=[
       ['如何开具发票？','当前是演示环境，支付为模拟操作，无法开具发票。会员购买和充值的演示订单可在个人中心的「消费记录」查看。'],
       ['如何升级会员套餐？','可在本页选择新的会员套餐。演示中支付成功后，新套餐立即生效，当前已消耗的会员额度计入新套餐。'],
@@ -470,14 +492,14 @@
           </article>
         </div>
       </section>
-      ${featuredIssues.length?`<section class="dsu-offer-section" aria-labelledby="dsu-featured-issues">
-        <div class="dsu-gallery-heading">
-          <h2 id="dsu-featured-issues">今天想读什么？</h2>
-          <a class="dsu-reading-link" href="${siteLink('magazines')}">发现更多期刊 ${arrow}</a>
+      ${posterTracks?`<section class="dsu-poster-wall" aria-labelledby="dsu-featured-issues">
+        <h2 id="dsu-featured-issues">今天想读什么？</h2>
+        <div class="dsu-poster-rows" id="dsu-poster-rows" tabindex="0" aria-label="杂志封面与文章海报">
+          ${posterTracks}
         </div>
-        <ul class="dsu-cover-gallery">
-          ${featuredIssues.map(issue=>`<li><a href="${issueLink(issue)}">${cover(issue)}<span>${esc(issue.title)}</span></a></li>`).join('')}
-        </ul>
+        <div class="dsu-poster-controls">
+          <button type="button" class="dsu-button dsu-poster-toggle" aria-label="暂停海报滚动" aria-controls="dsu-poster-rows" data-dsu-poster-toggle><i class="iconfont icon-Pause" aria-hidden="true"></i></button>
+        </div>
       </section>`:''}
 
       <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
@@ -652,6 +674,15 @@
   }
 
   document.addEventListener('click', async event => {
+    const posterToggle=event.target.closest('[data-dsu-poster-toggle]');
+    if(posterToggle){
+      const wall=posterToggle.closest('.dsu-poster-wall');
+      const paused=wall.classList.toggle('dsu-posters-paused');
+      posterToggle.setAttribute('aria-label',paused?'继续海报滚动':'暂停海报滚动');
+      posterToggle.firstElementChild.classList.toggle('icon-Pause',!paused);
+      posterToggle.firstElementChild.classList.toggle('icon-Play',paused);
+      return;
+    }
     const checkout=event.target.closest('[data-dsu-checkout],[data-dsu-renew]');
     if(checkout){
       const selected=checkout.dataset.dsuCheckout;
