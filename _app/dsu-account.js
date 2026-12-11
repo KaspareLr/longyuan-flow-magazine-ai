@@ -372,6 +372,8 @@
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
+    const aiUsage={issues:'约 50 本',articles:'约 300 篇',queries:'约 200 次'};
+    const proUsage={issues:'约 300 本',articles:'约 2,000 篇',queries:'约 3,000 次'};
     const planCard=(code,title,description,benefits)=>`
       <article class="dsu-price-card ${code==='pro-month'?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div></div>
@@ -383,6 +385,7 @@
         <ul class="dsu-plan-features" aria-label="${title}权益说明">
           ${benefits.map(([name,detail])=>`<li><i class="iconfont icon-Check" aria-hidden="true"></i><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}
         </ul>
+        <p class="dsu-price-note">按单项用途估算，各项共用每月额度。</p>
       </article>`;
     const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
       <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
@@ -402,14 +405,14 @@
       </header>
       <div class="dsu-membership-grid" aria-label="月度会员套餐">
         ${planCard('month','AI 会员','日常阅读与提问，获得价值 600 元的会员权益',[
-          ['解锁文章','按篇解锁，继续阅读全文'],
-          ['阅读期刊','挑一期喜欢的杂志，从封面故事读起'],
-          ['可信搜索与 AI 问答','围绕感兴趣的话题查资料、接着问']
+          [`解锁${aiUsage.articles}文章`,'按篇解锁，继续阅读全文'],
+          [`阅读${aiUsage.issues}期刊`,'挑一期喜欢的杂志，从封面故事读起'],
+          [`${aiUsage.queries} AI 查询或对话`,'围绕感兴趣的话题查资料、接着问']
         ])}
         ${planCard('pro-month','Pro 会员','适合学术和专业研究',[
-          ['查阅研究文章','围绕课题集中查阅相关文章'],
-          ['阅读多期期刊','跨期查找资料，比较不同报道和观点'],
-          ['AI 研究辅助','用可信搜索、AI 对话与可信 API 继续追问']
+          [`查阅${proUsage.articles}文章`,'围绕课题集中查阅相关文章'],
+          [`阅读${proUsage.issues}期刊`,'跨期查找资料，比较不同报道和观点'],
+          [`${proUsage.queries} AI 对话`,'用可信搜索、AI 对话与可信 API 继续追问']
         ])}
       </div>
 
@@ -418,9 +421,9 @@
         <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
         <h3 class="dsu-example-title">AI 会员每月 300 DSU 的用量示例</h3>
         ${examples([
-          ['约 50 本','期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
-          ['约 300 篇','文章','通勤时读一篇短文，晚上再细读一篇专题。'],
-          ['约 200 次','AI 查询或对话','遇到感兴趣的议题，先找资料，再接着追问。']
+          [aiUsage.issues,'期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
+          [aiUsage.articles,'文章','通勤时读一篇短文，晚上再细读一篇专题。'],
+          [aiUsage.queries,'AI 查询或对话','遇到感兴趣的议题，先找资料，再接着追问。']
         ])}
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
       </section>
@@ -428,7 +431,7 @@
       <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
         <h2 id="dsu-pro-heading">用 Pro 深入做研究</h2>
         <p>围绕一个课题查阅多期期刊、梳理相关文章，再用 AI 持续追问。</p>
-        ${examples([['约 300 本','期刊'],['约 2,000 篇','文章'],['约 3,000 次','AI 对话']])}
+        ${examples([[proUsage.issues,'期刊'],[proUsage.articles,'文章'],[proUsage.queries,'AI 对话']])}
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
       </section>
       <footer class="dsu-pricing-foot">
