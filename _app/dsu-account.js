@@ -441,50 +441,31 @@
         <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得。</h2>
         <p>挑一本期刊、读一篇文章，或带着问题继续查下去。</p>
         <div class="dsu-reading-scenes">
-          <article class="dsu-reading-card">
-            <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
+          <article class="dsu-reading-card dsu-reading-periodicals">
             <div class="dsu-reading-copy">
-              <h3>整本期刊，慢慢读</h3>
-              <p>从封面故事读起，留一点时间，慢慢翻完一本喜欢的杂志。</p>
+              <h3>翻开一本期刊</h3>
+              <p>从《读者》的生活故事，到《第一财经》的商业观察，再到《译林》的外国文学。</p>
               <a class="dsu-reading-link" href="${siteLink('magazines')}">浏览期刊 ${arrow}</a>
             </div>
+            <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
           </article>
-          <article class="dsu-reading-card">
+          <article class="dsu-reading-card dsu-reading-article">
             <img class="dsu-reading-photo" src="${new URL('assets/claimed-october/topic.png',root).href}" alt="" width="640" height="360" loading="lazy">
             <div class="dsu-reading-copy">
-              <h3>好文章，随心读</h3>
-              <p>从一个感兴趣的标题出发，读到更多观点、人物与故事。</p>
-              <a class="dsu-reading-link" href="${siteLink('find?type='+encodeURIComponent('文章'))}">搜索文章 ${arrow}</a>
+              <span class="dsu-reading-label">十月少年文学 · 动物小说</span>
+              <h3>艾雅苏克河的猞猁</h3>
+              <p>一封来自森林深处的消息，把猞猁、驯鹿和鄂温克人的生活连在一起。</p>
+              <a class="dsu-reading-link" href="#/article/2?context=magazine&amp;resource=${encodeURIComponent('十月少年文学')}&amp;topic=topic-mudsnwbq">阅读文章 ${arrow}</a>
             </div>
           </article>
-          <article class="dsu-reading-card">
-            <div class="dsu-reading-prompt" aria-hidden="true">
-              <span>可信搜索</span>
-              <strong>一座城的老街，如何留下自己的故事？</strong>
-              <span>从期刊报道和相关文章找线索</span>
+          <article class="dsu-reading-card dsu-reading-answer">
+            <div>
+              <span class="dsu-reading-label">可信问答示例</span>
+              <h3>写猞猁的故事，为什么还要写驯鹿和鄂温克人？</h3>
             </div>
-            <div class="dsu-reading-copy">
-              <h3>有问题，继续问</h3>
-              <p>遇到想弄懂的问题，用可信搜索查线索，再用 AI 对话追问。</p>
-              <a class="dsu-reading-link" href="${siteLink('kexin')}">试试可信搜索 ${arrow}</a>
-            </div>
-          </article>
-          <article class="dsu-reading-card dsu-reading-card-research">
-            <img class="dsu-reading-photo" src="${new URL(proArt,root).href}" alt="" width="900" height="600" loading="lazy">
-            <div class="dsu-reading-copy">
-              <h3>围绕一个课题，读得更深</h3>
-              <p>查阅多期期刊，把不同报道和观点放在一起读。需要高频查资料时，可以选择每月 2,000 DSU 的 Pro 会员。</p>
-              <a class="dsu-reading-link" href="${siteLink('magazines')}">查阅期刊 ${arrow}</a>
-            </div>
-          </article>
-          <article class="dsu-reading-card dsu-reading-card-quota">
-            <dl class="dsu-reading-quota">
-              <div><dt>AI 会员每月</dt><dd>300 DSU</dd></div>
-              <div><dt>Pro 会员每月</dt><dd>2,000 DSU</dd></div>
-            </dl>
-            <div class="dsu-reading-copy">
-              <h3>一份额度，随兴趣分配</h3>
-              <p>这个月多读几本，下个月多查些资料。期刊、文章和 AI 服务共用套餐额度。</p>
+            <div>
+              <p>把三者放在一起，读者就能从一只动物的故事，看到森林如何连接野生动物与人的生活。重读时，可以留意作者何时把视角从猞猁转向驯鹿和人。</p>
+              <a class="dsu-reading-link" href="${siteLink('kexin')}">去可信继续追问 ${arrow}</a>
             </div>
           </article>
         </div>
