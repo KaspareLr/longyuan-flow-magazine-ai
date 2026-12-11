@@ -398,13 +398,23 @@
         </ul>
       </article>`;
     };
-    const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
-      <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
-    const featuredIssues=['读者','第一财经','译林','北京文学','环球人文地理','摄影世界']
+    const usagePanel=(tier,title,subtitle,description,quota,usage)=>`
+      <div class="dsu-usage-panel" id="dsu-usage-${tier}">
+        <div class="dsu-usage-overview">
+          <h3>${title}</h3><p class="dsu-usage-subtitle">${subtitle}</p><p class="dsu-usage-description">${description}</p>
+          <p class="dsu-usage-total"><strong>${quota}</strong><span>DSU/月</span></p>
+        </div>
+        <dl class="dsu-usage-stats">
+          ${[[usage.issues,'期刊'],[usage.articles,'文章'],[usage.queries,'AI查询和可信问答']].map(([value,label])=>{
+            const [number,unit]=value.slice(2).split(' ');
+            return `<div class="dsu-usage-stat"><dt>${label}</dt><dd><strong>${number.replaceAll(',','')}</strong><span>${unit}</span></dd></div>`;
+          }).join('')}
+        </dl>
+      </div>`;
+    const featuredIssues=['环球美酒','第一财经','财经']
       .map(title=>window.magazinesHomeData?.magazines.find(issue=>issue.title===title))
       .filter(Boolean);
     const siteLink=route=>new URL(`index.html#/${route}`,root).href;
-    const arrow='<i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i>';
     const cover=issue=>`<img src="${esc(new URL(issue.cover,root).href)}" alt="" loading="lazy" width="180" height="244">`;
     const posterIssues=['读者','第一财经','译林','北京文学','环球人文地理','摄影世界','南风窗','瞭望东方周刊','科学24小时','财经','当代','南都周刊'];
     const posterTitles=[
@@ -412,24 +422,30 @@
       '活成“一人公司”，他们决定单干','悲剧“重生”为希望','创业补贴背后，一条灰色生意链','对话姚洋：AI过热遮住了更紧迫的现实',
       '知识产权案，挤爆中国法院？','《霍去病》爆火背后，AI短剧要变天了吗？','进口滴眼液涨价3倍，谁在助推？','伊朗战争干扰美国战略调整'
     ];
-    const stories=(window.nanfcIssueReference?.groups||[]).flatMap(group=>group.articles);
-    const natureArt='assets/claimed-october/topic.png';
     const natureTitle='艾雅苏克河的猞猁';
     const posterIllustrations={
+      '屋之忆':'https://kasparelr.github.io/agentui-shared-images/objects/f4/f48732d1e0c12ef2ce5013727e5c990c38a9ad3066f14a68d74217dfe7a94d69.webp',
       '一煲鸡带火一座城，幸福的烦恼':'https://kasparelr.github.io/agentui-shared-images/objects/d3/d3adba4659cf0e64fa12ac8d43b7edf596939e24e80de5af47de4d56e3db0e90.webp',
-      '活成“一人公司”，他们决定单干':'https://kasparelr.github.io/agentui-shared-images/objects/0d/0dc29c6bb1f2fd672d45e598082d6ed35dd2a306c830c6e6e808e688e341941a.webp'
+      '艾雅苏克河的猞猁':'https://kasparelr.github.io/agentui-shared-images/objects/c3/c3d610e097a25dbbc4e7adc9130fc9948eb1533860dc78d89f7560eb673e4d71.webp',
+      '波伏瓦，在中国的40年':'https://kasparelr.github.io/agentui-shared-images/objects/b9/b9e668d804cc4c239465bf89d17d0f6a8cab0e9e3d18fca42d516f781dfafb62.webp',
+      '活成“一人公司”，他们决定单干':'https://kasparelr.github.io/agentui-shared-images/objects/0d/0dc29c6bb1f2fd672d45e598082d6ed35dd2a306c830c6e6e808e688e341941a.webp',
+      '悲剧“重生”为希望':'https://kasparelr.github.io/agentui-shared-images/objects/e0/e097c7589e7a4a1eb6d21d8840ae545c7dbf89cebdc6b88c21b68c3fd7b87ac3.webp',
+      '创业补贴背后，一条灰色生意链':'https://kasparelr.github.io/agentui-shared-images/objects/0a/0a77a87de8b19b06231f21130ce0642da7e34f174beeb1289c54421733201514.webp',
+      '对话姚洋：AI过热遮住了更紧迫的现实':'https://kasparelr.github.io/agentui-shared-images/objects/ca/ca3b9050f54c3b0073f96f5c7f303e0b8ab01d1f1d0afb9eaf8c71cb68153bf3.webp',
+      '知识产权案，挤爆中国法院？':'https://kasparelr.github.io/agentui-shared-images/objects/70/7050133b24900fb30f9a131a5c2fb007455e8e9fd714ef5dbc50a4ddf1fbc029.webp',
+      '《霍去病》爆火背后，AI短剧要变天了吗？':'https://kasparelr.github.io/agentui-shared-images/objects/7a/7a3f40459d9322a14cc189c3dd1d4644d4ef356fbbfef2a05f5ef45ab1a1c65c.webp',
+      '进口滴眼液涨价3倍，谁在助推？':'https://kasparelr.github.io/agentui-shared-images/objects/d6/d6a2fa56995176801e4a1f6b330c3379a7a75049132d98396c6170ff731e4145.webp',
+      '伊朗战争干扰美国战略调整':'https://kasparelr.github.io/agentui-shared-images/objects/ea/eab0c52ec7d03097f0cfe3ab134908b48d388767cddf34a2e675b33587864e36.webp'
     };
     const posterTracks=[0,4,8].map(start=>{
       const tiles=posterIssues.slice(start,start+4).flatMap((name,index)=>{
         const issue=name==='南风窗'?{title:name,cover:'assets/claimed-nanfc/nafc202609-z.jpg'}:
           window.magazinesHomeData?.magazines.find(item=>item.title===name);
         const title=posterTitles[start+index];
-        const article=stories.find(item=>item.title===title);
-        const illustration=posterIllustrations[title];
-        const photo=illustration||(title===natureTitle?natureArt:window.articleImageSets?.[article?.url]?.[0]?.src);
+        const photo=posterIllustrations[title];
         return [
           issue?`<li class="dsu-poster-cover"><img src="${esc(new URL(issue.cover,root).href)}" alt="${esc(issue.title)}" loading="lazy" decoding="async" width="180" height="244"></li>`:'',
-          photo?`<li class="dsu-poster-story"><img src="${esc(new URL(photo,root).href)}" alt="" loading="lazy" decoding="async" width="320" height="180"><div><span>${title===natureTitle?'十月少年文学':'南风窗'}${illustration?' · AI 示意图':''}</span><strong>${esc(title)}</strong></div></li>`:''
+          photo?`<li class="dsu-poster-story"><img src="${esc(new URL(photo,root).href)}" alt="" loading="lazy" decoding="async" width="320" height="180"><div><span>${title===natureTitle?'十月少年文学':'南风窗'}</span><strong>${esc(title)}</strong></div></li>`:''
         ];
       }).join('');
       return tiles?`<div class="dsu-poster-row"><div class="dsu-poster-track"><ul>${tiles}</ul><ul aria-hidden="true">${tiles}</ul></div></div>`:'';
@@ -468,12 +484,16 @@
       </div>
 
       <section class="dsu-offer-section dsu-usage-summary" aria-labelledby="dsu-uses-heading">
-        <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
-        <dl class="dsu-usage-stats">
-          <div class="dsu-usage-total"><dt>AI 会员每月额度</dt><dd><strong>${monthlyQuota}</strong><span>DSU</span></dd></div>
-          ${[[aiUsage.issues,'期刊'],[aiUsage.articles,'文章'],[aiUsage.queries,'AI 查询或对话']].map(([value,label])=>`<div class="dsu-usage-stat"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
-        </dl>
-        <p>DSU 是龙源的阅读单位，可用于读期刊、读文章、可信搜索、AI 对话和调用可信 API。</p>
+        <div class="dsu-usage-heading">
+          <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
+          <p>DSU 是龙源的阅读单位，可用于读期刊、读文章、可信搜索、AI 对话和调用可信 API。</p>
+        </div>
+        <fieldset class="dsu-usage-switch" aria-label="查看会员额度">
+          <label><input type="radio" name="dsu-usage-tier" value="ai" aria-controls="dsu-usage-ai" checked><span>AI会员</span></label>
+          <label><input type="radio" name="dsu-usage-tier" value="pro" aria-controls="dsu-usage-pro"><span>Pro会员</span></label>
+        </fieldset>
+        ${usagePanel('ai','AI会员','每一份 DSU，都花在阅读与思考上','适合日常阅读与提问。每月 300 DSU，可按需阅读期刊和文章，使用可信搜索和 AI 对话。',monthlyQuota,aiUsage)}
+        ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans['pro-month'].quota,proUsage)}
         <p class="dsu-price-note">数字按单项用途估算，各项共用同一额度。演示站以实际扣费为准。</p>
       </section>
 
@@ -483,9 +503,8 @@
         <div class="dsu-reading-scenes">
           <article class="dsu-reading-card dsu-reading-periodicals">
             <div class="dsu-reading-copy">
-              <h3>翻开一本期刊</h3>
+              <h3><a href="${siteLink('magazines')}">翻开一本期刊</a></h3>
               <p>从《读者》的生活故事，到《第一财经》的商业观察，再到《译林》的外国文学。</p>
-              <a class="dsu-reading-link" href="${siteLink('magazines')}">浏览期刊 ${arrow}</a>
             </div>
             <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
           </article>
@@ -493,44 +512,38 @@
             <img class="dsu-reading-photo" src="${new URL('assets/claimed-october/topic.png',root).href}" alt="" width="640" height="360" loading="lazy">
             <div class="dsu-reading-copy">
               <span class="dsu-reading-label">十月少年文学 · 动物小说</span>
-              <h3>艾雅苏克河的猞猁</h3>
+              <h3><a href="#/article/2?context=magazine&amp;resource=${encodeURIComponent('十月少年文学')}&amp;topic=topic-mudsnwbq">艾雅苏克河的猞猁</a></h3>
               <p>一封来自森林深处的消息，把猞猁、驯鹿和鄂温克人的生活连在一起。</p>
-              <a class="dsu-reading-link" href="#/article/2?context=magazine&amp;resource=${encodeURIComponent('十月少年文学')}&amp;topic=topic-mudsnwbq">阅读文章 ${arrow}</a>
             </div>
           </article>
           <article class="dsu-reading-card dsu-reading-answer">
             <div>
-              <span class="dsu-reading-label">可信问答示例</span>
+              <span class="dsu-reading-label" aria-label="可信问答示例">可信问答</span>
               <h3>写猞猁的故事，为什么还要写驯鹿和鄂温克人？</h3>
             </div>
             <div>
               <p>把三者放在一起，读者就能从一只动物的故事，看到森林如何连接野生动物与人的生活。重读时，可以留意作者何时把视角从猞猁转向驯鹿和人。</p>
-              <a class="dsu-reading-link" href="${siteLink('kexin')}">去可信继续追问 ${arrow}</a>
             </div>
           </article>
         </div>
       </section>
       ${posterTracks?`<section class="dsu-poster-wall" aria-labelledby="dsu-featured-issues">
         <h2 id="dsu-featured-issues">今天想读什么？</h2>
+        <p class="dsu-poster-note">文章海报采用 AI 生成配图</p>
         <div class="dsu-poster-rows" id="dsu-poster-rows" tabindex="0" aria-label="杂志封面与文章海报">
           ${posterTracks}
         </div>
       </section>`:''}
 
 
-      <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
-        <p class="dsu-pro-label">龙源期刊网 Pro 会员</p>
-        <h2 id="dsu-pro-heading">研究更深入，额度也更从容</h2>
-        <p>为学术与专业研究准备的每月 2,000 DSU。围绕一个课题，查阅多期期刊、检索并比较文章观点，再用 AI 对话把关键问题追问下去。</p>
-        ${examples([[proUsage.issues,'期刊'],[proUsage.articles,'文章'],[proUsage.queries,'AI 对话']])}
-        <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
-      </section>
       <section class="dsu-pricing-faq" aria-labelledby="dsu-faq-heading">
+        <div class="dsu-faq-inner">
         <h2 id="dsu-faq-heading">常见问题</h2>
         <div class="dsu-faq-list">${faq.map(([question,answer])=>`<details>
           <summary>${esc(question)}<i class="iconfont icon-Arrow_Forward-3 dsu-faq-arrow" aria-hidden="true"></i></summary>
           <p>${esc(answer)}</p>
         </details>`).join('')}</div>
+        </div>
       </section>
     </section>`;
   }

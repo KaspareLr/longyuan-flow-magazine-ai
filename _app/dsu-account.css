@@ -355,52 +355,44 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-offer-section { max-width: 800px; margin: clamp(32px, 5vw, 64px) auto 0; }
 .dsu-offer-section > h2 { margin: 0 0 12px; font-size: clamp(22px, 3vw, 32px); line-height: 1.3; }
 .dsu-offer-section > p { margin: 0; color: #606266; line-height: 1.65; }
-.dsu-offer-section.dsu-usage-summary {
-  max-width: 1080px;
-  padding: clamp(20px, 4vw, 44px);
-  box-sizing: border-box;
-  border: 1px solid #e2e7f1;
-  border-radius: 24px;
-  background: #f1f4fb;
+.dsu-offer-section.dsu-usage-summary { max-width: none; margin-top: 64px; }
+.dsu-usage-heading { text-align: center; }
+.dsu-usage-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 48px); line-height: 1.3; }
+.dsu-usage-heading p { margin: 0; color: #606266; line-height: 1.65; }
+.dsu-usage-switch {
+  display: flex;
+  width: max-content;
+  min-inline-size: 0;
+  margin: 20px auto 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 100px;
+  background: #f5f7fa;
 }
-.dsu-usage-stats {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
-  align-items: end;
-  margin: clamp(20px, 3vw, 34px) 0 20px;
-}
-.dsu-usage-stats dt { color: #465267; font-size: 14px; }
-.dsu-usage-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
-.dsu-usage-total dd { display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
-.dsu-usage-total strong { font-size: clamp(54px, 7vw, 100px); line-height: 1; letter-spacing: -.055em; }
+.dsu-usage-switch label { position: relative; cursor: pointer; }
+.dsu-usage-switch input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dsu-usage-switch span { display: block; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; line-height: 20px; }
+.dsu-usage-switch input:checked + span { background: #fff; box-shadow: 0 1px 2px #13192117; }
+.dsu-usage-switch input:focus-visible + span { outline: 2px solid #344b92; outline-offset: 2px; }
+.dsu-usage-panel { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); align-items: end; padding: 40px 0; }
+.dsu-usage-summary:has([value="ai"]:checked) #dsu-usage-pro,
+.dsu-usage-summary:has([value="pro"]:checked) #dsu-usage-ai { display: none; }
+.dsu-usage-overview h3 { margin: 0; font-size: clamp(30px, 3.4vw, 40px); line-height: 1.6; }
+.dsu-usage-subtitle { margin: 0; color: #606266; font-size: clamp(18px, 2vw, 24px); font-weight: 700; line-height: 1.33; }
+.dsu-usage-description { max-width: 29em; margin: 0; color: #606b78; line-height: 1.75; }
+.dsu-usage-total { display: flex; align-items: baseline; gap: 4px; margin: 10px 0 0; font-weight: 700; }
+.dsu-usage-total strong { font-size: clamp(64px, 8vw, 100px); font-weight: 900; line-height: 1; }
 .dsu-usage-total span { font-size: clamp(16px, 2vw, 24px); }
-.dsu-usage-stat { display: flex; flex-direction: column-reverse; gap: 6px; padding-inline-start: clamp(12px, 2.5vw, 32px); border-inline-start: 1px solid #cfd8e9; }
-.dsu-usage-stat dd { font-size: clamp(20px, 2.8vw, 36px); font-weight: 700; line-height: 1.15; }
-.dsu-usage-summary > p + p { margin-top: 6px; }
-@media (max-width: 650px) {
-  .dsu-usage-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 0; }
-  .dsu-usage-total { grid-column: 1 / -1; }
-  .dsu-usage-stat:nth-child(2) { border: 0; padding-inline-start: 0; }
+.dsu-usage-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; }
+.dsu-usage-stat { min-width: 0; padding-inline-start: 20px; border-inline-start: 1px solid #cfd8e9; }
+.dsu-usage-stat dt { color: #465267; font-size: 14px; }
+.dsu-usage-stat dd { display: flex; align-items: baseline; gap: 4px; margin: 0; font-weight: 700; }
+.dsu-usage-stat strong { font-size: clamp(20px, 2.8vw, 36px); line-height: 1.22; }
+.dsu-usage-stat dd span { font-size: clamp(12px, 1.2vw, 16px); }
+@media (max-width: 840px) {
+  .dsu-usage-panel { grid-template-columns: 1fr; gap: 20px; padding: 24px 0; }
+  .dsu-usage-stat { padding-inline-start: 10px; }
 }
-.dsu-usage-examples {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 20px 0 12px;
-  padding: 0;
-  list-style: none;
-}
-.dsu-usage-examples li { padding: clamp(14px, 2.5vw, 24px); border-radius: 20px; background: #f3f5f9; }
-.dsu-usage-examples strong { display: block; font-size: clamp(21px, 3vw, 32px); }
-.dsu-usage-examples h3 { margin: 6px 0 0; font-size: 16px; }
-.dsu-usage-examples p { margin: 8px 0 0; color: #606266; font-size: 14px; line-height: 1.6; }
-.dsu-pro-offer { padding: clamp(16px, 4vw, 32px); border: 1px solid #dce4f2; border-radius: 24px; background: #f6f8fc; }
-.dsu-pro-offer > .dsu-pro-label { margin-bottom: 8px; color: #344b92; font-size: 14px; font-weight: 700; }
-.dsu-pro-offer .dsu-usage-examples li { background: #fff; }
-@media (max-width: 600px) {
-  .dsu-usage-examples { grid-template-columns: 1fr; }
-}
-
 .dsu-offer-section.dsu-reading-section {
   max-width: none;
   margin-top: clamp(56px, 8vw, 112px);
@@ -410,31 +402,22 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-reading-scenes {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: clamp(12px, 1.6vw, 24px);
+  gap: 24px;
   margin-top: clamp(24px, 4vw, 52px);
 }
 .dsu-reading-card { border-radius: 24px; overflow: hidden; }
-.dsu-reading-periodicals {
-  display: flex;
-  flex-direction: column;
-  background: #edf1f9;
-  border: 1px solid #e0e6f2;
+.dsu-reading-periodicals, .dsu-reading-answer {
+  background: #ffffff80;
+  border: 1px solid #fff;
+  box-shadow: 0 4px 10px #0003;
 }
-.dsu-reading-copy { padding: clamp(20px, 3vw, 36px); }
+.dsu-reading-periodicals { display: flex; flex-direction: column; justify-content: space-between; }
+.dsu-reading-copy { padding: clamp(20px, 3vw, 32px); }
+.dsu-reading-card h3 a { color: inherit; }
+.dsu-reading-card h3 a:hover { text-decoration: underline; }
 .dsu-reading-card h3 { margin: 0 0 8px; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.3; }
 .dsu-reading-card p { margin: 0; color: #465267; line-height: 1.65; }
 .dsu-reading-label { display: block; margin-bottom: 8px; font-size: 13px; }
-.dsu-reading-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 8px;
-  color: #344b92;
-  font-size: 14px;
-  font-weight: 700;
-}
-.dsu-reading-link:hover { text-decoration: underline; }
 .dsu-mini-covers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -454,7 +437,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
   background: #fff;
   box-shadow: 0 4px 12px #13192118;
 }
-.dsu-mini-covers img { max-width: 120px; }
+.dsu-mini-covers img { max-width: none; object-fit: cover; border-radius: 0; box-shadow: 0 8px 16px #21212112; }
 .dsu-reading-article {
   position: relative;
   isolation: isolate;
@@ -474,18 +457,19 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-reading-article::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(0deg, #0b1715 0%, #0b1715ef 18%, #0b171578 49%, transparent 78%);
+  background: linear-gradient(0deg, #0009 0%, #0006 17%, transparent 50%);
 }
-.dsu-reading-article p, .dsu-reading-article .dsu-reading-link { color: #fff; }
+.dsu-reading-article .dsu-reading-copy { padding: clamp(20px, 3vw, 36px); }
+.dsu-reading-article p { color: #fff; }
 .dsu-reading-answer {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: clamp(16px, 4vw, 48px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0;
   align-items: center;
-  padding: clamp(24px, 4vw, 52px);
-  background: #eaeefa;
+  min-height: 209px;
 }
+.dsu-reading-answer > div { padding: clamp(20px, 3vw, 32px); }
 .dsu-reading-answer h3 { margin-bottom: 0; text-wrap: balance; }
 .dsu-poster-wall {
   --poster-height: clamp(134px, 10.8vw, 232px);
@@ -502,15 +486,14 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
   text-align: center;
   font-size: clamp(26px, 4vw, 48px);
 }
+.dsu-poster-wall h2:has(+ .dsu-poster-note) { margin-bottom: 8px; }
+.dsu-poster-note { margin: 0 16px 24px; color: #606266; font-size: 13px; text-align: center; }
 .dsu-poster-rows { display: grid; gap: var(--poster-gap); }
 .dsu-poster-row { overflow: hidden; }
 .dsu-poster-track { display: flex; width: max-content; animation: dsu-poster-scroll 72s linear infinite; }
 .dsu-poster-row:nth-child(2) .dsu-poster-track { animation-direction: reverse; animation-delay: -24s; }
 .dsu-poster-row:nth-child(3) .dsu-poster-track { animation-delay: -15s; }
 .dsu-poster-rows:focus-visible .dsu-poster-track { animation-play-state: paused; }
-@media (hover: hover) {
-  .dsu-poster-rows:hover .dsu-poster-track { animation-play-state: paused; }
-}
 @keyframes dsu-poster-scroll { to { transform: translateX(-50%); } }
 .dsu-poster-track ul {
   display: flex;
@@ -533,7 +516,7 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #101923fa, #101923b8 36%, transparent 84%);
+  background: linear-gradient(0deg, #101923b8, #10192365 23%, transparent 58%);
 }
 .dsu-poster-story > div {
   position: absolute;
@@ -559,3 +542,23 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 @media (max-width: 760px) {
   .dsu-reading-scenes, .dsu-reading-answer { grid-template-columns: 1fr; }
 }
+
+.dsu-pricing-faq {
+  position: relative;
+  inset-inline-start: 50%;
+  width: 100vw;
+  max-width: none;
+  margin: clamp(56px, 8vw, 104px) 0 0;
+  padding: clamp(44px, 7vw, 96px) clamp(16px, 4vw, 48px);
+  box-sizing: border-box;
+  transform: translateX(-50%);
+  background: #131921;
+  color: #fff;
+}
+.dsu-faq-inner { max-width: 1360px; margin-inline: auto; }
+.dsu-pricing-faq .dsu-faq-list { border-color: #46515e; background: #1e2733; }
+.dsu-pricing-faq .dsu-faq-list details + details { border-color: #46515e; }
+.dsu-pricing-faq .dsu-faq-list summary, .dsu-pricing-faq .dsu-faq-arrow { color: #fff; }
+.dsu-pricing-faq .dsu-faq-list details p { color: #e0e7f0; }
+.dsu-pricing-faq .dsu-faq-list summary:hover { background: #2c3848; }
+.dsu-pricing-faq .dsu-faq-list summary:focus-visible { outline-color: #c5d5ff; }
