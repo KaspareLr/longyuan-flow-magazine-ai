@@ -385,7 +385,6 @@
         <ul class="dsu-plan-features" aria-label="${title}权益说明">
           ${benefits.map(([name,detail])=>`<li><i class="iconfont icon-Check" aria-hidden="true"></i><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}
         </ul>
-        <p class="dsu-price-note">按单项用途估算，各项共用每月额度。</p>
       </article>`;
     const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
       <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
