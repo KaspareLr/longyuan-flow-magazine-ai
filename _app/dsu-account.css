@@ -349,17 +349,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-pricing .dsu-offer-hero p { line-height: 1.65; }
 .dsu-offer-hero h1 + p { max-width: 52em; margin-inline: auto; text-wrap: pretty; }
 .dsu-pricing-comparison .dsu-membership-grid { margin-top: 16px; }
-.dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; border-bottom: 0; }
-.dsu-plan-art {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  margin-top: 8px;
-  border-radius: 14px;
-  background: #edf0fb;
-}
+.dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; }
 .dsu-membership-grid .dsu-plan-description { color: #606266; }
 .dsu-membership-grid .dsu-plan-features { padding-bottom: 0; }
 .dsu-example-title { margin: 24px 0 0; font-size: 16px; }

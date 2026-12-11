@@ -381,17 +381,13 @@
     const aiUsage={issues:'约 50 本',articles:'约 300 篇',queries:'约 200 次'};
     const ordinaryUsage=annual?{issues:'约 600 本',articles:'约 3,600 篇',queries:'约 2,400 次'}:aiUsage;
     const proUsage={issues:'约 300 本',articles:'约 2,000 篇',queries:'约 3,000 次'};
-    const aiArt='https://kasparelr.github.io/agentui-shared-images/objects/24/24fbb0c19a1c64402399264df304b78554755438f72b7bc41bc6161f73a312ae.webp';
-    const proArt='https://kasparelr.github.io/agentui-shared-images/objects/40/401eaa802696d27af07010b3d855118fed61be286b6b370e60ef94fd9d97d8cd.webp';
     const planCard=(key,title,description,benefits)=>{
       const plan=plans[key];
       const isPro=key==='pro-month';
-      const art=isPro?proArt:aiArt;
       const cycle=plan.months===12?'年':'月';
       return `
       <article class="dsu-price-card ${isPro?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div>${isPro?'':billing}</div>
-        <img class="dsu-plan-art" src="${new URL(art,root).href}" alt="" width="900" height="600">
         <div class="dsu-plan-purchase">
           <div class="dsu-price-amount"><strong>¥${plan.price}</strong><span> / ${cycle}</span></div>
           <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
@@ -460,7 +456,7 @@
       </div>
 
       <section class="dsu-offer-section dsu-reading-section" aria-labelledby="dsu-reading-scenes">
-        <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得。</h2>
+        <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得</h2>
         <p>挑一本期刊、读一篇文章，或带着问题继续查下去。</p>
         <div class="dsu-reading-scenes">
           <article class="dsu-reading-card dsu-reading-periodicals">
@@ -503,7 +499,7 @@
       </section>`:''}
 
       <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
-        <h2 id="dsu-uses-heading">DSU 怎么用，由你决定。</h2>
+        <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
         <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
         <h3 class="dsu-example-title">AI 会员每月 300 DSU 的用量示例</h3>
         ${examples([
@@ -515,7 +511,7 @@
       </section>
 
       <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
-        <h2 id="dsu-pro-heading">研究更深入，额度也更从容。</h2>
+        <h2 id="dsu-pro-heading">研究更深入，额度也更从容</h2>
         <p>面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。</p>
         ${examples([[proUsage.issues,'期刊'],[proUsage.articles,'文章'],[proUsage.queries,'AI 对话']])}
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
