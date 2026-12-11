@@ -381,10 +381,12 @@
     const aiUsage={issues:'约 50 本',articles:'约 300 篇',queries:'约 200 次'};
     const ordinaryUsage=annual?{issues:'约 600 本',articles:'约 3,600 篇',queries:'约 2,400 次'}:aiUsage;
     const proUsage={issues:'约 300 本',articles:'约 2,000 篇',queries:'约 3,000 次'};
+    const aiArt='https://kasparelr.github.io/agentui-shared-images/objects/24/24fbb0c19a1c64402399264df304b78554755438f72b7bc41bc6161f73a312ae.webp';
+    const proArt='https://kasparelr.github.io/agentui-shared-images/objects/40/401eaa802696d27af07010b3d855118fed61be286b6b370e60ef94fd9d97d8cd.webp';
     const planCard=(key,title,description,benefits)=>{
       const plan=plans[key];
       const isPro=key==='pro-month';
-      const art=isPro?'https://kasparelr.github.io/agentui-shared-images/objects/40/401eaa802696d27af07010b3d855118fed61be286b6b370e60ef94fd9d97d8cd.webp':'https://kasparelr.github.io/agentui-shared-images/objects/24/24fbb0c19a1c64402399264df304b78554755438f72b7bc41bc6161f73a312ae.webp';
+      const art=isPro?proArt:aiArt;
       const cycle=plan.months===12?'年':'月';
       return `
       <article class="dsu-price-card ${isPro?'dsu-price-pro':''}">
@@ -435,8 +437,9 @@
         ])}
       </div>
 
-      <section class="dsu-offer-section" aria-labelledby="dsu-reading-scenes">
+      <section class="dsu-offer-section dsu-reading-section" aria-labelledby="dsu-reading-scenes">
         <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得。</h2>
+        <p>挑一本期刊、读一篇文章，或带着问题继续查下去。</p>
         <div class="dsu-reading-scenes">
           <article class="dsu-reading-card">
             <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
@@ -452,6 +455,36 @@
               <h3>好文章，随心读</h3>
               <p>从一个感兴趣的标题出发，读到更多观点、人物与故事。</p>
               <a class="dsu-reading-link" href="${siteLink('find?type='+encodeURIComponent('文章'))}">搜索文章 ${arrow}</a>
+            </div>
+          </article>
+          <article class="dsu-reading-card">
+            <div class="dsu-reading-prompt" aria-hidden="true">
+              <span>可信搜索</span>
+              <strong>一座城的老街，如何留下自己的故事？</strong>
+              <span>从期刊报道和相关文章找线索</span>
+            </div>
+            <div class="dsu-reading-copy">
+              <h3>有问题，继续问</h3>
+              <p>遇到想弄懂的问题，用可信搜索查线索，再用 AI 对话追问。</p>
+              <a class="dsu-reading-link" href="${siteLink('kexin')}">试试可信搜索 ${arrow}</a>
+            </div>
+          </article>
+          <article class="dsu-reading-card dsu-reading-card-research">
+            <img class="dsu-reading-photo" src="${new URL(proArt,root).href}" alt="" width="900" height="600" loading="lazy">
+            <div class="dsu-reading-copy">
+              <h3>围绕一个课题，读得更深</h3>
+              <p>查阅多期期刊，把不同报道和观点放在一起读。需要高频查资料时，可以选择每月 2,000 DSU 的 Pro 会员。</p>
+              <a class="dsu-reading-link" href="${siteLink('magazines')}">查阅期刊 ${arrow}</a>
+            </div>
+          </article>
+          <article class="dsu-reading-card dsu-reading-card-quota">
+            <dl class="dsu-reading-quota">
+              <div><dt>AI 会员每月</dt><dd>300 DSU</dd></div>
+              <div><dt>Pro 会员每月</dt><dd>2,000 DSU</dd></div>
+            </dl>
+            <div class="dsu-reading-copy">
+              <h3>一份额度，随兴趣分配</h3>
+              <p>这个月多读几本，下个月多查些资料。期刊、文章和 AI 服务共用套餐额度。</p>
             </div>
           </article>
         </div>
