@@ -400,6 +400,13 @@
     };
     const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
       <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
+    const featuredIssues=['读者','第一财经','译林','北京文学','环球人文地理','摄影世界']
+      .map(title=>window.magazinesHomeData?.magazines.find(issue=>issue.title===title))
+      .filter(Boolean);
+    const siteLink=route=>new URL(`index.html#/${route}`,root).href;
+    const arrow='<i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i>';
+    const cover=issue=>`<img src="${esc(new URL(issue.cover,root).href)}" alt="" loading="lazy" width="180" height="244">`;
+    const issueLink=issue=>esc(new URL(issue.title==='第一财经'?'magazine-home.html':`magazine-home.html?publication=${encodeURIComponent(issue.title)}`,root).href);
     const faq=[
       ['如何开具发票？','当前是演示环境，支付为模拟操作，无法开具发票。会员购买和充值的演示订单可在个人中心的「消费记录」查看。'],
       ['如何升级会员套餐？','可在本页选择新的会员套餐。演示中支付成功后，新套餐立即生效，当前已消耗的会员额度计入新套餐。'],
@@ -426,6 +433,37 @@
           [`${proUsage.queries} AI 对话`,'用可信搜索、AI 对话与可信 API 继续追问']
         ])}
       </div>
+
+      <section class="dsu-offer-section" aria-labelledby="dsu-reading-scenes">
+        <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得。</h2>
+        <div class="dsu-reading-scenes">
+          <article class="dsu-reading-card">
+            <div class="dsu-reading-copy">
+              <h3>整本期刊，慢慢读</h3>
+              <p>从封面故事读起，留一点时间，慢慢翻完一本喜欢的杂志。</p>
+              <a class="dsu-reading-link" href="${siteLink('magazines')}">浏览期刊 ${arrow}</a>
+            </div>
+            <div class="dsu-mini-covers" aria-hidden="true">${featuredIssues.slice(0,3).map(cover).join('')}</div>
+          </article>
+          <article class="dsu-reading-card">
+            <img class="dsu-reading-photo" src="${new URL('assets/claimed-october/topic.png',root).href}" alt="" width="640" height="360" loading="lazy">
+            <div class="dsu-reading-copy">
+              <h3>好文章，随心读</h3>
+              <p>从一个感兴趣的标题出发，读到更多观点、人物与故事。</p>
+              <a class="dsu-reading-link" href="${siteLink('find?type='+encodeURIComponent('文章'))}">搜索文章 ${arrow}</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      ${featuredIssues.length?`<section class="dsu-offer-section" aria-labelledby="dsu-featured-issues">
+        <div class="dsu-gallery-heading">
+          <h2 id="dsu-featured-issues">今天想读什么？</h2>
+          <a class="dsu-reading-link" href="${siteLink('magazines')}">发现更多期刊 ${arrow}</a>
+        </div>
+        <ul class="dsu-cover-gallery">
+          ${featuredIssues.map(issue=>`<li><a href="${issueLink(issue)}">${cover(issue)}<span>${esc(issue.title)}</span></a></li>`).join('')}
+        </ul>
+      </section>`:''}
 
       <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
         <h2 id="dsu-uses-heading">DSU 怎么用，由你决定。</h2>

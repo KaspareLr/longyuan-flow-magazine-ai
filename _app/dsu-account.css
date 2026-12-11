@@ -361,3 +361,65 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 @media (max-width: 600px) {
   .dsu-usage-examples { grid-template-columns: 1fr; }
 }
+
+.dsu-reading-scenes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.dsu-reading-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e4e7ed;
+  border-radius: 24px;
+  background: #fff;
+}
+.dsu-reading-card:first-child { background: #eef3fc; }
+.dsu-reading-copy { padding: clamp(16px, 3vw, 28px); }
+.dsu-reading-copy h3 { margin: 0 0 8px; font-size: clamp(18px, 2vw, 24px); }
+.dsu-reading-copy p { margin: 0 0 8px; color: #606266; line-height: 1.65; }
+.dsu-reading-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #344b92;
+  font-size: 14px;
+  font-weight: 700;
+}
+.dsu-reading-link:hover, .dsu-cover-gallery a:hover { text-decoration: underline; }
+.dsu-mini-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: auto;
+  padding: 0 clamp(16px, 3vw, 28px) clamp(16px, 3vw, 28px);
+}
+.dsu-mini-covers img, .dsu-cover-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 180 / 244;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 12px #13192118;
+}
+.dsu-reading-photo { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; }
+.dsu-gallery-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+.dsu-gallery-heading h2 { margin: 0; font-size: clamp(22px, 3vw, 32px); }
+.dsu-cover-gallery {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dsu-cover-gallery a { display: grid; gap: 8px; font-size: 13px; text-align: center; }
+@media (max-width: 600px) {
+  .dsu-reading-scenes { grid-template-columns: 1fr; }
+  .dsu-cover-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+}
