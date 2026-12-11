@@ -352,10 +352,36 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; }
 .dsu-membership-grid .dsu-plan-description { color: #606266; }
 .dsu-membership-grid .dsu-plan-features { padding-bottom: 0; }
-.dsu-example-title { margin: 24px 0 0; font-size: 16px; }
 .dsu-offer-section { max-width: 800px; margin: clamp(32px, 5vw, 64px) auto 0; }
 .dsu-offer-section > h2 { margin: 0 0 12px; font-size: clamp(22px, 3vw, 32px); line-height: 1.3; }
 .dsu-offer-section > p { margin: 0; color: #606266; line-height: 1.65; }
+.dsu-offer-section.dsu-usage-summary {
+  max-width: 1080px;
+  padding: clamp(20px, 4vw, 44px);
+  box-sizing: border-box;
+  border: 1px solid #e2e7f1;
+  border-radius: 24px;
+  background: #f1f4fb;
+}
+.dsu-usage-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
+  align-items: end;
+  margin: clamp(20px, 3vw, 34px) 0 20px;
+}
+.dsu-usage-stats dt { color: #465267; font-size: 14px; }
+.dsu-usage-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+.dsu-usage-total dd { display: flex; align-items: baseline; gap: 8px; font-weight: 700; }
+.dsu-usage-total strong { font-size: clamp(54px, 7vw, 100px); line-height: 1; letter-spacing: -.055em; }
+.dsu-usage-total span { font-size: clamp(16px, 2vw, 24px); }
+.dsu-usage-stat { display: flex; flex-direction: column-reverse; gap: 6px; padding-inline-start: clamp(12px, 2.5vw, 32px); border-inline-start: 1px solid #cfd8e9; }
+.dsu-usage-stat dd { font-size: clamp(20px, 2.8vw, 36px); font-weight: 700; line-height: 1.15; }
+.dsu-usage-summary > p + p { margin-top: 6px; }
+@media (max-width: 650px) {
+  .dsu-usage-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 0; }
+  .dsu-usage-total { grid-column: 1 / -1; }
+  .dsu-usage-stat:nth-child(2) { border: 0; padding-inline-start: 0; }
+}
 .dsu-usage-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -369,6 +395,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 .dsu-usage-examples h3 { margin: 6px 0 0; font-size: 16px; }
 .dsu-usage-examples p { margin: 8px 0 0; color: #606266; font-size: 14px; line-height: 1.6; }
 .dsu-pro-offer { padding: clamp(16px, 4vw, 32px); border: 1px solid #dce4f2; border-radius: 24px; background: #f6f8fc; }
+.dsu-pro-offer > .dsu-pro-label { margin-bottom: 8px; color: #344b92; font-size: 14px; font-weight: 700; }
 .dsu-pro-offer .dsu-usage-examples li { background: #fff; }
 @media (max-width: 600px) {
   .dsu-usage-examples { grid-template-columns: 1fr; }
@@ -480,7 +507,10 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-poster-track { display: flex; width: max-content; animation: dsu-poster-scroll 72s linear infinite; }
 .dsu-poster-row:nth-child(2) .dsu-poster-track { animation-direction: reverse; animation-delay: -24s; }
 .dsu-poster-row:nth-child(3) .dsu-poster-track { animation-delay: -15s; }
-.dsu-posters-paused .dsu-poster-track { animation-play-state: paused; }
+.dsu-poster-rows:focus-visible .dsu-poster-track { animation-play-state: paused; }
+@media (hover: hover) {
+  .dsu-poster-rows:hover .dsu-poster-track { animation-play-state: paused; }
+}
 @keyframes dsu-poster-scroll { to { transform: translateX(-50%); } }
 .dsu-poster-track ul {
   display: flex;
@@ -513,12 +543,16 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
   color: #fff;
 }
 .dsu-poster-story span { display: block; margin-bottom: 4px; font-size: 12px; }
-.dsu-poster-story strong { display: block; font-size: clamp(13px, 1.04vw, 18px); line-height: 1.35; }
-.dsu-poster-controls { display: flex; justify-content: end; padding: 12px clamp(16px, 3vw, 48px) 0; }
-.dsu-poster-toggle.dsu-button { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.dsu-poster-story strong {
+  display: block;
+  font-family: var(--serif, "Songti SC", "Noto Serif CJK SC", serif);
+  font-size: clamp(12px, .91vw, 16px);
+  font-weight: 400;
+  line-height: 1.4;
+}
 @media (prefers-reduced-motion: reduce) {
   .dsu-poster-track { animation: none; }
-  .dsu-poster-track ul[aria-hidden], .dsu-poster-controls { display: none; }
+  .dsu-poster-track ul[aria-hidden] { display: none; }
   .dsu-poster-rows { overflow-x: auto; }
   .dsu-poster-row { width: max-content; }
 }

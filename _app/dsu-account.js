@@ -415,16 +415,21 @@
     const stories=(window.nanfcIssueReference?.groups||[]).flatMap(group=>group.articles);
     const natureArt='assets/claimed-october/topic.png';
     const natureTitle='艾雅苏克河的猞猁';
+    const posterIllustrations={
+      '一煲鸡带火一座城，幸福的烦恼':'https://kasparelr.github.io/agentui-shared-images/objects/d3/d3adba4659cf0e64fa12ac8d43b7edf596939e24e80de5af47de4d56e3db0e90.webp',
+      '活成“一人公司”，他们决定单干':'https://kasparelr.github.io/agentui-shared-images/objects/0d/0dc29c6bb1f2fd672d45e598082d6ed35dd2a306c830c6e6e808e688e341941a.webp'
+    };
     const posterTracks=[0,4,8].map(start=>{
       const tiles=posterIssues.slice(start,start+4).flatMap((name,index)=>{
         const issue=name==='南风窗'?{title:name,cover:'assets/claimed-nanfc/nafc202609-z.jpg'}:
           window.magazinesHomeData?.magazines.find(item=>item.title===name);
         const title=posterTitles[start+index];
         const article=stories.find(item=>item.title===title);
-        const photo=title===natureTitle?natureArt:window.articleImageSets?.[article?.url]?.[0]?.src;
+        const illustration=posterIllustrations[title];
+        const photo=illustration||(title===natureTitle?natureArt:window.articleImageSets?.[article?.url]?.[0]?.src);
         return [
           issue?`<li class="dsu-poster-cover"><img src="${esc(new URL(issue.cover,root).href)}" alt="${esc(issue.title)}" loading="lazy" decoding="async" width="180" height="244"></li>`:'',
-          photo?`<li class="dsu-poster-story"><img src="${esc(new URL(photo,root).href)}" alt="" loading="lazy" decoding="async" width="320" height="180"><div><span>${title===natureTitle?'十月少年文学':'南风窗'}</span><strong>${esc(title)}</strong></div></li>`:''
+          photo?`<li class="dsu-poster-story"><img src="${esc(new URL(photo,root).href)}" alt="" loading="lazy" decoding="async" width="320" height="180"><div><span>${title===natureTitle?'十月少年文学':'南风窗'}${illustration?' · AI 示意图':''}</span><strong>${esc(title)}</strong></div></li>`:''
         ];
       }).join('');
       return tiles?`<div class="dsu-poster-row"><div class="dsu-poster-track"><ul>${tiles}</ul><ul aria-hidden="true">${tiles}</ul></div></div>`:'';
@@ -454,6 +459,23 @@
           [`${proUsage.queries} AI 对话`,'用可信搜索、AI 对话与可信 API 继续追问']
         ])}
       </div>
+
+      <div class="dsu-pricing-foot">
+        <div>${state?`<span class="dsu-pricing-balance-label">当前余额</span>
+          <strong data-dsu-pricing-balance>${(remaining(state)+walletAvailable(state)).toLocaleString('zh-CN')} DSU 可用</strong>`:'<strong>单独购买额度</strong>'}
+          <p>单笔 ${minimum} DSU 起充</p>
+        </div>${buyQuota}
+      </div>
+
+      <section class="dsu-offer-section dsu-usage-summary" aria-labelledby="dsu-uses-heading">
+        <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
+        <dl class="dsu-usage-stats">
+          <div class="dsu-usage-total"><dt>AI 会员每月额度</dt><dd><strong>${monthlyQuota}</strong><span>DSU</span></dd></div>
+          ${[[aiUsage.issues,'期刊'],[aiUsage.articles,'文章'],[aiUsage.queries,'AI 查询或对话']].map(([value,label])=>`<div class="dsu-usage-stat"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}
+        </dl>
+        <p>DSU 是龙源的阅读单位，可用于读期刊、读文章、可信搜索、AI 对话和调用可信 API。</p>
+        <p class="dsu-price-note">数字按单项用途估算，各项共用同一额度。演示站以实际扣费为准。</p>
+      </section>
 
       <section class="dsu-offer-section dsu-reading-section" aria-labelledby="dsu-reading-scenes">
         <h2 id="dsu-reading-scenes">从随便翻翻，到读有所得</h2>
@@ -493,35 +515,16 @@
         <div class="dsu-poster-rows" id="dsu-poster-rows" tabindex="0" aria-label="杂志封面与文章海报">
           ${posterTracks}
         </div>
-        <div class="dsu-poster-controls">
-          <button type="button" class="dsu-button dsu-poster-toggle" aria-label="暂停海报滚动" aria-controls="dsu-poster-rows" data-dsu-poster-toggle><i class="iconfont icon-Pause" aria-hidden="true"></i></button>
-        </div>
       </section>`:''}
 
-      <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
-        <h2 id="dsu-uses-heading">DSU 怎么用，由你决定</h2>
-        <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
-        <h3 class="dsu-example-title">AI 会员每月 300 DSU 的用量示例</h3>
-        ${examples([
-          [aiUsage.issues,'期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
-          [aiUsage.articles,'文章','通勤时读一篇短文，晚上再细读一篇专题。'],
-          [aiUsage.queries,'AI 查询或对话','遇到感兴趣的议题，先找资料，再接着追问。']
-        ])}
-        <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
-      </section>
 
       <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
+        <p class="dsu-pro-label">龙源期刊网 Pro 会员</p>
         <h2 id="dsu-pro-heading">研究更深入，额度也更从容</h2>
-        <p>面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。</p>
+        <p>为学术与专业研究准备的每月 2,000 DSU。围绕一个课题，查阅多期期刊、检索并比较文章观点，再用 AI 对话把关键问题追问下去。</p>
         ${examples([[proUsage.issues,'期刊'],[proUsage.articles,'文章'],[proUsage.queries,'AI 对话']])}
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
       </section>
-      <footer class="dsu-pricing-foot">
-        <div>${state?`<span class="dsu-pricing-balance-label">当前余额</span>
-          <strong data-dsu-pricing-balance>${(remaining(state)+walletAvailable(state)).toLocaleString('zh-CN')} DSU 可用</strong>`:'<strong>单独购买额度</strong>'}
-          <p>单笔 ${minimum} DSU 起充</p>
-        </div>${buyQuota}
-      </footer>
       <section class="dsu-pricing-faq" aria-labelledby="dsu-faq-heading">
         <h2 id="dsu-faq-heading">常见问题</h2>
         <div class="dsu-faq-list">${faq.map(([question,answer])=>`<details>
@@ -670,15 +673,6 @@
   }
 
   document.addEventListener('click', async event => {
-    const posterToggle=event.target.closest('[data-dsu-poster-toggle]');
-    if(posterToggle){
-      const wall=posterToggle.closest('.dsu-poster-wall');
-      const paused=wall.classList.toggle('dsu-posters-paused');
-      posterToggle.setAttribute('aria-label',paused?'继续海报滚动':'暂停海报滚动');
-      posterToggle.firstElementChild.classList.toggle('icon-Pause',!paused);
-      posterToggle.firstElementChild.classList.toggle('icon-Play',paused);
-      return;
-    }
     const checkout=event.target.closest('[data-dsu-checkout],[data-dsu-renew]');
     if(checkout){
       const selected=checkout.dataset.dsuCheckout;
