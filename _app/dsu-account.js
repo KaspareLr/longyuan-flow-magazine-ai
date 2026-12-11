@@ -372,15 +372,16 @@
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
-    const planCard=(code,title,description)=>`
-      <article class="dsu-price-card ${code==='pro-month'?'dsu-price-pro':''}">
+    const planCard=(code,title,description,benefitsHeading)=>`
+      <div class="dsu-plan-option"><article class="dsu-price-card ${code==='pro-month'?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div></div>
         <div class="dsu-plan-purchase">
           <div class="dsu-price-amount"><strong>¥${plans[code].price}</strong><span> / 月</span></div>
           <p class="dsu-price-quota">每月 <strong>${plans[code].quota.toLocaleString('zh-CN')} DSU</strong></p>
           <button type="button" class="dsu-button ${code==='month'?'dsu-primary':''} dsu-plan-buy" data-dsu-checkout="${code}">开通${title}</button>
         </div>
-      </article>`;
+      </article>
+      <button type="button" class="dsu-benefits-link" data-dsu-benefits="${benefitsHeading}" aria-label="${title}权益说明">权益说明</button></div>`;
     const examples=(items)=>`<ul class="dsu-usage-examples">${items.map(([value,label,detail])=>`
       <li><strong>${value}</strong><h3>${label}</h3>${detail?`<p>${detail}</p>`:''}</li>`).join('')}</ul>`;
     const faq=[
@@ -398,14 +399,14 @@
         <p>读喜欢的期刊，收藏值得细读的文章。遇到想弄懂的问题，随时用可信搜索或 AI 问答继续探索。</p>
       </header>
       <div class="dsu-membership-grid" aria-label="月度会员套餐">
-        ${planCard('month','AI 会员','日常阅读与提问，获得价值 600 元的会员权益')}
-        ${planCard('pro-month','Pro 会员','适合学术和专业研究')}
+        ${planCard('month','AI 会员','日常阅读与提问，获得价值 600 元的会员权益','dsu-ai-examples-heading')}
+        ${planCard('pro-month','Pro 会员','适合学术和专业研究','dsu-pro-heading')}
       </div>
 
       <section class="dsu-offer-section" aria-labelledby="dsu-uses-heading">
         <h2 id="dsu-uses-heading">手里的 DSU，可以怎么用？</h2>
         <p>DSU 是龙源的阅读单位。你可以用它阅读期刊和文章，也可以使用可信搜索、与 AI 对话，或调用龙源期刊 AI 可信 API。</p>
-        <h3 class="dsu-example-title">AI 会员每月 300 DSU 的用量示例</h3>
+        <h3 class="dsu-example-title" id="dsu-ai-examples-heading" tabindex="-1">AI 会员每月 300 DSU 的用量示例</h3>
         ${examples([
           ['约 50 本','期刊','周末挑一本喜欢的杂志，从封面故事读起。'],
           ['约 300 篇','文章','通勤时读一篇短文，晚上再细读一篇专题。'],
@@ -415,7 +416,7 @@
       </section>
 
       <section class="dsu-offer-section dsu-pro-offer" aria-labelledby="dsu-pro-heading">
-        <h2 id="dsu-pro-heading">用 Pro 深入做研究</h2>
+        <h2 id="dsu-pro-heading" tabindex="-1">用 Pro 深入做研究</h2>
         <p>围绕一个课题查阅多期期刊、梳理相关文章，再用 AI 持续追问。</p>
         ${examples([['约 300 本','期刊'],['约 2,000 篇','文章'],['约 3,000 次','AI 对话']])}
         <p class="dsu-price-note">以上为按单项用途估算的权益示例。各项共用同一额度，演示站以实际扣费为准。</p>
@@ -574,6 +575,13 @@
   }
 
   document.addEventListener('click', async event => {
+    const benefits=event.target.closest('[data-dsu-benefits]');
+    if(benefits){
+      const heading=document.getElementById(benefits.dataset.dsuBenefits);
+      heading?.focus({preventScroll:true});
+      heading?.scrollIntoView({block:'start'});
+      return;
+    }
     const checkout=event.target.closest('[data-dsu-checkout],[data-dsu-renew]');
     if(checkout){
       const selected=checkout.dataset.dsuCheckout;

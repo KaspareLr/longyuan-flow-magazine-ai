@@ -327,15 +327,29 @@ body.issue-full-page:has(.dsu-gate) > .demo-reading-widget,.frontpage-shared-top
 .dsu-pricing > .dsu-offer-hero {
   margin: 0 auto;
   padding: clamp(24px, 3vw, 40px) clamp(16px, 5vw, 56px);
-  border: 1px solid #e4e7ed;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at top, #e7edff, #f9fafc 74%);
 }
 .dsu-offer-hero .dsu-offer-name { margin-bottom: 16px; color: #344b92; font-weight: 700; }
 .dsu-offer-hero h1 { margin-bottom: 20px; }
 .dsu-pricing .dsu-offer-hero p { line-height: 1.65; }
 .dsu-offer-hero h1 + p { max-width: 34em; margin-inline: auto; }
 .dsu-pricing-comparison .dsu-membership-grid { margin-top: 16px; }
+.dsu-plan-option { display: flex; flex-direction: column; min-width: 0; }
+.dsu-plan-option .dsu-price-card { flex: 1; }
+.dsu-benefits-link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #344b92;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#dsu-ai-examples-heading, #dsu-pro-heading { scroll-margin-top: 100px; }
+
 .dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; }
 .dsu-membership-grid .dsu-plan-description { color: #606266; }
 .dsu-membership-grid .dsu-plan-purchase { padding-bottom: 0; border-bottom: 0; }
