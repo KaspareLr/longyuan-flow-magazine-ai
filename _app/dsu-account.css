@@ -244,7 +244,7 @@ body.issue-full-page:has(.dsu-gate) > .demo-reading-widget,.frontpage-shared-top
 .dsu-plan-buy.dsu-button{display:flex;width:100%;min-height:48px;margin-top:20px;border-radius:100px;font-weight:700}
 .dsu-plan-features{list-style:none;display:grid;gap:10px;margin:0;padding:20px 0}
 .dsu-plan-features li{display:flex;align-items:start;gap:4px;padding:4px 0}
-.dsu-plan-features img{flex:none}
+.dsu-plan-features .iconfont{flex:none;width:20px;text-align:center;line-height:20px}
 .dsu-plan-features strong{display:block;font-size:14px;line-height:20px}
 .dsu-plan-features small{display:block;color:#586271;font-size:12px;line-height:16px}
 .dsu-pricing-foot{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:30px;padding:20px;border:1px solid #e4e7ed;border-radius:20px;background:#fff}
@@ -335,26 +335,9 @@ body.issue-full-page:has(.dsu-gate) > .demo-reading-widget,.frontpage-shared-top
 .dsu-pricing .dsu-offer-hero p { line-height: 1.65; }
 .dsu-offer-hero h1 + p { max-width: 34em; margin-inline: auto; }
 .dsu-pricing-comparison .dsu-membership-grid { margin-top: 16px; }
-.dsu-plan-option { display: flex; flex-direction: column; min-width: 0; }
-.dsu-plan-option .dsu-price-card { flex: 1; }
-.dsu-benefits-link {
-  align-self: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: transparent;
-  color: #344b92;
-  font: inherit;
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-#dsu-ai-examples-heading, #dsu-pro-heading { scroll-margin-top: 100px; }
-
 .dsu-membership-grid .dsu-price-card .dsu-plan-head { flex: 1; }
 .dsu-membership-grid .dsu-plan-description { color: #606266; }
-.dsu-membership-grid .dsu-plan-purchase { padding-bottom: 0; border-bottom: 0; }
+.dsu-membership-grid .dsu-plan-features { padding-bottom: 0; }
 .dsu-example-title { margin: 24px 0 0; font-size: 16px; }
 .dsu-offer-section { max-width: 800px; margin: clamp(32px, 5vw, 64px) auto 0; }
 .dsu-offer-section > h2 { margin: 0 0 12px; font-size: clamp(22px, 3vw, 32px); line-height: 1.3; }
