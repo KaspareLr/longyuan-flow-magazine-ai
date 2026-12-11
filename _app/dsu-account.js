@@ -548,6 +548,18 @@
       </section>
     </section>`;
   }
+  function updatePosterSpeed(event){
+    if(event.pointerType!=='mouse')return;
+    const rows=event.target.closest?.('.dsu-poster-rows');
+    if(!rows||rows.contains(event.relatedTarget))return;
+    const rate=event.type==='pointerover'?0.35:1;
+    for(const track of rows.querySelectorAll('.dsu-poster-track')){
+      track.getAnimations().find(animation=>animation.animationName==='dsu-poster-scroll')?.updatePlaybackRate(rate);
+    }
+  }
+  document.addEventListener('pointerover',updatePosterSpeed,true);
+  document.addEventListener('pointerout',updatePosterSpeed,true);
+
   const purchaseTypes=new Set(['article','issue','subscription','purchase']);
   function usageType(record){
     if(purchaseTypes.has(record.type))return 'purchase';

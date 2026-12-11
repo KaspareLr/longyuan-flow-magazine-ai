@@ -329,6 +329,7 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 }
 
 body.portal-body > #portal-main:has(> .dsu-pricing-comparison) { padding-bottom: 0; }
+body.portal-body > #portal-main:has(> .dsu-pricing-comparison) ~ .club-site-footer { margin-top: 0; }
 .dsu-pricing.dsu-pricing-comparison { max-width: 1320px; padding-bottom: 0; }
 .dsu-pricing > .dsu-offer-hero {
   max-width: 892px;
