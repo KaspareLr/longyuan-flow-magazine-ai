@@ -327,6 +327,8 @@ body.issue-full-page:has(.dsu-gate) > .demo-reading-widget,.frontpage-shared-top
 .dsu-pricing > .dsu-offer-hero {
   margin: 0 auto;
   padding: clamp(24px, 3vw, 40px) clamp(16px, 5vw, 56px);
+  border-radius: 28px;
+  background: radial-gradient(ellipse at top, #e7edff, #f9fafc 74%);
 }
 .dsu-offer-hero .dsu-offer-name { margin-bottom: 16px; color: #344b92; font-weight: 700; }
 .dsu-offer-hero h1 { margin-bottom: 20px; }
