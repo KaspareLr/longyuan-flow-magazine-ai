@@ -330,10 +330,29 @@ body.portal-body:has(> #portal-main > .dsu-pricing-comparison) {
 
 .dsu-pricing > .dsu-offer-hero {
   margin: 0 auto;
-  padding: clamp(24px, 3vw, 40px) clamp(16px, 5vw, 56px);
+  padding: clamp(24px, 3vw, 40px) 12px;
 }
-.dsu-offer-hero .dsu-offer-name { margin-bottom: 16px; color: #344b92; font-weight: 700; }
-.dsu-offer-hero h1 { margin-bottom: 20px; }
+.dsu-offer-hero .dsu-offer-name,
+.dsu-pricing .dsu-offer-hero h1 {
+  font-family: var(--serif, "Songti SC", "Noto Serif CJK SC", serif);
+}
+.dsu-offer-hero .dsu-offer-name {
+  margin-bottom: 16px;
+  color: #606266;
+  font-size: clamp(14px, 1.6vw, 22px);
+  font-weight: 400;
+  letter-spacing: .1em;
+}
+.dsu-pricing .dsu-offer-hero h1 {
+  margin-bottom: 20px;
+  font-size: clamp(30px, 5.3vw, 72px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+@media (min-width: 761px) {
+  .dsu-offer-hero h1 br { display: none; }
+}
 .dsu-pricing .dsu-offer-hero p { line-height: 1.65; }
 .dsu-offer-hero h1 + p { max-width: 34em; margin-inline: auto; }
 .dsu-pricing-comparison .dsu-membership-grid { margin-top: 16px; }
