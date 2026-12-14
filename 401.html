@@ -73,6 +73,17 @@ body.status-page {
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
+.status-code-art {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  margin-inline: auto;
+  mask-image: linear-gradient(to right, transparent, #000 9% 91%, transparent),
+              linear-gradient(to bottom, transparent, #000 12% 88%, transparent);
+  mask-composite: intersect;
+}
   </style>
 </head>
 <body class="status-page">
