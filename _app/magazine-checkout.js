@@ -8,6 +8,13 @@
  const assets=new URL('assets/figma-identity/',document.currentScript.src);
  const format=amount=>amount.toLocaleString('zh-CN',{maximumFractionDigits:2})+' DSU';
  const yuan=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
+ const compactResult=({image,title,receipt,button='返回',step='success',hidden=false})=>`
+   <section data-payment-step="${step}"${hidden?' hidden':''}>
+    <img class="mh-success-art" src="${escape(image)}" width="160" height="160" alt="">
+    <h3 tabindex="-1">${escape(title)}</h3>
+    <p data-payment-receipt>${receipt}</p>
+    <button type="button" class="qikan-checkout-button is-primary mh-membership-return" data-payment-action="done">${escape(button)}</button>
+   </section>`;
  let activeDialog;
  function open({title,product,price,issue,success='支付成功',minimum,membership,dsu,onPaid,onDone}){
   if(activeDialog?.open)return;
@@ -67,13 +74,17 @@
     <p role="alert" data-payment-error hidden></p>
     ${qr||dsu?'':`<div class="dsu-dialog-actions mh-payment-actions"><button class="qikan-checkout-button is-primary" type="submit">${dsu?'确认购买':'确定'}</button></div>`}
    </form>
-   <section data-payment-step="success" hidden>
-    ${compact?`<img class="mh-success-art" src="${new URL('https://kasparelr.github.io/agentui-shared-images/objects/27/2719458acc3afe6901c276fab1b6489143424c43bcab2d29e21c3629c128b829.jpg',assets)}" width="160" height="160" alt="">`:
-    '<div class="mh-payment-success" aria-hidden="true">✓</div>'}
+   ${compact?compactResult({
+    image:new URL('https://kasparelr.github.io/agentui-shared-images/objects/27/2719458acc3afe6901c276fab1b6489143424c43bcab2d29e21c3629c128b829.jpg',assets),
+    title:success,
+    receipt:'<span data-paid-provider></span><strong data-paid-amount></strong>',
+    hidden:true
+   }):`<section data-payment-step="success" hidden>
+    <div class="mh-payment-success" aria-hidden="true">✓</div>
     <h3 tabindex="-1">${escape(success)}</h3>
-    <p data-payment-receipt>${compact?'<span data-paid-provider></span><strong data-paid-amount></strong>':''}</p>
-    ${compact?'<button type="button" class="qikan-checkout-button is-primary mh-membership-return" data-payment-action="done">返回</button>':'<div class="dsu-dialog-actions mh-payment-actions"><button type="button" class="qikan-checkout-button is-primary" data-payment-action="done">完成</button></div>'}
-   </section>`;
+    <p data-payment-receipt></p>
+    <div class="dsu-dialog-actions mh-payment-actions"><button type="button" class="qikan-checkout-button is-primary" data-payment-action="done">完成</button></div>
+   </section>`}`;
   const form=dialog.querySelector('[data-payment-step=choose]');
   const total=dialog.querySelector('[data-order-total]');
   const error=dialog.querySelector('[data-payment-error]');
@@ -181,8 +192,36 @@
   document.body.append(dialog);
   dialog.showModal();
  }
+ function previewFailure(trigger,image){
+  if(activeDialog?.open)return;
+  const dialog=document.createElement('dialog');
+  activeDialog=dialog;
+  dialog.className='qikan-checkout qikan-membership-checkout has-payment-success';
+  dialog.setAttribute('aria-labelledby','qikan-checkout-title');
+  dialog.innerHTML=`
+   <div class="mh-dialog-head">
+    <h2 id="qikan-checkout-title">支付结果</h2>
+    <form method="dialog"><button aria-label="关闭支付结果"><i class="font_family icon-Close" aria-hidden="true"></i></button></form>
+   </div>
+   ${compactResult({
+    image,
+    title:'支付失败',
+    step:'failure',
+    receipt:'请确认支付方式可用，再重新发起支付。',
+    button:'返回'
+   })}`;
+  dialog.querySelector('[data-payment-action=done]').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{
+   dialog.remove();
+   activeDialog=null;
+   trigger.focus();
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.querySelector('h3').focus();
+ }
  function mount(trigger,options){
   trigger.addEventListener('click',()=>open(options));
  }
- window.magazineCheckout={mount,open};
+ window.magazineCheckout={mount,open,previewFailure};
 })();

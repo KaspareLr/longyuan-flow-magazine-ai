@@ -50,8 +50,8 @@
   display:grid;place-items:center;width:48px;height:48px;margin:20px auto 12px;
   border-radius:50%;background:#e6efe9;color:#24563e;font-size:23px;
 }
-[data-payment-step=success] { text-align:center; }
-.qikan-checkout [data-payment-step=success] h3 { margin:0 0 12px;font-size:18px; }
+:is([data-payment-step=success],[data-payment-step=failure]) { text-align:center; }
+.qikan-checkout :is([data-payment-step=success],[data-payment-step=failure]) h3 { margin:0 0 12px;font-size:18px; }
 .mh-payment-amount { display:grid;gap:8px;margin:0 0 16px;font-weight:600; }
 .mh-payment-amount span { display:flex;align-items:center;gap:8px; }
 .mh-payment-amount input { min-width:0;width:100%;padding:10px 12px;border:1px solid #dce0e6;border-radius:12px;font:inherit; }
@@ -94,7 +94,7 @@
 .qikan-membership-checkout .mh-success-art {
   display:block;width:160px;height:160px;margin:0 auto 20px;border-radius:50%;
 }
-.qikan-checkout.qikan-membership-checkout [data-payment-step=success] h3 {
+.qikan-checkout.qikan-membership-checkout :is([data-payment-step=success],[data-payment-step=failure]) h3 {
   margin:0 0 4px;font-size:22px;line-height:30px;font-weight:700;
 }
 .qikan-membership-checkout [data-payment-receipt] {
@@ -103,7 +103,7 @@
 }
 .qikan-membership-checkout [data-paid-amount] { color:#131921;font-weight:700; }
 
-.qikan-membership-checkout.has-payment-success [data-payment-step=success] { margin-top:20px; }
+.qikan-membership-checkout.has-payment-success :is([data-payment-step=success],[data-payment-step=failure]) { margin-top:20px; }
 .qikan-membership-checkout.has-payment-success .mh-order-summary { margin:20px 0 0; }
 
 .mh-recharge-options { min-width:0;margin:0 0 16px;padding:0;border:0; }
@@ -132,4 +132,4 @@
 .mh-recharge-presets small { color:#606266;font-size:11px;font-weight:500; }
 
 .qikan-membership-checkout .mh-membership-return { width:100%;margin-top:40px; }
-.qikan-membership-checkout [data-payment-step=success] .mh-order-summary dt { text-align:start; }
+.qikan-membership-checkout :is([data-payment-step=success],[data-payment-step=failure]) .mh-order-summary dt { text-align:start; }
