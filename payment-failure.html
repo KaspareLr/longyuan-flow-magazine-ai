@@ -12,7 +12,8 @@
   <script src="/longyuan-flow-magazine-ai/_app/magazine-checkout.js?v=20261214-shared-close"></script>
   <script>
     window.magazineCheckout.previewFailure(document.body.dataset.image, () => {
-      location.replace('/longyuan-flow-magazine-ai/portal.html#/membership');
+      const fromList = new URLSearchParams(location.search).get('from') === 'exception-previews';
+      location.replace(fromList ? '/longyuan-flow-magazine-ai/exception-previews.html' : '/longyuan-flow-magazine-ai/portal.html#/membership');
     });
   </script>
 </body>
