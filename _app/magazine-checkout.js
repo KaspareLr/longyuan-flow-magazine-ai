@@ -8,6 +8,10 @@
  const assets=new URL('assets/figma-identity/',document.currentScript.src);
  const format=amount=>amount.toLocaleString('zh-CN',{maximumFractionDigits:2})+' DSU';
  const yuan=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
+ const dialogHead=({title,compact,closeLabel='关闭支付'})=>`
+   <div class="mh-dialog-head"><h2 id="qikan-checkout-title">${escape(title)}</h2>
+    <form method="dialog"><button aria-label="${closeLabel}"><img src="${new URL(compact?'../auth/close.svg':'checkout-close.svg',assets)}" alt=""></button></form>
+   </div>`;
  const compactResult=({image,title,receipt,button='返回',step='success',hidden=false})=>`
    <section data-payment-step="${step}"${hidden?' hidden':''}>
     <img class="mh-success-art" src="${escape(image)}" width="160" height="160" alt="">
@@ -30,9 +34,7 @@
   let paid=false, processing=false, expires=0, timer;
   const paymentCode=method=>`<img src="${new URL('https://kasparelr.github.io/agentui-shared-images/objects/17/17e9295410354db62acca0d17bb01af04b3184d4d7c04e1167d4a3a49152df18.png',assets)}" alt="${method.label}二维码">`;
   dialog.innerHTML=`
-   <div class="mh-dialog-head"><h2 id="qikan-checkout-title">${escape(membership?product:title)}</h2>
-    <form method="dialog"><button aria-label="关闭支付"><img src="${new URL(compact?'../auth/close.svg':'checkout-close.svg',assets)}" alt=""></button></form>
-   </div>
+   ${dialogHead({title:membership?product:title,compact})}
    ${dsu?.balanceOnly?'':`<dl class="mh-order-summary">
     ${dsu?`<div><dt>购买内容</dt><dd>${escape(product)}</dd></div><div><dt>有效期</dt><dd>${escape(issue)}</dd></div>`:membership?`<div><dt>会员额度</dt><dd>${format(membership.quota)}</dd></div>
     <div><dt>有效期</dt><dd>${escape(issue)}</dd></div>
@@ -192,17 +194,14 @@
   document.body.append(dialog);
   dialog.showModal();
  }
- function previewFailure(trigger,image){
+ function previewFailure(image,onClose){
   if(activeDialog?.open)return;
   const dialog=document.createElement('dialog');
   activeDialog=dialog;
   dialog.className='qikan-checkout qikan-membership-checkout has-payment-success';
   dialog.setAttribute('aria-labelledby','qikan-checkout-title');
   dialog.innerHTML=`
-   <div class="mh-dialog-head">
-    <h2 id="qikan-checkout-title">支付结果</h2>
-    <form method="dialog"><button aria-label="关闭支付结果"><i class="font_family icon-Close" aria-hidden="true"></i></button></form>
-   </div>
+   ${dialogHead({title:'支付结果',compact:true,closeLabel:'关闭支付结果'})}
    ${compactResult({
     image,
     title:'支付失败',
@@ -214,7 +213,7 @@
   dialog.addEventListener('close',()=>{
    dialog.remove();
    activeDialog=null;
-   trigger.focus();
+   onClose();
   },{once:true});
   document.body.append(dialog);
   dialog.showModal();
