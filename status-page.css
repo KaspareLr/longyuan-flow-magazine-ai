@@ -1,48 +1,34 @@
-:root {
-  color-scheme: light;
-  font-family: Figtree, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  background: #f5f6fb;
-  color: #131921;
-}
-* { box-sizing: border-box; }
-body {
+body.status-page {
   min-height: 100svh;
-  margin: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
-  background: radial-gradient(ellipse at 30% 35%, #dfe7fc, transparent 55%),
-              radial-gradient(ellipse at 72% 65%, #f4e5f6, transparent 56%);
+  align-items: center;
+  background: #f7f7f7;
 }
-.status-header {
-  width: min(100% - 48px, 1280px);
-  margin-inline: auto;
-  padding-block: 28px;
-  font-weight: 700;
-}
-a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 2px solid #3556bd; outline-offset: 4px; }
-.status-content {
+.status-page .status-content {
+  display: block;
   width: min(100% - 48px, 640px);
-  margin: auto;
-  padding-block: 40px clamp(64px, 12vh, 144px);
+  margin: 0 auto;
+  padding: 144px 0 96px;
   text-align: center;
 }
 .status-code {
-  margin: 0;
-  font-size: clamp(88px, 18vw, 224px);
+  color: #131921;
+  font-size: clamp(80px, 14vw, 168px);
   font-weight: 750;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.06em;
-  line-height: .95;
-  color: #465996;
-  text-shadow: 0 2px 0 #fff, 0 12px 36px #586b9b2e;
+  line-height: 1;
 }
-h1 {
-  margin: 24px 0 0;
+.status-content h1 {
+  margin-top: 24px;
   font-size: clamp(28px, 5vw, 44px);
   line-height: 1.2;
 }
-.status-detail { margin: 16px 0 0; color: #4e5869; line-height: 1.65; }
+.status-detail {
+  margin-top: 16px;
+  color: #606266;
+  line-height: 1.65;
+}
 .status-actions {
   display: flex;
   flex-wrap: wrap;
@@ -50,15 +36,27 @@ h1 {
   gap: 12px;
   margin-top: 28px;
 }
-.status-actions a {
+.status-primary {
   display: inline-grid;
   min-height: 44px;
   padding: 10px 24px;
   place-items: center;
   border-radius: 999px;
+  background: #131921;
+  color: #fff;
   font-weight: 600;
 }
-.status-primary { background: #131921; color: #fff; }
 .status-primary:hover { background: #2d3b53; }
-.status-secondary { background: #ffffffb3; border: 1px solid #c9cfdd; }
-.status-secondary:hover { background: #fff; }
+.status-page a:focus-visible {
+  outline: 2px solid #3556bd;
+  outline-offset: 4px;
+}
+.status-page .qikan-nav-account .login {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 760px) {
+  body.status-page > .site-header > .qikan-nav {
+    width: min(620px, calc(100vw - 32px));
+  }
+}
