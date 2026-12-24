@@ -179,9 +179,16 @@ body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidd
  border-bottom:1px solid #e4e7ed;
 }
 .issue-purchase-top .issue-purchase-summary{flex:1;justify-content:space-between}
+body>.issue-purchase-entry{
+ box-shadow:0 0 36px #1319211a,0 12px 30px #13192126,0 3px 8px #13192112,inset 0 1px #fff9;
+}
 body>.issue-purchase-entry:not(.is-docked){transform:translate(-50%,calc(100% + 40px));visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
- body>.issue-purchase-entry{transition:transform .26s ease,visibility .26s}
+ body>.issue-purchase-entry{transition:transform .2s ease-in,visibility 0s .2s}
+ body>.issue-purchase-entry.is-docked{
+  transition:transform .64s cubic-bezier(.18,1.65,.35,1);
+  transition-timing-function:linear(0,.48 9%,.91 18%,1.16 27%,1.22 33%,1.20 38%,1.04 50%,.96 60%,.955 64%,.99 74%,1.012 82%,1);
+ }
 }
 .issue-preview-stream .portal-article-save img{display:none}
 .issue-preview-stream .portal-article-save .iconfont,
