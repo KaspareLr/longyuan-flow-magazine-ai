@@ -1,5 +1,10 @@
-.sketch-home-intro {
-  padding-top:calc(var(--qikan-header-offset, 100px) + clamp(40px, 6.8vw, 110px));
+#app:has(> #view-kexin.active) { padding-top:0 !important; }
+#app {
+  --intro-top:calc(var(--qikan-header-offset, 100px) + clamp(40px, 6.8vw, 110px));
+}
+.sketch-home-intro,
+#app #view-kexin.kx-home {
+  padding-top:var(--intro-top);
 }
 .sketch-home-intro .sketch-search {
   width:min(960px, calc(100% - 40px));

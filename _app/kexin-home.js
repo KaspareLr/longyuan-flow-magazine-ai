@@ -34,7 +34,26 @@
   ];
 
   const form = view.querySelector('form');
-  const input = form.elements.q;
+  const examples = form.querySelector('.kx-examples');
+  const questions = scenes.flatMap(scene => scene[3].map(row => row[0]));
+  let currentExample = 0;
+  function showExample() {
+    const next = document.createElement('span');
+    next.textContent = questions[currentExample];
+    const previous = examples.firstElementChild;
+    examples.replaceChildren(next);
+    if (!previous || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    examples.append(previous);
+    const timing = {duration:380,easing:'ease-in-out'};
+    previous.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-55%)',opacity:0}],timing).onfinish=()=>previous.remove();
+    next.animate([{transform:'translateY(55%)',opacity:0},{transform:'translateY(0)',opacity:1}],timing);
+  }
+  showExample();
+  setInterval(()=>{
+    if (document.hidden || !view.classList.contains('active')) return;
+    currentExample=(currentExample+1)%questions.length;
+    showExample();
+  },4000);
   const status = view.querySelector('[data-kexin-status]');
   const panel = view.querySelector('[data-kexin-panel]');
   const arrow = '<i class="iconfont icon-Arrow_Forward-2 kx-arrow" aria-hidden="true"></i>';
@@ -68,10 +87,14 @@
           </div>
         </article>`).join('')}</div>`;
     view.querySelectorAll('[data-kexin-question]').forEach((button, i) => {
+      if(index===0&&i===0){
+        const card=button.closest('.kx-question')
+        card.style.cursor='pointer'
+        card.addEventListener('click',()=>window.longyuanConversation.startResearch(questions[i][0],false))
+        return
+      }
       button.addEventListener('click', () => {
-        input.value = questions[i][0];
-        syncInput();
-        form.requestSubmit();
+        window.longyuanConversation.startResearch(questions[i][0]);
       });
     });
   }
@@ -97,6 +120,30 @@
   chatActions.querySelector('[data-kexin-mode-trigger]').setAttribute('aria-controls','kexin-chat-mode-options');
   chatActions.querySelector('.kx-send').classList.add('ai-send');
   chatForm.append(chatActions);
+  const input = form.querySelector('textarea');
+  view.querySelector('.kx-chat-entry').onclick = () => window.longyuanConversation.startResearch('');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+    status.textContent = '';
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || !canSend(form, question)) return input.focus();
+    window.longyuanConversation.startResearch('');
+    const draft = chatForm.querySelector('textarea');
+    draft.value = question;
+    draft.dispatchEvent(new Event('input', {bubbles:true}));
+    chatForm.requestSubmit();
+    input.value = '';
+    input.style.height = '';
+  });
   const chatStatus = document.createElement('p');
   chatStatus.className = 'kx-status';
   chatStatus.setAttribute('role','status');
@@ -130,6 +177,8 @@
       for (const other of composers) {
         other.elements.mode.value = composer.elements.mode.value;
         other.elements.knowledge.checked = composer.elements.knowledge.checked;
+        other.dataset.library = composer.dataset.library || 'all';
+        if (other !== composer) other.dispatchEvent(new Event('librarysync'));
         other.elements.webSearch.checked = composer.elements.webSearch.checked;
         const mode = other.querySelector('.kx-mode-options :checked').labels[0].querySelector('strong').textContent;
         const button = other.querySelector('[data-kexin-mode-trigger]');
@@ -145,18 +194,8 @@
     return allowed;
   }
   window.kexinComposer = {canSend};
-  function syncInput() { status.textContent = ''; }
-  input.addEventListener('input', syncInput);
-  input.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-    event.preventDefault();
-    form.requestSubmit();
-  });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const question = input.value.trim();
-    if (canSend(form, question)) window.longyuanConversation.startResearch(question);
-  });
+  for (const composer of composers) {
+    if (!composer.querySelector('.kr-library')) window.kxReport?.libraryPicker(composer);
+  }
   renderScene(0);
-  syncInput();
 })();

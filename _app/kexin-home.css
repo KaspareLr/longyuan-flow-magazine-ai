@@ -195,3 +195,46 @@ body:has(#view-kexin.active) { background: #fff; }
   height:24px;
   margin:0;
 }
+
+#kexin-question-form,
+#view-search .ai-composer.is-kexin-composer {
+  border:0;
+  outline:none;
+  box-shadow:0 12px 42px #22263212;
+}
+#view-search .ai-composer.is-kexin-composer textarea {
+  border:0;
+  outline:none;
+  box-shadow:none;
+  background:transparent;
+}
+#kexin-question-form .kx-writing{position:relative}
+#kexin-question-form textarea,.kx-examples{
+  box-sizing:border-box;min-height:76px;padding:10px;margin:0;
+  font:400 16px/28px Figtree,"PingFang SC",sans-serif;
+}
+#kexin-question-form textarea{resize:none;background:transparent;color:#131921;outline:none!important;box-shadow:none!important}
+#kexin-question-form textarea:not(:focus)::placeholder{opacity:0}
+.kx-examples{position:absolute;inset:0;display:grid;align-items:start;color:#606266;overflow:hidden;pointer-events:none}
+.kx-examples span{grid-area:1/1}
+.kx-writing textarea:is(:focus,:not(:placeholder-shown)) + .kx-examples{display:none}
+#kexin-question-form .kx-send{cursor:pointer}
+#kexin-question-form .kx-send:hover{opacity:.84}
+.kx-chat-entry{position:fixed;top:18px;left:16px;z-index:100;cursor:pointer;font-weight:500}
+@media(max-width:1000px){
+  .kx-chat-entry{position:absolute;top:82px;left:16px}
+}
+@media(max-width:520px){
+  .kx-examples,#kexin-question-form textarea{min-height:104px}
+  #kexin-question-form .kx-composer-actions { gap:6px; }
+  #kexin-question-form .kx-composer-buttons { gap:4px; }
+
+}
+/* The shared focus ring is white. Keep it on controls, off the writing surface. */
+#kexin-question-form,
+#view-search .ai-composer-area:has(.is-kexin-composer),
+#view-search .ai-composer.is-kexin-composer,
+#view-search .ai-composer.is-kexin-composer textarea {
+  outline:0 none transparent !important;
+  outline-offset:0;
+}

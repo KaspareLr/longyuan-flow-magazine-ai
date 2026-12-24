@@ -847,8 +847,25 @@
     activeAccount.setAttribute('aria-expanded','false');
     activeAccount=null;
   }
+  const inRail=account=>account?.closest('.topbar') && getComputedStyle(account).getPropertyValue('--kr-rail').trim();
+  // Handle the rail before the shared document-level profile navigation.
+  window.addEventListener('click',event=>{
+    const account=event.target.closest('.nav-login.is-signed-in');
+    if(!inRail(account)||!profile())return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(activeAccount===account)closeMenu();
+    else openMenu(account);
+  },true);
+  window.addEventListener('hashchange',closeMenu);
   function placeMenu(){
     const bounds=activeAccount.getBoundingClientRect();
+    const rail=activeAccount.closest('.topbar');
+    if(inRail(activeAccount)){
+      quickMenu.style.left=rail.getBoundingClientRect().right+8+'px';
+      quickMenu.style.top=Math.max(8,Math.min(bounds.bottom,innerHeight-8)-quickMenu.offsetHeight)+'px';
+      return;
+    }
     quickMenu.style.left=Math.max(8,Math.min(bounds.left,innerWidth-quickMenu.offsetWidth-8))+'px';
     quickMenu.style.top=Math.min(bounds.bottom+8,Math.max(8,innerHeight-quickMenu.offsetHeight-8))+'px';
   }
@@ -863,6 +880,7 @@
     account.setAttribute('aria-expanded','true');
   }
   function maybeClose(){
+    if(inRail(activeAccount))return;
     clearTimeout(closeTimer);
     closeTimer=setTimeout(()=>{
       if(activeAccount?.matches(':hover')||quickMenu.matches(':hover')||quickMenu.contains(document.activeElement))return;
@@ -964,9 +982,9 @@
       account.setAttribute('aria-expanded',String(activeAccount===account));
       if(observedAccounts.has(account))continue;
       observedAccounts.add(account);
-      account.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')openMenu(account);});
+      account.addEventListener('pointerenter',event=>{if(!inRail(account)&&event.pointerType!=='touch')openMenu(account);});
       account.addEventListener('pointerleave',maybeClose);
-      account.addEventListener('focus',()=>{if(!ignoreFocus&&account.matches(':focus-visible'))openMenu(account);});
+      account.addEventListener('focus',()=>{if(!inRail(account)&&!ignoreFocus&&account.matches(':focus-visible'))openMenu(account);});
       account.addEventListener('blur',maybeClose);
       account.addEventListener('keydown',event=>{
         if(event.key!=='ArrowDown'||!profile())return;
