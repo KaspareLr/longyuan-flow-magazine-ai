@@ -240,7 +240,7 @@
    <p>如果喜欢这篇文章欢迎收藏</p>
   </div>`;
  }
- function article(){const a=articleInfo(),ctx=a.context!=='standalone'&&params.get('full')!=='1',mk=i=>href('article/'+i+'?context='+a.context+'&resource='+encodeURIComponent(a.rid)+(a.topicId?'&topic='+a.topicId:'')+(params.get('full')==='1'?'&full=1':''));if(window.clubIssuePreview?.isPreview(a,params))return clubIssuePreview.render(a,articleToc);
+ function article(){const a=articleInfo(),ctx=a.context!=='standalone'&&params.get('full')!=='1',mk=i=>href('article/'+i+'?context='+a.context+'&resource='+encodeURIComponent(a.rid)+(a.topicId?'&topic='+a.topicId:'')+(params.get('full')==='1'?'&full=1':''));if(window.clubIssuePreview?.isPreview(a,params))return clubIssuePreview.render(a,articleToc,saveArticleButton);
   const full=window.clubIssuePreview?.hasFull(a)||a.bodyHtml;
   const paidDemo=a.rid==='南风窗'||a.context==='standalone';
   const locked=a.context!=='book'&&(full||paidDemo)&&!qikanDSU.canRead(a);
@@ -364,6 +364,8 @@
  });
  window.addEventListener('dsu-change',()=>{if(route==='me')render()});
  window.addEventListener('dsu-article-unlocked',event=>{
+  const preview=event.detail.closest('.issue-preview-article');
+  if(preview?.isConnected)return clubIssuePreview.reveal(preview);
   const locked=event.detail.closest('.portal-reader');
   if(route!=='article'||!locked?.isConnected)return;
   const index=locked.dataset.continuousIndex;

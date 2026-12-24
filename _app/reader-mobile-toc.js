@@ -4,7 +4,7 @@
  function sync(){
   const reader=root.querySelector('.portal-reader');
   if(current&&current.reader!==reader){current.dialog.remove();current=null;document.body.classList.remove('reader-directory-open');}
-  if(!reader||current)return;
+  if(!reader||current||reader.classList.contains('issue-preview-reader'))return;
   const toc=reader.querySelector('.portal-toc'),tools=reader.querySelector('.portal-reader-tools');if(!toc||!tools)return;
   const trigger=document.createElement('button');trigger.type='button';trigger.className='reader-directory-trigger';trigger.innerHTML='<i class="iconfont club-local-icon icon-list" aria-hidden="true"></i>';trigger.title='查看目录';trigger.setAttribute('aria-label','查看目录');trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','reader-directory');tools.prepend(trigger);
   const dialog=document.createElement('dialog');dialog.id='reader-directory';dialog.className='reader-directory-dialog';dialog.setAttribute('aria-labelledby','reader-directory-title');dialog.innerHTML='<div class="reader-directory-heading"><h2 id="reader-directory-title">目录</h2><button type="button" aria-label="关闭目录" autofocus><i class="iconfont club-local-icon icon-Close" aria-hidden="true"></i></button></div><div class="reader-directory-body"></div>';

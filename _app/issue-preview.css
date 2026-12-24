@@ -1,18 +1,18 @@
 /* Issue browsing keeps the selected historical directory and guide surfaces. */
 body.portal-body>.site-header{left:0!important;right:0!important;width:100%!important;justify-content:center!important;margin:0!important;z-index:110;transition:none!important}
-body.issue-preview-page .portal-reading-progress,body.issue-preview-page .portal-reader-tools,body.issue-preview-page .portal-reader-next,body.issue-preview-page .portal-article-notes{display:none!important}
+body.issue-preview-page .portal-reading-progress,body.issue-preview-page .portal-reader-next,body.issue-preview-page .portal-article-notes{display:none!important}
 body.issue-preview-page .issue-preview-reader{align-items:start}
 body.issue-preview-page .issue-preview-stream{padding-right:40px}
 .issue-preview-article{padding:0 0 44px;margin-bottom:52px;border-bottom:1px solid #dcdfe6;scroll-margin-top:110px;min-width:0}
 .issue-preview-article:last-child{margin-bottom:0}
 .issue-preview-article .portal-article-head{padding-bottom:24px}
 body.issue-preview-page .issue-preview-article .portal-article-head h1{font-size:32px;line-height:1.5;margin:12px 0 20px}
-.issue-preview-excerpt{max-width:720px!important;padding-top:28px;min-width:0;font-size:16px!important;line-height:28px!important;overflow-wrap:anywhere}
-.issue-preview-excerpt p{margin-bottom:24px}
-.issue-preview-excerpt h2{font-size:24px;line-height:36px;margin:28px 0 20px}
-.issue-preview-excerpt figure{margin:28px auto;text-align:center}
-.issue-preview-excerpt figure img{display:block;width:auto;max-width:100%;height:auto;max-height:440px;object-fit:contain;margin:0 auto;border-radius:4px}
-.issue-preview-excerpt figcaption{font:12px/20px Figtree,"PingFang SC",sans-serif;color:#909399;margin-top:8px}
+.issue-preview-reading .portal-prose{max-width:720px!important;padding-top:28px;min-width:0;font-size:var(--article-body-size,16px)!important;line-height:var(--article-body-leading,28px)!important;overflow-wrap:anywhere}
+.issue-preview-reading .portal-prose p{margin-bottom:24px}
+.issue-preview-reading .portal-prose h2{font-size:24px;line-height:36px;margin:28px 0 20px}
+.issue-preview-reading .portal-prose figure{margin:28px auto;text-align:center}
+.issue-preview-reading .portal-prose figure img{display:block;width:auto;max-width:100%;height:auto;max-height:440px;object-fit:contain;margin:0 auto;border-radius:4px}
+.issue-preview-reading .portal-prose figcaption{font:12px/20px Figtree,"PingFang SC",sans-serif;color:#909399;margin-top:8px}
 .issue-preview-bottom {
   display: flex; align-items: center; justify-content: center;
   min-height: 72px; padding-top: 24px; box-sizing: border-box;
@@ -172,3 +172,38 @@ body.issue-preview-page > .club-site-footer { padding-bottom:calc(96px + env(saf
   .issue-purchase-entry .button { padding-inline:16px; }
 }
 body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidden] { display:none; }
+
+.issue-preview-stream .issue-purchase-top {
+ position:static;transform:none;margin:0 auto 32px;width:100%;max-width:720px;
+ padding:0 0 16px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+ border-bottom:1px solid #e4e7ed;
+}
+.issue-purchase-top .issue-purchase-summary{flex:1;justify-content:space-between}
+body>.issue-purchase-entry:not(.is-docked){transform:translate(-50%,calc(100% + 40px));visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body>.issue-purchase-entry{transition:transform .26s ease,visibility .26s}
+}
+.issue-preview-stream .portal-article-save img{display:none}
+.issue-preview-stream .portal-article-save .iconfont,
+.issue-preview-stream .portal-reader-tools .club-local-icon{display:inline-flex!important;font-size:24px!important;line-height:1;align-items:center;justify-content:center}
+.issue-preview-stream .portal-reader-tools button:disabled{opacity:.35;cursor:default}
+.issue-preview-reader.night .issue-purchase-top .issue-purchase-identity strong,
+.issue-preview-reader.night .issue-purchase-top .issue-purchase-price{color:#eee}
+@media(min-width:761px){
+ body.issue-preview-page .issue-preview-stream>.portal-reader-tools{
+ position:fixed!important;float:none;left:auto!important;right:max(8px,calc((100vw - 720px)/2 - 80px))!important;
+ top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;margin:0!important}
+}
+@media(max-width:760px){
+ html body.issue-preview-page:has(>.issue-purchase-entry.is-docked:not([hidden])) .issue-preview-stream>.portal-reader-tools.reader-tools-collapsible{bottom:calc(98px + env(safe-area-inset-bottom))!important}
+ .issue-preview-stream .issue-purchase-top{gap:8px}
+ .issue-purchase-top .issue-purchase-identity{min-width:0}
+ .issue-purchase-top .issue-purchase-price{padding-inline:0 8px}
+}
+body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-prose{
+ font-size:var(--article-body-size,16px)!important;line-height:var(--article-body-leading,28px)!important
+}
+.issue-preview-reader.night .issue-trial-notice{background:#30363e;color:#bdc6d1}
+@media(min-width:761px) and (max-width:860px){
+ body.issue-preview-page .issue-preview-reader .issue-preview-stream{padding-right:72px}
+}

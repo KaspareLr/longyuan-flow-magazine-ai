@@ -77,7 +77,14 @@
    index=i;
   }
   const current=links.get(String(index));
-  if(current!==directoryState.current){
+  if(directoryState.current!==current){
+   directoryState.index=index;
+   for(const button of directoryState.arrows){
+    const next=index+Number(button.dataset.issueStep);
+    button.disabled=!articles[next];
+    button.title=button.disabled?(next<0?'已经是第一篇':'已经是最后一篇'):button.getAttribute('aria-label')+'：'+articles[next].querySelector('h1').textContent;
+   }
+
    directoryState.current?.removeAttribute('aria-current');
    current?.setAttribute('aria-current','page');
    directoryState.current=current;
@@ -96,6 +103,18 @@
  function updateRails(){
   railFrame=0;
   if(!document.body.classList.contains('issue-preview-page'))return;
+  syncCurrentArticle();
+  const top=document.querySelector('.issue-purchase-top');
+  if(top){
+   const boundary=document.querySelector('.site-header')?.getBoundingClientRect().bottom||0;
+   const docked=top.getBoundingClientRect().bottom<=boundary;
+   const dock=document.querySelector('body > .issue-purchase-entry');
+   if(dock){
+    dock.inert=!docked;
+    dock.classList.toggle('is-docked',docked);
+    top.inert=docked;
+   }
+  }
   const footer=document.querySelector('.club-site-footer');
   if(!footer)return;
   const boundary=footer.getBoundingClientRect().top-16;
@@ -108,7 +127,6 @@
    railOffsets.set(rail,offset);
    rail.style.setProperty('--issue-rail-offset',offset+'px');
   }
-  syncCurrentArticle();
  }
  function scheduleRails(){
   if(!railFrame)railFrame=requestAnimationFrame(updateRails);
@@ -116,33 +134,89 @@
  window.addEventListener('scroll',scheduleRails,{passive:true});
  window.addEventListener('resize',()=>{if(directoryState)directoryState.revealed=null;scheduleRails();});
  function refreshIssuePurchase(){
-  const purchase=document.querySelector('body > .issue-purchase-entry [data-issue-purchase]');
+  const purchase=document.querySelector('.issue-purchase-top [data-issue-purchase]');
   if(purchase){
    const owned=window.qikanDSU.ownsIssue('第一财经',issueEdition);
-   purchase.closest('.issue-purchase-entry').hidden=owned;
+   const dock=document.querySelector('body > .issue-purchase-entry');
+   if(dock)dock.hidden=owned;
    purchase.disabled=Boolean(owned);
    purchase.textContent=owned?'已购买':'购买';
   }
   window.syncReaderGuide?.();
  }
- window.addEventListener('club-session-change',refreshIssuePurchase);
+ window.addEventListener('club-session-change',()=>{
+  refreshIssuePurchase();
+  if(!directoryState)return;
+  preservePosition(()=>{
+   directoryState.articles.forEach((article,index)=>{
+    const item=clubArticleDetail.infoAt(index);
+    article.querySelector('.issue-preview-reading').innerHTML=reading(item);
+    const saved=clubSession.read('savedArticles',[]).some(entry=>(entry.title||entry)===item.title);
+    const button=article.querySelector('[data-save-article]');
+    button.setAttribute('aria-pressed',String(saved));
+    button.setAttribute('aria-label',button.title=saved?'取消收藏文章':'收藏文章');
+    button.querySelector('i').className='iconfont club-local-icon '+(saved?'icon-StarFill':'icon-Star');
+    article.querySelector('[data-save-label]').textContent=saved?'已收藏':'收藏文章';
+   });
+  });
+ });
+ function capturePosition(){
+  const article=directoryState?.articles[directoryState.index];
+  if(!article)return ()=>{};
+  const anchor=[...article.querySelectorAll('h1,.portal-prose p,figure')].find(el=>el.getBoundingClientRect().bottom>=110)||article;
+  const before=anchor.getBoundingClientRect().top,top=article.getBoundingClientRect().top;
+  return ()=>{
+   const delta=anchor.isConnected?anchor.getBoundingClientRect().top-before:article.getBoundingClientRect().top-top;
+   if(article.isConnected)window.scrollBy({top:delta,behavior:'instant'});
+   scheduleRails();
+  };
+ }
+ function preservePosition(change){
+  const restore=capturePosition();
+  change();
+  restore();
+ }
+ document.addEventListener('click',event=>{
+  if(event.target.closest('.issue-preview-stream [data-reader-font-cycle]'))requestAnimationFrame(capturePosition());
+ },true);
+ function reading(item){
+  const full=fullArticle(item);
+  if(!full)return '<div class="issue-preview-excerpt portal-prose">'+trialBody(item)+'</div><p class="issue-trial-notice">本篇仅提供试读，暂不支持解锁。</p>';
+  if(qikanDSU.canRead(item))return '<div class="issue-preview-excerpt portal-prose">'+blocks(item,full.blocks)+'</div>';
+  return qikanDSU.gate(item,previewBody(item));
+ }
  const api={
+ reveal(article){
+  const item=clubArticleDetail.infoAt(Number(article.dataset.previewIndex));
+  article.querySelector('.issue-preview-reading').innerHTML=reading(item);
+  scheduleRails();
+ },
  isPreview:(a,params)=>a.context==='magazine'&&a.rid==='第一财经'&&params.get('full')!=='1',
  hasFull:a=>Boolean(fullArticle(a)),
  previewBody,
  fullBody:a=>{const full=fullArticle(a);return full?blocks(a,full.blocks):trial(a)?previewBody(a):null;},
- render(a,toc){
+ render(a,toc,saveArticleButton){
   const list=a.list;const mk=i=>'#issue-preview-'+i;
-  const rows=list.map((item,index)=>({...item,index,summary:item.excerpt||item.summary,resource:a.resource,group:item.group||'本期文章'}));
+  const rows=list.map((item,index)=>({...item,rid:a.rid,index,summary:item.excerpt||item.summary,resource:a.resource,group:item.group||'本期文章'}));
   const tocData={...a,list:list.map(item=>({...item,excerpt:'',summary:''}))};
-  return `<div class="portal-reader issue-preview-reader"><button type="button" class="issue-directory-toggle" aria-expanded="false" aria-controls="issue-preview-directory">本期目录 <i class="iconfont icon-list" aria-hidden="true"></i></button><div class="issue-toc-slot" id="issue-preview-directory">${toc(tocData,mk).replace(/<img[^>]*>/g,'').replace(/aria-label="返回期刊详情"/,'aria-label="返回刊物首页"')}</div><section class="portal-reader-content issue-preview-stream" aria-label="本期文章预览"><nav class="issue-purchase-entry" aria-label="购买本期">
+  return `<div class="portal-reader issue-preview-reader"><button type="button" class="issue-directory-toggle" aria-expanded="false" aria-controls="issue-preview-directory">本期目录 <i class="iconfont icon-list" aria-hidden="true"></i></button><div class="issue-toc-slot" id="issue-preview-directory">${toc(tocData,mk).replace(/<img[^>]*>/g,'').replace(/aria-label="返回期刊详情"/,'aria-label="返回刊物首页"')}</div><section class="portal-reader-content issue-preview-stream" aria-label="本期文章预览"><div class="portal-reader-tools" role="group" aria-label="阅读工具">
+   <div class="reader-tool-group">
+    <button type="button" data-issue-step="-1" aria-label="上一篇"><i class="iconfont club-local-icon icon-Arrow_Top"></i></button>
+    <button type="button" data-issue-step="1" aria-label="下一篇"><i class="iconfont club-local-icon icon-Arrow_Down"></i></button>
+   </div>
+   <div class="reader-tool-section">
+    <button type="button" data-reader-font-cycle aria-label="当前：标准 16/28，点击切换字号" title="切换字号"><i class="iconfont club-local-icon icon-FontNew"></i></button>
+    <button type="button" data-reader-night aria-label="夜间阅读" title="夜间阅读" aria-pressed="false"><i class="iconfont club-local-icon icon-Moon"></i></button>
+   </div>
+  </div><nav class="issue-purchase-entry issue-purchase-top" aria-label="购买本期">
    <div class="issue-purchase-summary">
     <div class="issue-purchase-identity"><strong>${esc(a.resource)}</strong><span>${issueEdition}</span></div>
     <strong class="issue-purchase-price">${issuePrice.toFixed(2)} DSU</strong>
    </div>
    <button type="button" class="button" data-issue-purchase aria-haspopup="dialog">购买</button>
   </nav>
-  ${rows.map(item=>{const full=fullArticle(item);return `<article class="issue-preview-article" id="issue-preview-${item.index}" data-preview-index="${item.index}"><header class="portal-article-head"><span class="club-overline">${String(item.index+1).padStart(2,'0')} · ${esc(item.group)}</span><h1>${esc(item.title)}</h1><div class="portal-article-meta">${full?.authors?.length?`<span>${esc(full.authors.join(' / '))}</span>`:''}<span>${esc(a.resource)} · 2026年09期</span></div></header><div class="issue-preview-excerpt portal-prose">${previewBody(item)}</div><footer class="issue-preview-bottom"><a class="button" href="portal.html#/article/${item.index}?context=magazine&resource=${encodeURIComponent(a.rid)}&full=1">继续阅读全文</a></footer></article>`;}).join('')}</section></div>`;
+  ${rows.map(item=>{const full=fullArticle(item);return `<article class="issue-preview-article" id="issue-preview-${item.index}" data-preview-index="${item.index}"><header class="portal-article-head"><span class="club-overline">${String(item.index+1).padStart(2,'0')} · ${esc(item.group)}</span><h1>${esc(item.title)}</h1><div class="portal-article-meta">${full?.authors?.length?`<span>${esc(full.authors.join(' / '))}</span>`:''}<span>${esc(a.resource)} · 2026年09期</span></div></header><div class="issue-preview-reading">${reading(item)}</div>
+  <footer class="portal-article-actions">${saveArticleButton(item,'/article/'+item.index+'?context=magazine&resource='+encodeURIComponent(a.rid)+'&full=1')}</footer></article>`;}).join('')}</section></div>`;
  },
  mount(a,params){
   directoryDialog?.close();
@@ -152,8 +226,18 @@
   document.querySelector('body > .issue-purchase-entry')?.remove();
   directoryState=null;
   if(!preview)return;
-  document.body.append(document.querySelector('.issue-purchase-entry'));
-  const purchase=document.querySelector('[data-issue-purchase]');
+  const top=document.querySelector('.issue-purchase-top');
+  const dock=top.cloneNode(true);
+  dock.classList.remove('issue-purchase-top');
+  dock.inert=true;
+  document.body.append(dock);
+  dock.querySelector('button').onclick=()=>top.querySelector('button').click();
+  const arrows=document.querySelectorAll('[data-issue-step]');
+  for(const button of arrows)button.onclick=()=>{
+   const next=directoryState?.index+Number(button.dataset.issueStep);
+   directoryState?.articles[next]?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  };
+  const purchase=top.querySelector('[data-issue-purchase]');
   window.qikanDSU.mountPublicationPurchase(purchase,{
    kind:'issue',id:'dycy202609',publication:'第一财经',edition:issueEdition,
    title:'购买《第一财经》本期',product:'单期电子版',price:issuePrice,
@@ -161,6 +245,9 @@
    onPaid(){
     window.clubSession?.recordContent('issue','dycy202609',{title:'第一财经',edition:'2026年09期',route:'portal.html#/article/0?context=magazine&resource='+encodeURIComponent('第一财经')});
     refreshIssuePurchase();
+    preservePosition(()=>document.querySelectorAll('.issue-preview-reading').forEach((el,index)=>{
+     if(el.querySelector('.dsu-gate'))el.innerHTML=reading({...a.list[index],resource:a.resource,rid:a.rid});
+    }));
    },
    onDone(){document.querySelector('[data-issue-mode=jev]')?.focus({preventScroll:true});}
   });
@@ -176,7 +263,7 @@
    const links=new Map([...rail.querySelectorAll('a[href^="#issue-preview-"]')].map(link=>
     [link.getAttribute('href').slice('#issue-preview-'.length),link]));
    rail.querySelectorAll('[aria-current]').forEach(link=>link.removeAttribute('aria-current'));
-   directoryState={rail,links,articles:[...document.querySelectorAll('.issue-preview-article')],current:null,revealed:null};
+   directoryState={rail,links,arrows,index:0,articles:[...document.querySelectorAll('.issue-preview-article')],current:null,revealed:null};
    scheduleRails();
   }
  }
