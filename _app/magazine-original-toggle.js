@@ -4,6 +4,22 @@
  const icon=n=>`<i class="iconfont club-local-icon icon-${n}" aria-hidden="true"></i>`;
  const pageFigures=data=>data.pages.map(p=>`<figure data-native-page="${p.page}"><div class="native-original-tiles" role="img" aria-label="原貌试读第${p.page}页" style="aspect-ratio:${p.width}/${p.height};grid-template-columns:${p.columns.map(x=>x+'fr').join(' ')};grid-template-rows:${p.rows.map(x=>x+'fr').join(' ')}">${p.tiles.map(t=>`<img data-src="${new URL(t.src,base).href}" alt="" aria-hidden="true" width="${t.width}" height="${t.height}" style="grid-column:${t.col+1};grid-row:${t.row+1}" loading="lazy">`).join('')}</div><figcaption>${String(p.page).padStart(2,'0')} / ${data.pages.length}</figcaption></figure>`).join('');
  const artwork=name=>`<img src="assets/original-reader-ui/${name}.svg" alt="">`;
+ function canReadOriginal(){
+  return Boolean(window.qikanDSU?.ownsIssue('第一财经','2026年09期'));
+ }
+ function syncOriginalAccess(){
+  const button=document.querySelector('.portal-reader-tools .native-original-toggle');
+  if(!button)return;
+  const owned=canReadOriginal();
+  button.disabled=!owned;
+  const label=owned?'原貌阅读':'原貌阅读（购买本期后可用）';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  if(!owned)document.querySelector('.native-original-spread[open]')?.close();
+ }
+ window.addEventListener('club-session-change',syncOriginalAccess);
+ window.addEventListener('dsu-change',syncOriginalAccess);
+ window.addEventListener('issue-ownership-change',syncOriginalAccess);
  function mountSpread(host,tools,data,trigger){
   const dialog=document.createElement('dialog');
   dialog.className='native-original-spread';
@@ -347,7 +363,7 @@
   });
   dialog.addEventListener('cancel',event=>{event.preventDefault();void returnToText();});
   trigger.addEventListener('click',()=>{
-   if(dialog.open)return;
+   if(dialog.open||!canReadOriginal())return;
    current=0;
    host.classList.add('native-spread-open');
    trigger.setAttribute('aria-pressed','true');
@@ -365,7 +381,7 @@
    const focus=trigger.closest('[inert]')?tools.querySelector('.reader-tools-toggle'):trigger;
    focus?.focus({preventScroll:true});
   });
-  states.set(host,dialog);tools.append(trigger);host.append(dialog);
+  states.set(host,dialog);tools.append(trigger);host.append(dialog);syncOriginalAccess();
  }
  function mount(host,tools){
   if(!host||!tools||states.has(host))return;
@@ -405,7 +421,7 @@
  }
  function sync(){
   const hash=decodeURIComponent(location.hash);
-  if(location.pathname.endsWith('/portal.html')&&hash.includes('context=magazine')&&hash.includes('resource=第一财经'))mount(document.querySelector('.portal-reader-content:not(.issue-preview-stream)'),document.querySelector('.portal-reader-tools'));
+  if(location.pathname.endsWith('/portal.html')&&hash.includes('context=magazine')&&hash.includes('resource=第一财经'))mount(document.querySelector('.portal-reader-content'),document.querySelector('.portal-reader-tools'));
   document.querySelectorAll('.view.active .pe-resource-detail').forEach(detail=>{if(detail.querySelector('.pe-identity-top h1')?.textContent.trim()!=='第一财经'||!/2026.*0?9\s*期/.test(detail.querySelector('.pe-metadata')?.textContent||''))return;mount(detail.querySelector('.pe-reading'),detail.querySelector('.pe-social'));});
  }
  let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;sync();});}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',sync);sync();

@@ -245,6 +245,7 @@
    onPaid(){
     window.clubSession?.recordContent('issue','dycy202609',{title:'第一财经',edition:'2026年09期',route:'portal.html#/article/0?context=magazine&resource='+encodeURIComponent('第一财经')});
     refreshIssuePurchase();
+    window.dispatchEvent(new Event('issue-ownership-change'));
     preservePosition(()=>document.querySelectorAll('.issue-preview-reading').forEach((el,index)=>{
      if(el.querySelector('.dsu-gate'))el.innerHTML=reading({...a.list[index],resource:a.resource,rid:a.rid});
     }));
