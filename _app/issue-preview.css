@@ -223,18 +223,23 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
 .issue-purchase-top .issue-purchase-identity strong{font-size:20px;line-height:28px;align-self:end}
 .issue-purchase-top .issue-purchase-identity span{align-self:start;margin-top:4px}
 .issue-purchase-top .issue-purchase-identity::before {
- content:"";grid-row:1 / 3;width:44px;height:60px;
+ content:"";grid-row:1 / 3;width:70px;height:95px;
  background:url("assets/magazine-home/dycy202609-z.jpg") center / cover no-repeat;
  border-radius:3px;box-shadow:0 1px 4px #1319211a;
 }
 @media(max-width:480px){
  .issue-purchase-top .issue-purchase-identity{column-gap:6px}
- .issue-purchase-top .issue-purchase-identity::before{width:36px;height:49px}
  .issue-purchase-top .issue-purchase-identity strong{font-size:18px;line-height:24px}
  .issue-preview-stream .issue-purchase-top{max-width:100%}
 }
+@media(max-width:410px){
+ .issue-purchase-top .issue-purchase-summary{display:grid;gap:0;border:0}
+ .issue-purchase-top .issue-purchase-identity{grid-template-rows:34px 22px 39px}
+ .issue-purchase-top .issue-purchase-identity::before{grid-row:1 / 4}
+ .issue-purchase-top .issue-purchase-price{grid-area:1 / 1;align-self:end;justify-self:start;margin:0 0 10px 76px;padding:0;line-height:24px}
+ .issue-purchase-top .issue-purchase-identity{grid-area:1 / 1}
+}
 @media(max-width:375px){
- .issue-purchase-top .issue-purchase-price{font-size:12px;padding-inline:0 4px}
  body.issue-preview-page .issue-purchase-entry.issue-purchase-top .button{min-width:60px;width:60px;padding-inline:6px}
 }
 .portal-reader-tools .native-original-toggle:disabled{opacity:.35;cursor:not-allowed}
