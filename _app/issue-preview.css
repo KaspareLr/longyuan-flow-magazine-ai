@@ -244,3 +244,41 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
 }
 .portal-reader-tools .native-original-toggle:disabled{opacity:.35;cursor:not-allowed}
 .portal-reader-tools .native-original-toggle:disabled .iconfont{color:inherit}
+
+/* Keep publication metadata independent of the reading scale. */
+body.issue-preview-page .portal-reader .portal-article-head {
+ --article-small-size:12px;
+}
+
+body.issue-preview-page:has(.portal-reader.night) {
+ --issue-line:#ffffff24;
+ --issue-muted:#bac5d2;
+ & .qikan-nav .brand {position:relative}
+ & .qikan-nav .brand::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("assets/longyuan-home/longyuan-logo-v2.png") left center / contain no-repeat;
+  clip-path:inset(0 0 0 35%);filter:brightness(0) invert(.94);
+ }
+ & .qikan-nav .qikan-nav-member {background:#344569;color:#c3d5ff!important}
+ & .qikan-nav .qikan-nav-member:hover {background:#435982;color:white!important}
+ & .portal-toc nav .reader-toc-article {color:#c5cdd6}
+ & .portal-toc nav .reader-toc-article:is([aria-current],:hover),
+ & .portal-toc nav .reader-toc-article:is([aria-current],:hover) strong {color:#fff!important}
+ & .portal-toc nav .reader-toc-article[aria-current]::before {background:#fff}
+ & .portal-reader-tools, & .portal-reader-tools :is(.reader-tool-group,.reader-tools-settings,.reader-tool-section,.reader-tools-panel) {
+  border-color:var(--issue-line)!important;box-shadow:none!important;
+ }
+ & .portal-reader-tools button:disabled {opacity:1!important;color:#929dab!important;background:#303740!important}
+ & .portal-article-save {background:#343d48!important;border-color:var(--issue-line)!important;box-shadow:none!important;color:#e4ebf5!important}
+ & .portal-article-save[aria-pressed=true] {color:#ffcf75!important;background:#453e34!important}
+ & .portal-article-save .iconfont {color:inherit!important}
+ & .portal-article-save:hover {background:#485363!important}
+ & > .issue-purchase-entry {
+  background:#2d353ff5;border-color:var(--issue-line);box-shadow:0 12px 36px #0006,0 3px 8px #0003;
+ }
+ & :is(.issue-purchase-top,.issue-purchase-summary) {border-color:var(--issue-line)}
+ & .issue-purchase-entry strong {color:#f1f5fb}
+ & .issue-purchase-identity span {color:var(--issue-muted)}
+ & .issue-purchase-entry .button {background:#e7edf5;color:#172538}
+ & .issue-purchase-entry .button:disabled {background:#394451;color:var(--issue-muted)}
+}
