@@ -23,7 +23,7 @@
   }
  }
  function append(){
-  if(!state||!eligible()||state.first.querySelector('.native-original-mode')||state.loading||state.last>=state.total-1)return;
+  if(!state||!eligible()||state.first.classList.contains('issue-single')||state.first.querySelector('.native-original-mode')||state.loading||state.last>=state.total-1)return;
   const last=state.articles.at(-1);if(last.getBoundingClientRect().bottom>innerHeight+120)return;
   state.loading=true;const index=state.last+1;try{
    const doc=new DOMParser().parseFromString(clubArticleDetail.renderAt(index),'text/html'),next=doc.querySelector('.portal-reader');if(!next)return;
