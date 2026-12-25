@@ -220,6 +220,36 @@
   });
   const archive=window.magazineArchiveData||[];
   const issue=archive.find(row=>row.label===issueEdition);
+  const toc=reader.querySelector('.portal-toc');
+  if(toc){
+   reader.classList.add('reader-has-directory');
+   const rail=document.createElement('aside');
+   rail.className='single-rail';
+   rail.setAttribute('aria-label','期刊信息与目录');
+   rail.innerHTML=`<div class="single-rail-inner">
+    <a class="single-issue" href="magazine-home.html">
+     ${issue?'<img src="'+esc(issue.cover)+'" alt="">':''}
+     <span><strong>${esc(a.resource)}</strong><small>${issueEdition}</small><small>月刊 · 商业财经</small></span>
+    </a>
+    <button type="button" aria-controls="single-contents" aria-expanded="false">本期目录</button>
+    <strong class="single-rail-label">本期目录</strong>
+   </div>`;
+   const nav=toc.querySelector('nav');
+   nav.id='single-contents';
+   const toggle=rail.querySelector('button');
+   toggle.onclick=()=>{
+    const open=toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(open));
+    if(open)positionCurrent();
+   };
+   rail.firstElementChild.append(nav);
+   toc.replaceWith(rail);
+   function positionCurrent(){
+    const active=nav.querySelector('[aria-current]');
+    if(active&&nav.clientHeight)nav.scrollTop=Math.max(0,active.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight/2);
+   }
+   requestAnimationFrame(positionCurrent);
+  }
   const past=archive.filter(row=>row.year<2026||row.year===2026&&row.issue<9).slice(0,4);
   const terms=text=>new Set([...text.matchAll(/(?=([一-鿿]{2}))/g)].map(match=>match[1]));
   const current=a.list[a.index];
