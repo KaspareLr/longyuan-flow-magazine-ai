@@ -222,6 +222,14 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
 }
 .issue-purchase-top .issue-purchase-identity strong{font:700 26px/36px "Songti SC","STSong",serif;align-self:end}
 .issue-purchase-top .issue-purchase-price{width:auto;padding:0;font-size:17px;line-height:1}
+@media(min-width:441px){
+ .issue-preview-stream .issue-purchase-top .issue-purchase-price{
+  line-height:var(--purchase-height,46px);padding-inline-end:18px;border-inline-end:1px solid var(--issue-line,#c0c4cc);
+ }
+}
+@media(min-width:441px) and (max-width:760px){
+ .issue-preview-stream .issue-purchase-top .issue-purchase-price{padding-inline-end:8px}
+}
 body.issue-preview-page .issue-purchase-top .button{
  background:transparent;color:#131921;border:1px solid currentColor;box-shadow:none;
  padding:12px 23px;min-height:46px;white-space:nowrap;font-weight:700;
@@ -236,7 +244,7 @@ body.issue-preview-page .issue-purchase-top .button:disabled{color:#687382;borde
 }
 @media(max-width:580px){
  body.issue-preview-page .issue-purchase-top .button{padding-inline:14px;min-height:42px}
- .issue-purchase-top .issue-purchase-price{font-size:14px}
+ .issue-purchase-top .issue-purchase-price{font-size:14px;--purchase-height:44px}
  .issue-purchase-top .issue-purchase-identity span{margin-top:4px;font-size:12px;align-self:end}
  .issue-purchase-top .issue-purchase-identity{column-gap:6px;grid-template-rows:1fr 20px}
  .issue-purchase-top .issue-purchase-identity strong{font-size:18px;line-height:24px}
