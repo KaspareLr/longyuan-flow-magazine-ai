@@ -140,7 +140,7 @@
    const dock=document.querySelector('body > .issue-purchase-entry');
    if(dock)dock.hidden=owned;
    purchase.disabled=Boolean(owned);
-   purchase.textContent=owned?'已购买':'购买';
+   purchase.textContent=owned?'已购买':'购买本期';
   }
   window.syncReaderGuide?.();
  }

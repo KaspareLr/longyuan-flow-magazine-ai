@@ -175,10 +175,10 @@ body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidd
 
 .issue-preview-stream .issue-purchase-top {
  position:static;transform:none;margin:0 auto 32px;width:100%;max-width:720px;
- padding:0 0 16px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
- border-bottom:1px solid #e4e7ed;
+ padding:20px 0 0;gap:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+ border-top:2px solid #171d26;
 }
-.issue-purchase-top .issue-purchase-summary{flex:1;justify-content:space-between}
+.issue-purchase-top .issue-purchase-summary{flex:1;justify-content:space-between;border:0}
 body>.issue-purchase-entry{
  box-shadow:0 0 36px #1319211a,0 12px 30px #13192126,0 3px 8px #13192112,inset 0 1px #fff9;
 }
@@ -218,21 +218,31 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
 /* Issue thumbnail belongs to the in-flow header only. */
 .issue-purchase-top .issue-purchase-identity {
  grid-template-columns:auto minmax(0,1fr);
- align-items:center;column-gap:12px;grid-template-rows:1fr 1fr;
+ align-items:center;width:auto;column-gap:18px;grid-template-rows:1fr 1fr;
 }
-.issue-purchase-top .issue-purchase-identity strong{font-size:20px;line-height:28px;align-self:end}
-.issue-purchase-top .issue-purchase-identity span{align-self:start;margin-top:4px}
+.issue-purchase-top .issue-purchase-identity strong{font:700 26px/36px "Songti SC","STSong",serif;align-self:end}
+.issue-purchase-top .issue-purchase-price{width:auto;padding:0;font-size:17px}
+body.issue-preview-page .issue-purchase-top .button{
+ background:transparent;color:#131921;border:1px solid currentColor;box-shadow:none;
+ padding:12px 23px;min-height:46px;white-space:nowrap;font-weight:700;
+}
+body.issue-preview-page .issue-purchase-top .button:enabled:hover{background:#131921;color:white;border-color:#131921}
+body.issue-preview-page .issue-purchase-top .button:disabled{color:#687382;border-color:#c0c6cf;background:transparent}
+.issue-purchase-top .issue-purchase-identity span{align-self:start;margin-top:7px;font-size:13px;color:#737882}
 .issue-purchase-top .issue-purchase-identity::before {
  content:"";grid-row:1 / 3;width:70px;height:95px;
  background:url("assets/magazine-home/dycy202609-z.jpg") center / cover no-repeat;
- border-radius:3px;box-shadow:0 1px 4px #1319211a;
+ border-radius:3px;box-shadow:0 3px 9px #14213426;
 }
-@media(max-width:480px){
+@media(max-width:580px){
+ body.issue-preview-page .issue-purchase-top .button{padding-inline:14px;min-height:42px}
+ .issue-purchase-top .issue-purchase-price{font-size:14px}
+ .issue-purchase-top .issue-purchase-identity span{margin-top:4px;font-size:12px}
  .issue-purchase-top .issue-purchase-identity{column-gap:6px}
  .issue-purchase-top .issue-purchase-identity strong{font-size:18px;line-height:24px}
  .issue-preview-stream .issue-purchase-top{max-width:100%}
 }
-@media(max-width:410px){
+@media(max-width:440px){
  .issue-purchase-top .issue-purchase-summary{display:grid;gap:0;border:0}
  .issue-purchase-top .issue-purchase-identity{grid-template-rows:34px 22px 39px}
  .issue-purchase-top .issue-purchase-identity::before{grid-row:1 / 4}
@@ -240,7 +250,7 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
  .issue-purchase-top .issue-purchase-identity{grid-area:1 / 1}
 }
 @media(max-width:375px){
- body.issue-preview-page .issue-purchase-entry.issue-purchase-top .button{min-width:60px;width:60px;padding-inline:6px}
+ body.issue-preview-page .issue-purchase-entry.issue-purchase-top .button{min-width:0;width:auto;padding-inline:9px;font-size:13px}
 }
 .portal-reader-tools .native-original-toggle:disabled{opacity:.35;cursor:not-allowed}
 .portal-reader-tools .native-original-toggle:disabled .iconfont{color:inherit}
@@ -276,9 +286,14 @@ body.issue-preview-page:has(.portal-reader.night) {
  & > .issue-purchase-entry {
   background:#2d353ff5;border-color:var(--issue-line);box-shadow:0 12px 36px #0006,0 3px 8px #0003;
  }
- & :is(.issue-purchase-top,.issue-purchase-summary) {border-color:var(--issue-line)}
+ & .issue-purchase-top {border-color:#c5ced9}
+ & .issue-purchase-summary {border-color:var(--issue-line)}
  & .issue-purchase-entry strong {color:#f1f5fb}
  & .issue-purchase-identity span {color:var(--issue-muted)}
- & .issue-purchase-entry .button {background:#e7edf5;color:#172538}
- & .issue-purchase-entry .button:disabled {background:#394451;color:var(--issue-muted)}
+ & > .issue-purchase-entry .button {background:#e7edf5;color:#172538}
+ & > .issue-purchase-entry .button:disabled {background:#394451;color:var(--issue-muted)}
 }
+
+body.issue-preview-page .portal-reader.night .issue-purchase-top .button{color:#e7edf5; border-color:#b6c2d0}
+body.issue-preview-page .portal-reader.night .issue-purchase-top .button:enabled:hover{background:#e7edf5;color:#172538}
+body.issue-preview-page .portal-reader.night .issue-purchase-top .button:disabled{color:#bac5d2;border-color:#596574}
