@@ -176,7 +176,7 @@ body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidd
 .issue-preview-stream .issue-purchase-top {
  position:static;transform:none;margin:0 auto 14px;width:100%;max-width:720px;
  align-items:flex-end;padding:22px 0 16px;gap:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
- border-bottom:2px solid #171d26;
+ border-bottom:1px solid #dcdfe6;
 }
 .issue-purchase-top .issue-purchase-summary{flex:1;align-items:flex-end;justify-content:space-between;border:0}
 body>.issue-purchase-entry{
@@ -295,7 +295,7 @@ body.issue-preview-page:has(.portal-reader.night) {
  & > .issue-purchase-entry {
   background:#2d353ff5;border-color:var(--issue-line);box-shadow:0 12px 36px #0006,0 3px 8px #0003;
  }
- & .issue-purchase-top {border-color:#c5ced9}
+ & .issue-purchase-top {border-color:var(--issue-line)}
  & .issue-purchase-summary {border-color:var(--issue-line)}
  & .issue-purchase-entry strong {color:#f1f5fb}
  & .issue-purchase-identity span {color:var(--issue-muted)}
