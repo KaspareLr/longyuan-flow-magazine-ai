@@ -180,6 +180,7 @@ body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidd
 }
 .issue-purchase-top .issue-purchase-summary{flex:1;align-items:flex-end;justify-content:space-between;border:0}
 body>.issue-purchase-entry{
+ padding-inline-start:20px;
  box-shadow:0 0 36px #1319211a,0 12px 30px #13192126,0 3px 8px #13192112,inset 0 1px #fff9;
 }
 body>.issue-purchase-entry:not(.is-docked){transform:translate(-50%,calc(100% + 40px));visibility:hidden;pointer-events:none}

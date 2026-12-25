@@ -107,7 +107,7 @@
   const top=document.querySelector('.issue-purchase-top');
   if(top){
    const boundary=document.querySelector('.site-header')?.getBoundingClientRect().bottom||0;
-   const docked=top.getBoundingClientRect().bottom<=boundary-80;
+   const docked=top.getBoundingClientRect().bottom<=boundary-240;
    const dock=document.querySelector('body > .issue-purchase-entry');
    if(dock){
     dock.inert=!docked;
