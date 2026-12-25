@@ -175,10 +175,10 @@ body:not(.issue-preview-page) > .issue-purchase-entry,.issue-purchase-entry[hidd
 
 .issue-preview-stream .issue-purchase-top {
  position:static;transform:none;margin:0 auto 32px;width:100%;max-width:720px;
- padding:20px 0 0;gap:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
+ align-items:flex-end;padding:20px 0 0;gap:18px;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;
  border-top:2px solid #171d26;
 }
-.issue-purchase-top .issue-purchase-summary{flex:1;justify-content:space-between;border:0}
+.issue-purchase-top .issue-purchase-summary{flex:1;align-items:flex-end;justify-content:space-between;border:0}
 body>.issue-purchase-entry{
  box-shadow:0 0 36px #1319211a,0 12px 30px #13192126,0 3px 8px #13192112,inset 0 1px #fff9;
 }
@@ -218,10 +218,10 @@ body.issue-preview-page .issue-preview-reader .issue-preview-reading .portal-pro
 /* Issue thumbnail belongs to the in-flow header only. */
 .issue-purchase-top .issue-purchase-identity {
  grid-template-columns:auto minmax(0,1fr);
- align-items:center;width:auto;column-gap:18px;grid-template-rows:1fr 1fr;
+ align-items:center;width:auto;column-gap:18px;grid-template-rows:1fr 23px;
 }
 .issue-purchase-top .issue-purchase-identity strong{font:700 26px/36px "Songti SC","STSong",serif;align-self:end}
-.issue-purchase-top .issue-purchase-price{width:auto;padding:0;font-size:17px}
+.issue-purchase-top .issue-purchase-price{width:auto;padding:0;font-size:17px;line-height:1}
 body.issue-preview-page .issue-purchase-top .button{
  background:transparent;color:#131921;border:1px solid currentColor;box-shadow:none;
  padding:12px 23px;min-height:46px;white-space:nowrap;font-weight:700;
@@ -237,16 +237,16 @@ body.issue-preview-page .issue-purchase-top .button:disabled{color:#687382;borde
 @media(max-width:580px){
  body.issue-preview-page .issue-purchase-top .button{padding-inline:14px;min-height:42px}
  .issue-purchase-top .issue-purchase-price{font-size:14px}
- .issue-purchase-top .issue-purchase-identity span{margin-top:4px;font-size:12px}
- .issue-purchase-top .issue-purchase-identity{column-gap:6px}
+ .issue-purchase-top .issue-purchase-identity span{margin-top:4px;font-size:12px;align-self:end}
+ .issue-purchase-top .issue-purchase-identity{column-gap:6px;grid-template-rows:1fr 20px}
  .issue-purchase-top .issue-purchase-identity strong{font-size:18px;line-height:24px}
  .issue-preview-stream .issue-purchase-top{max-width:100%}
 }
 @media(max-width:440px){
  .issue-purchase-top .issue-purchase-summary{display:grid;gap:0;border:0}
- .issue-purchase-top .issue-purchase-identity{grid-template-rows:34px 22px 39px}
+ .issue-purchase-top .issue-purchase-identity{grid-template-rows:1fr 20px 25px}
  .issue-purchase-top .issue-purchase-identity::before{grid-row:1 / 4}
- .issue-purchase-top .issue-purchase-price{grid-area:1 / 1;align-self:end;justify-self:start;margin:0 0 10px 76px;padding:0;line-height:24px}
+ .issue-purchase-top .issue-purchase-price{grid-area:1 / 1;align-self:end;justify-self:start;margin:0 0 0 76px;padding:0;line-height:1}
  .issue-purchase-top .issue-purchase-identity{grid-area:1 / 1}
 }
 @media(max-width:375px){
