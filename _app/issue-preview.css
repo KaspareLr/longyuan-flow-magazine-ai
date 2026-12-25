@@ -330,3 +330,13 @@ body.issue-preview-page .portal-reader.night .issue-purchase-top .button:disable
 .single-related{justify-content:space-between;padding:12px 0;font-size:16px}
 .single-related small{flex:none}
 @media(max-width:480px){.single-archive{grid-template-columns:repeat(2,1fr);gap:20px}}
+.issue-single{--reading-link:#3156be;--reading-note:#606977}
+.issue-single.night{--reading-link:#afc7ff;--reading-note:#bcc7d5}
+.single-access{margin:24px auto;text-align:center;font:14px/1.65 Figtree,"PingFang SC",sans-serif;color:var(--reading-note)}
+.single-access p,.single-source p{margin:0 0 10px}
+.single-access nav,.single-links{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center}
+.single-links{justify-content:start;margin-top:18px}
+.single-access a,.single-extras :is(.single-source,.single-links) a{color:var(--reading-link);text-decoration:none}
+.single-access a:hover{text-decoration:underline}
+.single-abstract{color:var(--reading-note)}
+.issue-single .portal-article-head{--article-small-size:12px}

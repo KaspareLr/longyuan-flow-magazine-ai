@@ -192,6 +192,28 @@
   const reader=document.querySelector('#portal-main .portal-reader');
   if(!reader)return;
   reader.classList.add('issue-single');
+  const content=reader.querySelector('.portal-reader-content');
+  const full=fullArticle(a);
+  const authors=full?.authors?.join('、')||(!a.author?.includes('待补充')?a.author:'');
+  const citation=[authors,'《'+a.title+'》','《'+a.resource+'》'+issueEdition,a.group].filter(Boolean).join('，');
+  const page=qikanDSU.page(a);
+  const path=location.hostname==='kasparelr.github.io'&&!location.pathname.includes('/_app/')?'_app/':'';
+  const source=page?new URL(path+page,location.href).href:'';
+  const head=content.querySelector('.portal-article-head');
+  const meta=head.querySelector('.portal-article-meta');
+  meta.innerHTML=[authors,a.resource+' · '+issueEdition,a.group].filter(Boolean).map(value=>'<span>'+esc(value)+'</span>').join('');
+  if(!full){
+   const prose=content.querySelector('.portal-prose');
+   if(prose)prose.innerHTML=trialBody(a);
+  }
+  const access=!full?'本篇仅提供试读，暂不支持单篇解锁。':qikanDSU.canRead(a)?'本篇已解锁，可随时回来阅读。':'本篇全文需 '+qikanDSU.articlePrice+' DSU，可使用会员额度或充值余额。';
+  const gate=content.querySelector('.dsu-reading-unlock');
+  (gate||content.querySelector('.portal-article-actions')).insertAdjacentHTML(gate?'beforeend':'beforebegin',`
+   <div class="single-access"><p>${esc(access)}</p>
+    <nav aria-label="阅读服务"><a href="${esc(qikanDSU.membershipURL)}">查看会员权益</a><a href="${esc(qikanDSU.accountURL)}">DSU 余额与充值</a></nav>
+   </div>`);
+  const abstract=a.index===0?'赵嘉从睡眠困扰写起，联系换枕、助眠消费与睡眠医疗服务，引出本期对睡眠经济的调查。':a.summary;
+
   reader.querySelectorAll('.reader-toc-article').forEach((link,index)=>link.href=singleLink(index));
   reader.querySelectorAll('[data-reader-article]').forEach(button=>{
    if(button.dataset.readerArticle)button.dataset.readerArticle+='&single=1';
@@ -202,21 +224,26 @@
   const terms=text=>new Set([...text.matchAll(/(?=([一-鿿]{2}))/g)].map(match=>match[1]));
   const current=a.list[a.index];
   const keywords=row=>terms(row.title+' '+(row.excerpt||row.summary||'').slice(0,180));
-  const source=keywords(current);
+  const sourceTerms=keywords(current);
   const related=a.list.map((row,index)=>{
    let score=row.group===current.group?5:0;
    for(const word of keywords(row)){
-    if(source.has(word))score+=row.title.includes(word)||current.title.includes(word)?12:1;
+    if(sourceTerms.has(word))score+=row.title.includes(word)||current.title.includes(word)?12:1;
    }
    return {row,index,score};
   }).filter(item=>item.index!==a.index).sort((x,y)=>y.score-x.score).slice(0,3);
   reader.querySelector('.portal-reader-content').insertAdjacentHTML('beforeend',`
    <aside class="single-extras" aria-label="延伸阅读">
+    <section class="single-source"><h2>文章出处</h2><p>${esc(citation)}</p>
+     ${abstract?'<p class="single-abstract">'+(a.index===0?'内容提要':'内容摘录')+' · '+esc(abstract)+'</p>':''}
+     ${source?'<a href="'+esc(source)+'">查看引用信息</a>':''}
+    </section>
     <section><h2>杂志信息</h2>
      <a class="single-publication" href="magazine-home.html">
       ${issue?'<img src="'+esc(issue.cover)+'" alt="">':''}
       <span><strong>第一财经</strong><small>${issueEdition} · 月刊 · 商业财经</small>关注公司、行业与商业趋势，探索一个明亮的商业世界。</span>
      </a>
+     <div class="single-links"><a href="#/article/${a.index}?context=magazine&resource=${encodeURIComponent(a.rid)}">阅读本期</a><a href="magazine-home.html">查看杂志主页</a></div>
     </section>
     <section><h2>过往期刊</h2><div class="single-archive">
      ${past.map(row=>`<a href="${esc(row.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(row.cover)}" alt="">${esc(row.label)}</a>`).join('')}
@@ -265,7 +292,7 @@
   document.querySelector('body > .issue-purchase-entry')?.remove();
   directoryState=null;
   if(!preview){
-   if(a.context==='magazine'&&a.rid==='第一财经'&&params.get('single')==='1')mountSingle(a);
+   if(a.context==='magazine'&&a.rid==='第一财经'&&!a.topicId)mountSingle(a);
    return;
   }
   const top=document.querySelector('.issue-purchase-top');
