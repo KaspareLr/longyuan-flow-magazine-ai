@@ -23,11 +23,11 @@ dialog.qikan-auth-dialog {
 .qikan-auth-tabs button[aria-pressed=true] { background:#131921;color:white;font-weight:700; }
 .qikan-auth-dialog .qikan-auth-form { display:grid;gap:16px;margin:0; }
 .qikan-auth-dialog .qikan-auth-form label { display:grid;gap:8px;color:#606266;font-size:12px;line-height:16px;font-weight:400; }
-.qikan-auth-dialog .qikan-auth-form input {
+.qikan-auth-dialog .qikan-auth-form input:not([type=checkbox]) {
   box-sizing:border-box;width:100%;min-width:0;height:52px;padding:12px 16px;border:1px solid #e4e7ed;
   border-radius:20px;background:#f8f9fb;color:#131921;font:400 16px/24px Figtree,"PingFang SC",sans-serif;
 }
-.qikan-auth-dialog .qikan-auth-form input:focus { background:#fff; }
+.qikan-auth-dialog .qikan-auth-form input:not([type=checkbox]):focus { background:#fff; }
 .qikan-auth-password { display:block;position:relative; }
 .qikan-auth-dialog .qikan-auth-password input { padding-inline-end:68px; }
 .qikan-auth-dialog :is([data-auth-password],[data-auth-mode=reset]) { cursor:pointer; }
@@ -55,7 +55,10 @@ dialog.qikan-auth-dialog {
 .qikan-auth-captcha { background:#edf0fb;color:#334080;letter-spacing:.18em;font-weight:700; }
 .qikan-auth-send { background:#edf0f4;color:#131921; }
 .qikan-auth-terms { margin:0;color:#606266;font-size:12px;line-height:1.6; }
-.qikan-auth-terms a { color:#465972;text-decoration:underline; }
+ .qikan-auth-form .qikan-auth-terms label { display:flex;align-items:flex-start;gap:7px;line-height:20px;cursor:pointer }
+.qikan-auth-terms input[type=checkbox] { appearance:auto;flex:none;width:15px;height:15px;margin:2px 0 0;accent-color:#131921;cursor:pointer }
+.qikan-auth-terms a { color:#131921;text-decoration:underline;text-underline-offset:3px }
+.qikan-auth-terms #auth-agreement-error { margin:4px 0 0 22px;color:#b42318;font-size:12px }
 .qikan-auth-other { margin-top:22px;text-align:center; }
 .qikan-auth-other p {
   display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#606266;font-size:13px;
@@ -92,14 +95,11 @@ dialog.qikan-auth-styled {
   background:#f0f5ff;color:#2f54eb;letter-spacing:normal;font-weight:400;
 }
 .qikan-auth-register .qikan-auth-send { background:#131921;color:white;font-weight:700; }
-.qikan-auth-register .qikan-auth-form > label:has([name=nickname]) { margin-top:10px; }
 .qikan-auth-styled .qikan-auth-password input { padding-inline-end:48px !important; }
 .qikan-auth-styled .qikan-auth-password button {
   inset:3px 3px auto auto;display:grid;place-items:center;min-width:44px;padding:0;
 }
 .qikan-auth-styled [data-auth-password][aria-pressed=true] { background:#e4e7ed; }
-.qikan-auth-register .qikan-auth-form p.qikan-auth-terms { margin:30px 0 0;text-align:center;color:#909399;font-size:12px;line-height:16px; }
-.qikan-auth-register .qikan-auth-terms :is(a,span) { color:#131921;font-size:inherit;text-decoration:none; }
 .qikan-auth-styled #qikan-auth-title:focus { outline:none; }
 
 .qikan-auth-login .qikan-auth-password-group { gap:8px; }
@@ -120,3 +120,4 @@ dialog.qikan-auth-styled {
 .qikan-auth-provider-mark {
   display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f5f7fa;
 }
+.qikan-auth-terms .qikan-privacy-title { white-space:nowrap }

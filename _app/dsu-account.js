@@ -2,7 +2,7 @@
 (() => {
   const root = new URL('.', document.currentScript.src);
   const accountURL = new URL('portal.html#/me?tab=dsu', root).href;
-  const minimum = 100, monthlyPrice = 99, monthlyQuota = 300, articlePrice = 1, aiPrice = 3;
+  const minimum = 100, monthlyPrice = 99, monthlyQuota = 300, articlePrice = 1, aiPrice = 1;
   // Demo prices and quotas can be changed together without changing payment flows.
   const plans = {
     month:{name:'月度会员',price:monthlyPrice,quota:monthlyQuota,months:1},
@@ -348,7 +348,7 @@
   }
   async function spendAI(question,operation){
     await change(state=>{
-      applyCharge(state,'ai',question,1);
+      applyCharge(state,'ai',question,aiPrice);
       const row=state.records[0];
       row.operation=operation;
       const previous=state.records.find((r,i)=>i>0&&r.operation===operation);
@@ -799,6 +799,10 @@
   window.qikanDSU = {
     page(a) { return window.qikanArticleRoutes?.[articleId(a)]; },
     panel, membership, summary, mountPublicationPurchase, ownsIssue, confirmAI,
+    aiPromptKey(kind){
+      const owner=identity(profile());
+      return owner?'qikan-ai-prompt:'+owner+':'+kind+':'+aiPrice:null;
+    },
     chargeAI: question=>change(state=>applyCharge(state,'ai',question,aiPrice)),
     paymentHistory(){
       const owner=identity(profile());

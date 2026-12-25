@@ -73,15 +73,17 @@
      <div class="qikan-auth-code-row">
       <label><span class="qikan-auth-field-label">验证码</span><input name="sms" inputmode="numeric" autocomplete="one-time-code" placeholder="请输入验证码"></label>
       <button type="button" class="qikan-auth-send" data-auth-sms>发送验证码</button>
-     </div>
-     <label><span class="qikan-auth-field-label">用户名</span><input name="nickname" autocomplete="nickname" maxlength="20" placeholder="请输入用户名"></label>`:
+     </div>`:
      `<label><span class="qikan-auth-field-label">${resetting?'邮箱':'手机号或邮箱'}</span><input name="email" type="${resetting?'email':'text'}" autocomplete="username" maxlength="254" placeholder="${resetting?'请输入邮箱':'请输入手机号'}"></label>`}
     <div class="qikan-auth-password-group">
      ${passwordField('password',resetting?'新密码':'密码',mode==='login'?'current-password':'new-password')}
      ${mode==='login'?'<button class="qikan-auth-text-action" type="button" data-auth-mode="reset">忘记密码？</button>':''}
     </div>
     ${mode!=='login'?passwordField('confirm',registering?'重复密码':'确认密码','new-password',registering?'重复密码':'确认新密码'):''}
-    ${registering?`<p class="qikan-auth-terms">点击“注册”即表示您同意并愿意遵守 <a href="https://www.qikan.com.cn/userrelative/serviceterms.html" target="_blank" rel="noopener">龙源期刊网注册协议</a> 和 <span>隐私政策</span>。</p>`:''}
+    ${registering?`<div class="qikan-auth-terms">
+     <label><input type="checkbox" name="agreement" required aria-describedby="auth-agreement-error"><span>我已阅读并同意<a href="https://www.qikan.com.cn/userrelative/serviceterms.html" target="_blank" rel="noopener">《龙源期刊网注册协议》</a>和<span class="qikan-privacy-title">《隐私政策》</span></span></label>
+     <p id="auth-agreement-error" role="alert" hidden>请先阅读并同意注册协议和隐私政策</p>
+    </div>`:''}
     <button class="qikan-auth-submit" type="submit">${text.submit}</button>
    </form>
    ${mode==='login'?`<div class="qikan-auth-other"><p>其他方式登录</p><div class="qikan-auth-providers">
@@ -92,6 +94,12 @@
   const form=content.querySelector('form');
   const accountInput=form.elements.phone||form.elements.email;
   accountInput.value=registering?phone:email;
+  form.elements.agreement?.addEventListener('change',event=>{
+   if(event.target.checked){
+    event.target.removeAttribute('aria-invalid');
+    form.querySelector('#auth-agreement-error').hidden=true;
+   }
+  });
   form.addEventListener('submit',submit);
   content.querySelector('#qikan-auth-title').focus({preventScroll:true});
  }
@@ -103,12 +111,18 @@
   if(mode==='reset'){
    mode='login';render();return;
   }
-  finishSignIn(account, form.elements.nickname?.value.trim());
+  if(mode==='register'&&!form.elements.agreement.checked){
+   form.querySelector('#auth-agreement-error').hidden=false;
+   form.elements.agreement.setAttribute('aria-invalid','true');
+   form.elements.agreement.focus();
+   return;
+  }
+  finishSignIn(account);
  }
- function finishSignIn(account='', username=''){
+ function finishSignIn(account=''){
   const identity=account||'林间读者';
   const previous=findProfile(identity);
-  const nickname=username||previous?.nickname||account.split('@')[0].slice(0,20)||'林间读者';
+  const nickname=previous?.nickname||(/^\+?[\d -]+$/.test(account)?'读者'+account.slice(-4):account.split('@')[0].slice(0,20))||'林间读者';
   const contact=mode==='register'||/^\+?[\d -]+$/.test(account)?{phone:account}:{email:account};
   session.update({...previous,...contact,nickname,dsuId:identity,role:'reader'});
   dialog.close();

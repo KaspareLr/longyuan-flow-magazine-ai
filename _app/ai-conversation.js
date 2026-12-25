@@ -36,19 +36,33 @@
   const question=quote.retry===null?`<article class="ai-message ai-user"><div class="ai-message-body">${esc(quote.question)}</div></article>`:'';
   return history+question+(inlineQuote?quoteHTML():'');
  }
+ function presentQuote(request){
+  const sufficient=qikanDSU.summary().available>=qikanDSU.aiPrice;
+  const preference=sufficient?qikanDSU.aiPromptKey('confirm'):null;
+  quote={...request,preference};
+  try{quote.skip=!!preference&&localStorage.getItem(preference)==='1'}catch{}
+  if(quote.skip&&sufficient)return confirmQuote();
+  render();
+ }
+ function remember(request){
+  if(!request?.remember||!request.preference)return;
+  try{localStorage.setItem(request.preference,'1')}catch{}
+ }
  function quoteHTML(){
   const {available}=qikanDSU.summary();
   const guest=quote.report&&!window.clubSession?.profile
   const sufficient=available>=qikanDSU.aiPrice;
+  if(quote.skip&&quote.charging&&sufficient&&!guest)return '';
   return `
    <div class="ai-cost-prompt">
+    <button type="button" data-ai-cost-cancel aria-label="关闭" title="关闭" ${quote.charging?'disabled':''}>${icon('Close')}</button>
     <div class="ai-cost-copy">
      <span class="ai-cost-title">本次问答将消耗 ${qikanDSU.aiPrice} DSU</span>
      <span class="ai-cost-balance">${guest?"登录后查看可用额度":sufficient?`当前可用 ${available} DSU`:'当前可用额度不足，请充值'}</span>
+     ${!guest&&sufficient&&quote.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${quote.remember?'checked':''} ${quote.charging?'disabled':''}><span>以后每次问答自动扣除 ${qikanDSU.aiPrice} DSU，不再确认</span></label>`:''}
      ${quote.error?`<span role="alert">${esc(quote.error)}</span>`:''}
     </div>
     <div class="ai-cost-actions">
-     <button type="button" data-ai-cost-cancel ${quote.charging?'disabled':''}>取消</button>
      ${guest?`<button type="button" data-ai-cost-login>登录</button>`:sufficient?`<button type="button" data-ai-cost-confirm ${quote.charging?'disabled':''}>确认</button>`:`<a href="${esc(qikanDSU.membershipURL)}">购买</a>`}
     </div>
    </div>`;
@@ -205,8 +219,7 @@
   question=question.trim();
   if(!question||busy||quote?.charging||!qikanDSU.signedIn())return;
   const c=current()||fresh();
-  quote={conversation:c.id,question,retry,editing,context:fromGuide?context():null};
-  render();
+  presentQuote({conversation:c.id,question,retry,editing,context:fromGuide?context():null});
   requestAnimationFrame(()=>document.querySelectorAll('.ai-cost-prompt').forEach(node=>{
    if(!node.getClientRects().length)return;
    const scroller=node.closest('.pe-chat-messages')||node.closest('.ai-workspace')?.querySelector('.ai-scroll');
@@ -220,6 +233,7 @@
   render();
   try{
    await qikanDSU.chargeAI(request.question);
+   if(request.preference===qikanDSU.aiPromptKey('confirm'))remember(request);
   }catch(error){
    request.charging=false;
    request.error=qikanDSU.summary().available>=qikanDSU.aiPrice?error.message:'';
@@ -255,12 +269,15 @@
    const c=current()||fresh()
    if(quote?.charging)return
    c.draft=input.value
-   quote={conversation:c.id,question:q,report:settings(q,form,c.messages[1]?.report?.q||'')}
-   render()
+   presentQuote({conversation:c.id,question:q,report:settings(q,form,c.messages[1]?.report?.q||'')})
    return
   }
   if(input.value.trim()){leaveAnswerDemo();showQuote(input.value,form.matches('.pe-chat-form'));}},true);
+ document.addEventListener('change',event=>{
+  if(quote&&event.target.matches('[data-ai-remember]'))quote.remember=event.target.checked;
+ });
  document.addEventListener('input',event=>{
+  if(!event.target.matches('textarea'))return;
   const form=event.target.form;
   if(quote?.report&&!quote.charging&&form?.classList.contains('is-kexin-composer')){
    quote=null

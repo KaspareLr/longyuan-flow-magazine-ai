@@ -188,6 +188,103 @@
  function singleLink(index){
   return '#/article/'+index+'?context=magazine&resource='+encodeURIComponent('第一财经')+'&full=1&single=1';
  }
+ function singleMetadata(a,authors,content){
+  const page=qikanDSU.page(a);
+  const prefix=location.hostname==='kasparelr.github.io'&&!location.pathname.includes('/_app/')?'_app/':'';
+  const url=page?new URL(prefix+page,location.href).href:location.href;
+  const description=(a.index===0?'赵嘉从睡眠困扰写起，联系换枕、助眠消费与睡眠医疗服务，引出本期对睡眠经济的调查。':content.querySelector('.portal-prose')?.textContent.trim()||a.summary||a.title).replace(/\s+/g,' ').slice(0,150);
+  const article={'@type':'Article',headline:a.title,url,description,inLanguage:'zh-CN',articleSection:a.group,
+   isAccessibleForFree:!fullArticle(a),identifier:qikanDSU.articleId(a),
+   isPartOf:{'@type':'PublicationIssue',name:issueEdition,issueNumber:9,isPartOf:{'@type':'Periodical',name:a.resource}}};
+  if(authors)article.author=authors.split('、').map(name=>({'@type':'Person',name}));
+  const crumbs={'@type':'BreadcrumbList',itemListElement:[['期刊网','index.html'],[a.resource,'magazine-home.html'],[a.title,url]].map(([name,path],i)=>({'@type':'ListItem',position:i+1,name,item:new URL(path,location.href).href}))};
+  document.head.querySelectorAll('[data-single-meta]').forEach(el=>el.remove());
+  for(const [tag,attrs] of [['link',{rel:'canonical',href:url}],['meta',{name:'description',content:description}],['script',{type:'application/ld+json',textContent:JSON.stringify({'@context':'https://schema.org','@graph':[article,crumbs]}).replace(/</g,'\\u003c')}]]) {
+   const el=Object.assign(document.createElement(tag),attrs);
+   el.dataset.singleMeta='';
+   document.head.append(el);
+  }
+  const cleanup=new MutationObserver(()=>{
+   if(content.isConnected)return;
+   cleanup.disconnect();
+   if(!document.querySelector('.issue-single'))document.head.querySelectorAll('[data-single-meta]').forEach(el=>el.remove());
+  });
+  cleanup.observe(document.querySelector('#portal-main'),{childList:true,subtree:true});
+ }
+ function singleSettings(reader){
+  const night=reader.querySelector('[data-reader-night]');
+  const font=reader.querySelector('[data-reader-font-cycle]');
+  try{
+   if(localStorage.getItem('single-night')==='true'){
+    reader.classList.add('night');
+    night.setAttribute('aria-pressed','true');
+    night.setAttribute('aria-label',night.title='日间阅读');
+   }
+   const step=Number(localStorage.getItem('single-font'));
+   if(step===1||step===2){
+    reader.dataset.readerFontStep=step-1;
+    font.click();
+   }
+  }catch{}
+  reader.addEventListener('click',event=>{
+   if(!event.target.closest('[data-reader-night],[data-reader-font-cycle]'))return;
+   requestAnimationFrame(()=>{
+    try{
+     localStorage.setItem('single-night',reader.classList.contains('night'));
+     localStorage.setItem('single-font',reader.dataset.readerFontStep||0);
+    }catch{}
+   });
+  });
+ }
+ let revealTools;
+ addEventListener('scroll',()=>{
+  const reader=document.querySelector('.issue-single');
+  if(!reader||innerWidth>760)return;
+  reader.classList.add('single-scrolling');
+  clearTimeout(revealTools);
+  revealTools=setTimeout(()=>reader.classList.remove('single-scrolling'),850);
+ },{passive:true});
+ function singleActions(a,authors,content,full){
+  const actions=content.querySelector('.portal-article-actions');
+  const link=new URL(singleLink(a.index),location.href).href;
+  const citation=[authors,'《'+a.title+'》','《'+a.resource+'》'+issueEdition,a.group].filter(Boolean).join('，');
+  actions.querySelector('[data-save-article]').dataset.articleRoute=singleLink(a.index).slice(1);
+  actions.insertAdjacentHTML('beforeend',`
+   <button type="button" data-copy="link">分享链接</button>
+   <button type="button" data-copy="citation">复制引用</button>
+   <span role="status"></span>`);
+  actions.querySelectorAll('[data-copy]').forEach(button=>button.onclick=async()=>{
+   const share=button.dataset.copy==='link';
+   const value=share?link:citation+' '+link;
+   try{
+    await navigator.clipboard.writeText(value);
+    const status=actions.querySelector('[role=status]');
+    status.textContent=share?'链接已复制':'引用已复制';
+    setTimeout(()=>status.textContent='',2200);
+   }catch{window.prompt(share?'复制文章链接':'复制引用',value)}
+  });
+  const account=qikanDSU.accountSummary(),usage=qikanDSU.summary();
+  const gate=content.querySelector('.dsu-reading-unlock');
+  const note=!full?'本篇仅提供试读，暂不支持单篇解锁。':gate?'可使用会员额度或充值余额。':'本篇已解锁，可随时回来阅读。';
+  actions.insertAdjacentHTML('beforebegin',`
+   <div class="single-access"><p>${note} <a href="${esc(qikanDSU.accountURL)}">DSU 余额与充值</a></p></div>
+   <section class="single-member" aria-label="期刊网会员权益">
+    <div class="member-intro">
+     <div><h2>${account.expires?esc(account.plan):'期刊网会员'}</h2>
+      <p>${account.expires?'额度有效至 '+esc(account.expires):'一份额度，读整刊、选单篇，也能向 AI 提问。'}</p>
+     </div>
+     <div class="member-quota"><strong>${account.expires?usage.left:300}</strong> DSU<small>${account.expires?'剩余额度 · 共 '+usage.quota+' DSU':'月度会员每月额度'}</small></div>
+    </div>
+    <dl>
+     <div><dt>单篇阅读</dt><dd>每篇 ${qikanDSU.articlePrice} DSU，解锁后可重读</dd></div>
+     <div><dt>整刊阅读</dt><dd>按期购买，完整阅读本期内容</dd></div>
+     <div><dt>AI 问答</dt><dd>每次 ${qikanDSU.aiPrice} DSU，追问文中细节</dd></div>
+    </dl>
+    <div class="member-more"><span>还可使用可信搜索，查找更多资料</span>
+     <a href="${esc(account.expires?qikanDSU.accountURL:qikanDSU.membershipURL)}">${account.expires?'查看账户':'了解会员权益'}</a>
+    </div>
+   </section>`);
+ }
  function mountSingle(a){
   const reader=document.querySelector('#portal-main .portal-reader');
   if(!reader)return;
@@ -195,25 +292,32 @@
   const content=reader.querySelector('.portal-reader-content');
   const full=fullArticle(a);
   const authors=full?.authors?.join('、')||(!a.author?.includes('待补充')?a.author:'');
-  const citation=[authors,'《'+a.title+'》','《'+a.resource+'》'+issueEdition,a.group].filter(Boolean).join('，');
-  const page=qikanDSU.page(a);
-  const path=location.hostname==='kasparelr.github.io'&&!location.pathname.includes('/_app/')?'_app/':'';
-  const source=page?new URL(path+page,location.href).href:'';
   const head=content.querySelector('.portal-article-head');
   const meta=head.querySelector('.portal-article-meta');
-  meta.innerHTML=[authors,a.resource+' · '+issueEdition,a.group].filter(Boolean).map(value=>'<span>'+esc(value)+'</span>').join('');
+  head.querySelector('.club-overline').textContent=[String(a.index+1).padStart(2,'0'),a.group].filter(Boolean).join(' · ');
+  meta.innerHTML=(authors?'<span>'+esc(authors)+'</span>':'')+'<a href="magazine-home.html">'+esc(a.resource)+' · '+issueEdition+'</a>';
+  head.classList.toggle('long-title',a.title.length>14);
   if(!full){
    const prose=content.querySelector('.portal-prose');
    if(prose)prose.innerHTML=trialBody(a);
   }
-  const access=!full?'本篇仅提供试读，暂不支持单篇解锁。':qikanDSU.canRead(a)?'本篇已解锁，可随时回来阅读。':'本篇全文需 '+qikanDSU.articlePrice+' DSU，可使用会员额度或充值余额。';
-  const gate=content.querySelector('.dsu-reading-unlock');
-  (gate||content.querySelector('.portal-article-actions')).insertAdjacentHTML(gate?'beforeend':'beforebegin',`
-   <div class="single-access"><p>${esc(access)}</p>
-    <nav aria-label="阅读服务"><a href="${esc(qikanDSU.membershipURL)}">查看会员权益</a><a href="${esc(qikanDSU.accountURL)}">DSU 余额与充值</a></nav>
-   </div>`);
-  const abstract=a.index===0?'赵嘉从睡眠困扰写起，联系换枕、助眠消费与睡眠医疗服务，引出本期对睡眠经济的调查。':a.summary;
-
+  singleMetadata(a,authors,content);
+  singleSettings(reader);
+  const settings=document.createElement('div');
+  settings.className='single-inline-settings';
+  const night=reader.querySelector('[data-reader-night]');
+  const toggleTheme=document.createElement('button');
+  toggleTheme.type='button';
+  const syncTheme=()=>{
+   toggleTheme.textContent=reader.classList.contains('night')?'日间':'夜间';
+   toggleTheme.title=night.title;
+  };
+  toggleTheme.onclick=()=>night.click();
+  new MutationObserver(syncTheme).observe(night,{attributes:true,attributeFilter:['title']});
+  syncTheme();
+  settings.append(toggleTheme);
+  meta.append(settings);
+  singleActions(a,authors,content,full);
   reader.querySelectorAll('.reader-toc-article').forEach((link,index)=>link.href=singleLink(index));
   reader.querySelectorAll('[data-reader-article]').forEach(button=>{
    if(button.dataset.readerArticle)button.dataset.readerArticle+='&single=1';
@@ -250,36 +354,56 @@
    }
    requestAnimationFrame(positionCurrent);
   }
-  const past=archive.filter(row=>row.year<2026||row.year===2026&&row.issue<9).slice(0,4);
-  const terms=text=>new Set([...text.matchAll(/(?=([一-鿿]{2}))/g)].map(match=>match[1]));
-  const current=a.list[a.index];
-  const keywords=row=>terms(row.title+' '+(row.excerpt||row.summary||'').slice(0,180));
-  const sourceTerms=keywords(current);
-  const related=a.list.map((row,index)=>{
-   let score=row.group===current.group?5:0;
-   for(const word of keywords(row)){
-    if(sourceTerms.has(word))score+=row.title.includes(word)||current.title.includes(word)?12:1;
-   }
-   return {row,index,score};
-  }).filter(item=>item.index!==a.index).sort((x,y)=>y.score-x.score).slice(0,3);
-  reader.querySelector('.portal-reader-content').insertAdjacentHTML('beforeend',`
+  const past=archive.filter(row=>row.year<2026||row.year===2026&&row.issue<9);
+  const years=[...new Set(past.map(row=>row.year))].sort((a,b)=>b-a);
+  const magazines=window.magazinesHomeData.magazines;
+  const related=['财经','证券市场周刊','中国商论','审计与理财','人力资源','南都周刊','瞭望东方周刊','民生周刊']
+   .map(title=>magazines.find(row=>row.title===title)).filter(Boolean);
+  function coverLink(row){
+   const title=row.title||row.label;
+   const href=row.title?'magazine-home.html?publication='+encodeURIComponent(row.title):row.url;
+   return `<a data-publication-opening href="${esc(href)}" ${row.title?'':'target="_blank" rel="noopener"'}>
+    <span class="hinged-cover"><img loading="lazy" src="${esc(row.cover)}" alt=""></span>
+    <strong>${esc(title)}</strong></a>`;
+  }
+  content.insertAdjacentHTML('beforeend',`
    <aside class="single-extras" aria-label="延伸阅读">
-    <section class="single-source"><h2>文章出处</h2><p>${esc(citation)}</p>
-     ${abstract?'<p class="single-abstract">'+(a.index===0?'内容提要':'内容摘录')+' · '+esc(abstract)+'</p>':''}
-     ${source?'<a href="'+esc(source)+'">查看引用信息</a>':''}
+    <section>
+     <div class="single-history-head"><h2>过往期刊</h2>
+      <div class="single-years" role="tablist" aria-label="过刊年份">
+       ${years.map(year=>`<button type="button" role="tab" id="single-year-${year}" aria-controls="single-history">${year}</button>`).join('')}
+      </div>
+     </div>
+     <div class="single-archive" role="tabpanel" id="single-history"></div>
     </section>
-    <section><h2>杂志信息</h2>
-     <a class="single-publication" href="magazine-home.html">
-      ${issue?'<img src="'+esc(issue.cover)+'" alt="">':''}
-      <span><strong>第一财经</strong><small>${issueEdition} · 月刊 · 商业财经</small>关注公司、行业与商业趋势，探索一个明亮的商业世界。</span>
-     </a>
-     <div class="single-links"><a href="#/article/${a.index}?context=magazine&resource=${encodeURIComponent(a.rid)}">阅读本期</a><a href="magazine-home.html">查看杂志主页</a></div>
-    </section>
-    <section><h2>过往期刊</h2><div class="single-archive">
-     ${past.map(row=>`<a href="${esc(row.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(row.cover)}" alt="">${esc(row.label)}</a>`).join('')}
+    <section><h2>相关杂志</h2><div class="single-archive single-magazines">
+     ${related.map(coverLink).join('')}
     </div></section>
-    <section><h2>相关推荐</h2>${related.map(({row,index})=>`<a class="single-related" href="${singleLink(index)}"><strong>${esc(row.title)}</strong><small>${esc(row.group)}</small></a>`).join('')}</section>
    </aside>`);
+  const historyGrid=content.querySelector('#single-history');
+  const tabs=[...content.querySelectorAll('.single-years button')];
+  function selectYear(index){
+   tabs.forEach((tab,i)=>{
+    tab.tabIndex=i===index?0:-1;
+    tab.setAttribute('aria-selected',String(i===index));
+   });
+   historyGrid.setAttribute('aria-labelledby',tabs[index].id);
+   historyGrid.innerHTML=past.filter(row=>row.year===years[index])
+    .sort((a,b)=>b.issue-a.issue).map(coverLink).join('');
+  }
+  tabs.forEach((tab,i)=>{
+   tab.onclick=()=>selectYear(i);
+   tab.onkeydown=event=>{
+    const n=tabs.length;
+    const next={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    selectYear(next);
+    tabs[next].focus();
+   };
+  });
+  if(tabs.length)selectYear(0);
+  else historyGrid.closest('section').hidden=true;
  }
  const api={
  reveal(article){
