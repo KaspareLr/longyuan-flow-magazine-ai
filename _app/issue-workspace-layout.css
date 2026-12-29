@@ -72,14 +72,14 @@ body.issue-preview-page :is(.issue-toc-slot > .portal-toc,.reader-guide-widget .
   transition:max-height .24s ease,opacity .16s ease,visibility 0s .24s!important;
  }
  body.issue-preview-page .issue-toc-slot>.portal-toc>.reader-resource.is-pinned {
-  max-height:50px;opacity:1;visibility:visible;transition-delay:0s,.06s,0s!important;
+  max-height:54px;opacity:1;visibility:visible;transition-delay:0s,.06s,0s!important;
  }
  body.issue-preview-page .portal-toc>.reader-resource>span {
   gap:2px;padding-bottom:20px;transform:translateY(-4px);transition:transform .24s ease!important;
  }
  body.issue-preview-page .portal-toc>.reader-resource.is-pinned>span {transform:none}
- body.issue-preview-page .portal-toc>.reader-resource strong {line-height:22px}
- body.issue-preview-page .portal-toc>.reader-resource small {margin:0;line-height:18px;font-weight:400}
+ body.issue-preview-page .portal-toc>.reader-resource strong {font-size:16px;line-height:24px}
+ body.issue-preview-page .portal-toc>.reader-resource small {margin:0;font-size:13px;line-height:20px;font-weight:400}
  body.issue-preview-page .issue-toc-slot>.portal-toc {overflow:clip}
  body.issue-preview-page .issue-toc-slot.is-open>.portal-toc {display:flex;flex-direction:column;overflow:clip}
  body.issue-preview-page .issue-toc-slot>.portal-toc>nav {
