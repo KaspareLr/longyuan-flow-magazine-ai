@@ -91,11 +91,12 @@
   }
   if(!current||directoryState.revealed===current||!rail.clientHeight)return;
   directoryState.revealed=current;
-  const box=rail.getBoundingClientRect(),row=current.getBoundingClientRect(),style=getComputedStyle(rail);
-  const top=box.top+(parseFloat(style.scrollPaddingTop)||16)+(rail.querySelector('.is-pinned')?.offsetHeight||0);
-  const bottom=box.top+rail.clientHeight-(parseFloat(style.scrollPaddingBottom)||16);
+  const scroller=rail.querySelector("nav");
+  const box=scroller.getBoundingClientRect(),row=current.getBoundingClientRect(),style=getComputedStyle(scroller);
+  const top=box.top+(parseFloat(style.scrollPaddingTop)||16);
+  const bottom=box.top+scroller.clientHeight-(parseFloat(style.scrollPaddingBottom)||16);
   if(row.top<top||row.bottom>bottom){
-   rail.scrollTop+=(row.top+row.bottom-top-bottom)/2;
+   scroller.scrollTop+=(row.top+row.bottom-top-bottom)/2;
   }
  }
 
