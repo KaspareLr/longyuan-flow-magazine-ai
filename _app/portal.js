@@ -240,7 +240,7 @@
    <p>如果喜欢这篇文章欢迎收藏</p>
   </div>`;
  }
- function article(){const a=articleInfo(),ctx=a.context!=='standalone'&&params.get('full')!=='1',mk=i=>href('article/'+i+'?context='+a.context+'&resource='+encodeURIComponent(a.rid)+(a.topicId?'&topic='+a.topicId:'')+(params.get('full')==='1'?'&full=1':''));if(window.clubIssuePreview?.isPreview(a,params))return clubIssuePreview.render(a,articleToc,saveArticleButton);
+ function article(){const a=articleInfo(),ctx=a.context!=='standalone'&&params.get('full')!=='1',mk=i=>href('article/'+i+'?context='+a.context+'&resource='+encodeURIComponent(a.rid)+(a.topicId?'&topic='+a.topicId:'')+(params.get('full')==='1'?'&full=1':''));if(window.clubIssuePreview?.isPreview(a,params))return clubIssuePreview.render(a,articleToc,saveArticleButton,demoArticleBody);
   const full=window.clubIssuePreview?.hasFull(a)||a.bodyHtml;
   const paidDemo=a.rid==='南风窗'||a.context==='standalone';
   const locked=a.context!=='book'&&(full||paidDemo)&&!qikanDSU.canRead(a);

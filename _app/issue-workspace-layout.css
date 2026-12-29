@@ -61,3 +61,12 @@ body.issue-preview-page .portal-toc nav .reader-toc-article[aria-current] strong
 body.issue-preview-page :is(.issue-toc-slot > .portal-toc,.reader-guide-widget .pe-chat,.issue-directory-toggle) {
   translate:0 var(--issue-rail-offset,0px);
 }
+
+.issue-stream-heading {padding-bottom:16px;border-bottom:1px solid var(--issue-line,#dcdfe6);margin-bottom:18px}
+.issue-stream-heading strong {font:700 26px/36px "Songti SC",serif;margin-right:12px}
+body.issue-preview-page .issue-toc-slot>.portal-toc>.reader-resource.is-pinned {
+ display:block;position:sticky;top:0;z-index:2;text-align:right;padding:10px 0 14px;
+ background:var(--issue-bg,#fafafa);border-bottom:1px solid var(--issue-line,#dcdfe6);margin-bottom:14px;
+}
+.reader-resource.is-pinned small {display:block;font-size:12px;font-weight:400;margin-top:4px}
+.issue-preview-reader.night .reader-resource.is-pinned {background:#191919!important;color:#eee}

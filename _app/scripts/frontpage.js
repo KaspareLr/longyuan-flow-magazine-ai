@@ -2,7 +2,7 @@
 (()=>{
  const view=document.querySelector('#view-frontpage');if(!view)return;
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const all=(window.nanfcIssueReference?.groups||[]).flatMap(g=>g.articles.map(a=>({...a,category:g.title}))).map((a,index)=>({...a,index,href:'portal.html#/article/'+index+'?context=magazine&resource='+encodeURIComponent('南风窗')}));
+ const all=(window.nanfcIssueReference?.groups||[]).flatMap(g=>g.articles.map(a=>({...a,category:g.title}))).map((a,index)=>({...a,index,href:'portal.html#/article/'+index+'?context=magazine&continuous=1&resource='+encodeURIComponent('南风窗')}));
  const pictured=all.filter(a=>a.cover?.startsWith('assets/'));if(!pictured.length)return;
  const arrow='<i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i>';
  const galleryImage=a=>window.articleImageSets?.[a.url]?.[0]?.src||'';
@@ -71,7 +71,7 @@
  topicFeature.querySelector('div>span').textContent='自然 · ANIMAL STORIES';
  const topicEntry=topicFeature.querySelector('a.oc-button');topicEntry.href='#/topic/topic-mudsnwbq';topicEntry.removeAttribute('target');topicEntry.removeAttribute('rel');
  const topicArticles=window.natureTopicData?.articles;
- if(topicArticles?.length)topicFeature.querySelector('.oc-topic-articles').innerHTML=topicArticles.map((a,i)=>`<a class="oc-topic-article" href="portal.html#/article/${i}?context=magazine&resource=${encodeURIComponent('十月少年文学')}&topic=topic-mudsnwbq"><div class="oc-topic-top"><span>${String(i+1).padStart(2,'0')}</span><i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i></div><h3>${e(a.title)}</h3><p class="oc-topic-author">${e(a.author)}</p><p class="oc-topic-issue">${e(a.issueLabel)}</p></a>`).join('');
+ if(topicArticles?.length)topicFeature.querySelector('.oc-topic-articles').innerHTML=topicArticles.map((a,i)=>`<a class="oc-topic-article" href="portal.html#/article/${i}?context=magazine&continuous=1&resource=${encodeURIComponent('十月少年文学')}&topic=topic-mudsnwbq"><div class="oc-topic-top"><span>${String(i+1).padStart(2,'0')}</span><i class="iconfont icon-Arrow_Forward-2" aria-hidden="true"></i></div><h3>${e(a.title)}</h3><p class="oc-topic-author">${e(a.author)}</p><p class="oc-topic-issue">${e(a.issueLabel)}</p></a>`).join('');
  view.querySelector('.frontpage-shared-topic').append(topicFeature);
  const banner = view.querySelector('.frontpage-banner');
  const bannerViewport = banner.querySelector('.frontpage-banner-slides');

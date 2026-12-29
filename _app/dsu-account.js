@@ -34,6 +34,7 @@
   const profile = () => window.clubSession?.profile;
   const identity = p => p?.dsuId || (p && (p.email?.trim().toLowerCase() || p.nickname.trim().toLowerCase()));
   const key = id => 'qikan-dsu:' + id;
+  const purchasedMembership=state=>Boolean(state.everMember||state.subscription||state.payments?.some(row=>/^(购买会员|会员续费) · /.test(row.title)));
   function resetPurchasesOnReload(){
     if(window.clubSession?.personalPreview)return;
     let navigation=performance;
@@ -48,7 +49,7 @@
       const ledger=JSON.parse(localStorage.getItem(key(owner))||'null');
       if(ledger){
         const {walletEnabled,walletLimit}=ledger;
-        localStorage.setItem(key(owner),JSON.stringify({balance:0,subscription:null,records:[],walletEnabled,walletLimit}));
+        localStorage.setItem(key(owner),JSON.stringify({everMember:purchasedMembership(ledger),balance:0,subscription:null,records:[],walletEnabled,walletLimit}));
       }
       const contentKey='club-demo:reading-content:'+owner;
       const content=JSON.parse(localStorage.getItem(contentKey)||'null');
@@ -124,6 +125,7 @@
   }
 
   function applyCharge(state, type, description, amount, article, publication) {
+    if(!purchasedMembership(state))throw Error('请先开通会员。');
     if (article && unlocked(state, article)) return;
     const quota = Math.min(remaining(state), amount);
     const wallet = amount - quota;
@@ -287,6 +289,15 @@
     return false;
   }
 
+  function requireMember(){
+    if(!signedIn())return false;
+    if(purchasedMembership(load(identity(profile()))))return true;
+    confirm({title:'首次使用 DSU，请先开通期刊网会员',
+      message:'月度会员每月享有 300 DSU，可用于解锁文章、阅读整刊和可信 AI 问答。首次开通会员后，才能使用 DSU 或单独充值。',
+      label:'前往会员页',submit:()=>{location.href=membershipURL}});
+    return false;
+  }
+
   function articleConfirmation(article, label) {
     const state = load(identity(profile()));
     const quota = Math.min(articlePrice, remaining(state));
@@ -317,7 +328,7 @@
     });
   }
   async function purchaseArticle(button){
-    if(!signedIn()||button.disabled)return false;
+    if(button.disabled||!requireMember())return false;
     button.disabled=true;
     try{
       await change(state=>{
@@ -333,15 +344,15 @@
     finally{button.disabled=false;}
   }
   async function confirmAI(question){
-    if(!signedIn())return false;
+    if(!requireMember())return false;
     const owner=identity(profile());
     const available=summary().available;
     if(available<aiPrice){
-      const proceed=await confirm({title:'AI 问答额度不足',message:`本次问答将消耗 ${aiPrice} DSU，当前可用 ${available} DSU。`,label:'继续',submit:()=>{}});
+      const proceed=await confirm({title:'AI 问答额度不足',message:`提问、追问、重新生成或深度搜索，每次固定扣除 ${aiPrice} DSU。当前可用 ${available} DSU。`,label:'继续',submit:()=>{}});
       if(proceed)window.magazineCheckout.open({title:'补充问答额度',price:aiPrice,dsu:{available:()=>summary().available,membershipURL,balanceOnly:true}});
       return false;
     }
-    return confirm({title:'确认问答消耗',message:`本次问答将消耗 ${aiPrice} DSU，当前可用 ${available} DSU。`,label:'确认提问',submit:()=>change(state=>{
+    return confirm({title:'确认问答消耗',message:`提问、追问、重新生成或深度搜索，每次固定扣除 ${aiPrice} DSU。当前可用 ${available} DSU。`,label:'确认提问',submit:()=>change(state=>{
       if(identity(profile())!==owner)throw Error('账号已切换，请重试。');
       applyCharge(state,'ai',question,aiPrice);
     })});
@@ -744,6 +755,7 @@
   });
 
   function openRecharge(onDone){
+    if(!requireMember())return;
     const owner=identity(profile());
     window.magazineCheckout.open({
       title:'充值 DSU',product:'DSU 额度',minimum,success:'充值成功',onDone,
@@ -766,7 +778,7 @@
     window.addEventListener('club-session-change',reflectOwnership);
     function open(){
       const owner=identity(profile());
-      if(!owner||!trigger.isConnected)return;
+      if(!owner||!trigger.isConnected||!requireMember())return;
       const publication=kind+':'+id;
       const hasPurchase=state=>state.records.some(record=>record.publication===publication&&(kind==='issue'||addMonths(record.time,12)>Date.now()));
       if(owned()){reflectOwnership();return;}
@@ -798,7 +810,7 @@
 
   window.qikanDSU = {
     page(a) { return window.qikanArticleRoutes?.[articleId(a)]; },
-    panel, membership, summary, mountPublicationPurchase, ownsIssue, confirmAI,
+    panel, membership, summary, requireMember, mountPublicationPurchase, ownsIssue, confirmAI,
     aiPromptKey(kind){
       const owner=identity(profile());
       return owner?'qikan-ai-prompt:'+owner+':'+kind+':'+aiPrice:null;

@@ -37,6 +37,7 @@
   return history+question+(inlineQuote?quoteHTML():'');
  }
  function presentQuote(request){
+  if(window.clubSession?.profile&&!qikanDSU.requireMember())return;
   const sufficient=qikanDSU.summary().available>=qikanDSU.aiPrice;
   const preference=sufficient?qikanDSU.aiPromptKey('confirm'):null;
   quote={...request,preference};
@@ -57,9 +58,10 @@
    <div class="ai-cost-prompt">
     <button type="button" data-ai-cost-cancel aria-label="关闭" title="关闭" ${quote.charging?'disabled':''}>${icon('Close')}</button>
     <div class="ai-cost-copy">
-     <span class="ai-cost-title">本次问答将消耗 ${qikanDSU.aiPrice} DSU</span>
+     <span class="ai-cost-title">本次需支付 ${qikanDSU.aiPrice} DSU</span>
+     <span>提问、追问、重新生成或深度搜索，每次固定扣除 ${qikanDSU.aiPrice} DSU，不叠加收费。</span>
      <span class="ai-cost-balance">${guest?"登录后查看可用额度":sufficient?`当前可用 ${available} DSU`:'当前可用额度不足，请充值'}</span>
-     ${!guest&&sufficient&&quote.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${quote.remember?'checked':''} ${quote.charging?'disabled':''}><span>以后每次问答自动扣除 ${qikanDSU.aiPrice} DSU，不再确认</span></label>`:''}
+     ${!guest&&sufficient&&quote.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${quote.remember?'checked':''} ${quote.charging?'disabled':''}><span>以后按此规则自动扣费，不再确认</span></label>`:''}
      ${quote.error?`<span role="alert">${esc(quote.error)}</span>`:''}
     </div>
     <div class="ai-cost-actions">

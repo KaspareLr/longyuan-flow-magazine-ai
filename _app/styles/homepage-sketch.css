@@ -233,3 +233,18 @@ body #view-frontpage.sketch-home > .frontpage {
   .frontpage-banner-arrow[data-banner-step="-1"] { inset-inline-start:-8px; }
   .frontpage-banner-arrow[data-banner-step="1"] { inset-inline-end:-8px; }
 }
+
+.sketch-home [data-front-cover-copy] {
+ display:-webkit-box;
+ -webkit-box-orient:vertical;
+ -webkit-line-clamp:4;
+ overflow:hidden;
+ overflow-wrap:anywhere;
+}
+@media(min-width:761px){
+ .sketch-home .frontpage-cover-copy {padding-bottom:76px}
+ .sketch-home .frontpage-cover-controls {bottom:8px}
+}
+@media(max-width:760px){
+ .sketch-home [data-front-cover-copy] {-webkit-line-clamp:3}
+}

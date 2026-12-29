@@ -13,14 +13,13 @@
       <form class="cf-search-form" role="search">
         <div class="cs-search-surface">
           <div class="cf-search-input">
-            <input name="q" type="search" autocomplete="off" maxlength="100" aria-label="搜索关键词" placeholder="输入书名、刊名、作者或文章标题">
+            <input name="q" type="search" autocomplete="off" maxlength="100" aria-label="搜索关键词" placeholder="输入刊名、文章标题或作者">
             <button type="button" class="cs-clear-input" aria-label="清空关键词" hidden>
               <span class="cs-clear-glyph"><i class="iconfont icon-Close1" aria-hidden="true"></i></span>
             </button>
             <div class="cs-types" role="group" aria-label="资源类型">
               <button type="button" aria-pressed="true">全部</button>
               <button type="button" aria-pressed="false">杂志</button>
-              <button type="button" aria-pressed="false">图书</button>
               <button type="button" aria-pressed="false">文章</button>
             </div>
           </div>

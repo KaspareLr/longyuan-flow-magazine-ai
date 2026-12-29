@@ -92,7 +92,7 @@
   if(!current||directoryState.revealed===current||!rail.clientHeight)return;
   directoryState.revealed=current;
   const box=rail.getBoundingClientRect(),row=current.getBoundingClientRect(),style=getComputedStyle(rail);
-  const top=box.top+(parseFloat(style.scrollPaddingTop)||16);
+  const top=box.top+(parseFloat(style.scrollPaddingTop)||16)+(rail.querySelector('.is-pinned')?.offsetHeight||0);
   const bottom=box.top+rail.clientHeight-(parseFloat(style.scrollPaddingBottom)||16);
   if(row.top<top||row.bottom>bottom){
    rail.scrollTop+=(row.top+row.bottom-top-bottom)/2;
@@ -104,9 +104,21 @@
   railFrame=0;
   if(!document.body.classList.contains('issue-preview-page'))return;
   syncCurrentArticle();
-  const top=document.querySelector('.issue-purchase-top');
+  const top=document.querySelector('.issue-purchase-top,.issue-stream-heading');
   if(top){
    const boundary=document.querySelector('.site-header')?.getBoundingClientRect().bottom||0;
+   const identity=directoryState?.rail.querySelector('.reader-resource');
+   if(identity){
+    const pinned=top.getBoundingClientRect().bottom<=boundary;
+    if(identity.classList.contains('is-pinned')!==pinned){
+     identity.classList.toggle('is-pinned',pinned);
+     directoryState.revealed=null;
+     scheduleRails();
+    }
+    const edition=editionOf(directoryState.issue.list[directoryState.index]);
+    const label=identity.querySelector('small');
+    if(label&&label.textContent!==edition)label.textContent=edition;
+   }
    const docked=top.getBoundingClientRect().bottom<=boundary-240;
    const dock=document.querySelector('body > .issue-purchase-entry');
    if(dock){
@@ -179,7 +191,17 @@
  document.addEventListener('click',event=>{
   if(event.target.closest('.issue-preview-stream [data-reader-font-cycle]'))requestAnimationFrame(capturePosition());
  },true);
+ let demoBody;
+ function editionOf(item){
+  return item.journalIssueLabel||item.issueLabel||issueEdition;
+ }
  function reading(item){
+  if(item.rid&&item.rid!=='第一财经'){
+   const locked=(item.rid==='南风窗'||item.bodyHtml)&&!qikanDSU.canRead(item);
+   const summary='<p>'+esc(item.excerpt||item.summary||'')+'</p>';
+   if(locked)return qikanDSU.gate(item,summary+(item.bodyHtml?'':demoBody(item,true)));
+   return '<div class="portal-prose issue-preview-excerpt">'+(item.bodyHtml||summary+demoBody(item))+'</div>';
+  }
   const full=fullArticle(item);
   if(!full)return '<div class="issue-preview-excerpt portal-prose">'+trialBody(item)+'</div><p class="issue-trial-notice">本篇仅提供试读，暂不支持解锁。</p>';
   if(qikanDSU.canRead(item))return '<div class="issue-preview-excerpt portal-prose">'+blocks(item,full.blocks)+'</div>';
@@ -411,11 +433,14 @@
   article.querySelector('.issue-preview-reading').innerHTML=reading(item);
   scheduleRails();
  },
- isPreview:(a,params)=>a.context==='magazine'&&a.rid==='第一财经'&&params.get('full')!=='1',
+ isPreview:(a,params)=>a.context==='magazine'&&(a.rid==='第一财经'||(params.get('continuous')==='1'&&['南风窗','十月少年文学'].includes(a.rid)))&&params.get('full')!=='1',
  hasFull:a=>Boolean(fullArticle(a)),
  previewBody,
  fullBody:a=>{const full=fullArticle(a);return full?blocks(a,full.blocks):trial(a)?previewBody(a):null;},
- render(a,toc,saveArticleButton){
+ render(a,toc,saveArticleButton,bodyRenderer){
+  demoBody=bodyRenderer;
+  const finance=a.rid==='第一财经';
+  const resourceQuery='?context=magazine&resource='+encodeURIComponent(a.rid)+(a.topicId?'&topic='+encodeURIComponent(a.topicId):'');
   const list=a.list;const mk=i=>'#issue-preview-'+i;
   const rows=list.map((item,index)=>({...item,rid:a.rid,index,summary:item.excerpt||item.summary,resource:a.resource,group:item.group||'本期文章'}));
   const tocData={...a,list:list.map(item=>({...item,excerpt:'',summary:''}))};
@@ -428,15 +453,15 @@
     <button type="button" data-reader-font-cycle aria-label="当前：标准 16/28，点击切换字号" title="切换字号"><i class="iconfont club-local-icon icon-FontNew"></i></button>
     <button type="button" data-reader-night aria-label="夜间阅读" title="夜间阅读" aria-pressed="false"><i class="iconfont club-local-icon icon-Moon"></i></button>
    </div>
-  </div><nav class="issue-purchase-entry issue-purchase-top" aria-label="购买本期">
+  </div>${finance?`<nav class="issue-purchase-entry issue-purchase-top" aria-label="购买本期">
    <div class="issue-purchase-summary">
     <div class="issue-purchase-identity"><strong>${esc(a.resource)}</strong><span>${issueEdition}</span></div>
     <strong class="issue-purchase-price">${issuePrice.toFixed(2)} DSU</strong>
    </div>
    <button type="button" class="button" data-issue-purchase aria-haspopup="dialog">购买</button>
-  </nav>
-  ${rows.map(item=>{const full=fullArticle(item);return `<article class="issue-preview-article" id="issue-preview-${item.index}" data-preview-index="${item.index}"><header class="portal-article-head"><span class="club-overline">${String(item.index+1).padStart(2,'0')} · ${esc(item.group)}</span><h1>${esc(item.title)}</h1><div class="portal-article-meta">${full?.authors?.length?`<span>${esc(full.authors.join(' / '))}</span>`:''}<span>${esc(a.resource)} · 2026年09期</span><a class="single-entry" href="${singleLink(item.index)}" aria-label="查看《${esc(item.title)}》单篇详情" title="查看单篇详情"><i class="iconfont icon-File" aria-hidden="true"></i></a></div></header><div class="issue-preview-reading">${reading(item)}</div>
-  <footer class="portal-article-actions">${saveArticleButton(item,'/article/'+item.index+'?context=magazine&resource='+encodeURIComponent(a.rid)+'&full=1')}</footer></article>`;}).join('')}</section></div>`;
+  </nav>`:`<header class="issue-stream-heading"><strong>${esc(a.resource)}</strong> ${esc(editionOf(a))}</header>`}
+  ${rows.map(item=>{const full=finance?fullArticle(item):null;return `<article class="issue-preview-article" id="issue-preview-${item.index}" data-preview-index="${item.index}"><header class="portal-article-head"><span class="club-overline">${String(item.index+1).padStart(2,'0')} · ${esc(item.group)}</span><h1>${esc(item.title)}</h1><div class="portal-article-meta">${full?.authors?.length?`<span>${esc(full.authors.join(' / '))}</span>`:esc(item.author||'')}<span>${esc(a.resource)} · ${esc(editionOf(item))}</span>${finance?`<a class="single-entry" href="${singleLink(item.index)}" aria-label="查看《${esc(item.title)}》单篇详情" title="查看单篇详情"><i class="iconfont icon-File" aria-hidden="true"></i></a>`:''}</div></header><div class="issue-preview-reading">${reading(item)}</div>
+  <footer class="portal-article-actions">${saveArticleButton(item,'/article/'+item.index+resourceQuery+(finance?'&full=1':'&continuous=1'))}</footer></article>`;}).join('')}</section></div>`;
  },
  mount(a,params){
   directoryDialog?.close();
@@ -449,19 +474,21 @@
    if(a.context==='magazine'&&a.rid==='第一财经'&&!a.topicId)mountSingle(a);
    return;
   }
-  const top=document.querySelector('.issue-purchase-top');
+  const top=document.querySelector('.issue-purchase-top,.issue-stream-heading');
+  if(a.rid==='第一财经'){
   const dock=top.cloneNode(true);
   dock.classList.remove('issue-purchase-top');
   dock.inert=true;
   document.body.append(dock);
   dock.querySelector('button').onclick=()=>top.querySelector('button').click();
+  }
   const arrows=document.querySelectorAll('[data-issue-step]');
   for(const button of arrows)button.onclick=()=>{
    const next=directoryState?.index+Number(button.dataset.issueStep);
    directoryState?.articles[next]?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   };
   const purchase=top.querySelector('[data-issue-purchase]');
-  window.qikanDSU.mountPublicationPurchase(purchase,{
+  if(purchase)window.qikanDSU.mountPublicationPurchase(purchase,{
    kind:'issue',id:'dycy202609',publication:'第一财经',edition:issueEdition,
    title:'购买《第一财经》本期',product:'单期电子版',price:issuePrice,
    issue:'2026 年第 09 期',success:'购买成功',
@@ -481,13 +508,28 @@
   const fit=()=>{scheduleRails();if(!slot||!slot.isConnected)return;const box=slot.getBoundingClientRect();slot.style.setProperty('--toc-left',box.left+'px');slot.style.setProperty('--toc-width',box.width+'px');};
   if(slot){fit();api.directoryObserver=new ResizeObserver(fit);api.directoryObserver.observe(document.querySelector('.issue-preview-reader'));}
 
-  const target=document.getElementById('issue-preview-'+a.index);if(target&&a.index>0)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+  const target=document.getElementById('issue-preview-'+a.index);if(target&&a.index>0){
+   // Font loading and the mobile header can shift preceding articles after first paint.
+   const controller=new AbortController();
+   const stop=()=>controller.abort();
+   for(const event of ['wheel','touchstart','pointerdown','keydown','hashchange']){
+    window.addEventListener(event,stop,{once:true,passive:true,signal:controller.signal});
+   }
+   const align=()=>{
+    if(!controller.signal.aborted&&target.isConnected)target.scrollIntoView({block:'start',behavior:'instant'});
+   };
+   requestAnimationFrame(()=>{
+    align();
+    document.fonts.ready.then(()=>requestAnimationFrame(align));
+    setTimeout(()=>{align();stop()},550);
+   });
+  }
   const rail=slot?.querySelector('.portal-toc');
   if(rail){
    const links=new Map([...rail.querySelectorAll('a[href^="#issue-preview-"]')].map(link=>
     [link.getAttribute('href').slice('#issue-preview-'.length),link]));
    rail.querySelectorAll('[aria-current]').forEach(link=>link.removeAttribute('aria-current'));
-   directoryState={rail,links,arrows,index:0,articles:[...document.querySelectorAll('.issue-preview-article')],current:null,revealed:null};
+   directoryState={issue:a,rail,links,arrows,index:0,articles:[...document.querySelectorAll('.issue-preview-article')],current:null,revealed:null};
    scheduleRails();
   }
  }
