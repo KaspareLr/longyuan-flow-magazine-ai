@@ -583,7 +583,7 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 }
 .dsu-invite-close .iconfont {font-size:16px;line-height:1}
 .dsu-member-invite .dsu-invite-close:hover {background:var(--invite-tint);color:var(--invite-ink)}
-.dsu-member-invite h2 {outline:none;margin:0 24px 6px 0;font-size:22px;line-height:32px;color:inherit}
+.dsu-member-invite h2 {outline:none!important;margin:0 24px 6px 0;font-size:22px;line-height:32px;color:inherit}
 .dsu-member-invite p {margin:0;color:var(--invite-muted)}
 .dsu-member-invite section {padding:18px 20px;background:var(--invite-tint);border-radius:16px;margin:22px 0}
 .dsu-member-invite section div {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-weight:600}
