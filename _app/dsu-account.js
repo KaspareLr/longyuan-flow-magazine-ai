@@ -289,12 +289,30 @@
     return false;
   }
 
+  const invitation=document.createElement('dialog');
+  invitation.className='dsu-member-invite';
+  invitation.setAttribute('aria-labelledby','dsu-invite-title');
+  invitation.setAttribute('aria-describedby','dsu-invite-rule');
+  invitation.innerHTML=`
+    <button type="button" aria-label="关闭" class="dsu-invite-close"><i class="iconfont icon-Close" aria-hidden="true"></i></button>
+    <h2 id="dsu-invite-title" tabindex="-1" autofocus>开通期刊网会员</h2>
+    <p id="dsu-invite-rule">首次使用或充值 DSU 前，请先开通会员。</p>
+    <section aria-label="月度会员权益">
+      <div>月度会员每月享有 <strong>${monthlyQuota} DSU</strong></div>
+      <ul>
+        <li>解锁单篇文章，阅读整期杂志</li>
+        <li>使用可信搜索和 AI 问答</li>
+      </ul>
+    </section>
+    <a href="${esc(membershipURL)}">查看会员权益并开通</a>`;
+  invitation.querySelector('button').onclick=()=>invitation.close();
+  invitation.querySelector('a').onclick=()=>invitation.close();
+  document.body.append(invitation);
+
   function requireMember(){
     if(!signedIn())return false;
     if(purchasedMembership(load(identity(profile()))))return true;
-    confirm({title:'首次使用 DSU，请先开通期刊网会员',
-      message:'月度会员每月享有 300 DSU，可用于解锁文章、阅读整刊和可信 AI 问答。首次开通会员后，才能使用 DSU 或单独充值。',
-      label:'前往会员页',submit:()=>{location.href=membershipURL}});
+    if(!invitation.open)invitation.showModal();
     return false;
   }
 
