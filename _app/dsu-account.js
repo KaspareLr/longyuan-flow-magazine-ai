@@ -296,14 +296,41 @@
   invitation.innerHTML=`
     <button type="button" aria-label="关闭" class="dsu-invite-close"><i class="iconfont icon-Close" aria-hidden="true"></i></button>
     <div class="invite-art" aria-hidden="true">
-      <i class="iconfont icon-Magazine"></i><i class="iconfont icon-Search"></i>
-      <img alt="" width="104" height="104">
-      <i class="iconfont icon-Feedback"></i><i class="iconfont icon-File"></i>
+      <svg viewBox="0 0 456 166" width="100%" height="100%" focusable="false">
+       <defs>
+        <linearGradient id="mi-glass" x2=".8" y2="1">
+         <stop stop-color="#e4ffff"/><stop offset=".28" stop-color="#80c4ff"/><stop offset=".5" stop-color="#988aff"/><stop offset=".72" stop-color="#ffaacf"/><stop offset="1" stop-color="#fff0bd"/>
+        </linearGradient>
+        <linearGradient id="mi-edge" x2=".45" y2="1">
+         <stop stop-color="white"/><stop offset=".42" stop-color="#798bff"/><stop offset=".59" stop-color="#fffaff"/><stop offset="1" stop-color="#ff9cbf"/>
+        </linearGradient>
+        <filter id="mi-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+        <path id="mi-flash" d="M242 21 Q252 15 249 28 L237 65 L266 63 Q280 63 271 75 L213 137 Q202 146 206 130 L219 91 L190 93 Q177 93 185 81 Z"/>
+        <g id="mi-token" stroke="#fff" stroke-width="1.6">
+         <circle r="19" fill="url(#mi-glass)"/><circle r="15" fill="none" opacity=".6"/>
+         <use href="#mi-flash" transform="scale(.16) translate(-228 -79)" fill="#fff"/>
+        </g>
+        <path id="mi-spark" d="M0 -10 Q1 0 8 0 Q1 1 0 10 Q-1 1 -8 0 Q-1 0 0 -10" fill="#fff"/>
+       </defs>
+       <g transform="translate(100 61) rotate(-18)" stroke="white" stroke-width="1.5">
+        <rect x="-28" y="-18" width="56" height="36" rx="8" fill="url(#mi-glass)"/>
+        <path d="M-27 -8H27" stroke-width="5" opacity=".7"/><path d="M-19 8h10m4 0h4" stroke-linecap="round" stroke-width="3"/>
+       </g>
+       <use href="#mi-token" transform="translate(330 48) rotate(18) scale(.73)"/>
+       <use href="#mi-token" transform="translate(375 104) rotate(22) scale(1.3 1)" style="filter:blur(1.4px)"/>
+       <use href="#mi-token" transform="translate(141 115) scale(.56)" style="filter:blur(1px)"/>
+       <use href="#mi-spark" x="169" y="54"/><use href="#mi-spark" x="281" y="105"/>
+       <use href="#mi-flash" fill="#8272ff" filter="url(#mi-soft)" opacity=".55" transform="translate(2 9)"/>
+       <use href="#mi-flash" fill="url(#mi-glass)" stroke="url(#mi-edge)" stroke-width="8" stroke-linejoin="round"/>
+       <use href="#mi-flash" fill="none" stroke="white" stroke-width="2.5"/>
+       <use href="#mi-flash" fill="none" stroke="white" stroke-width="8" filter="url(#mi-soft)" opacity=".7"/>
+       <use href="#mi-spark" x="246" y="27"/>
+      </svg>
     </div>
-    <h2 id="dsu-invite-title" tabindex="-1" autofocus></h2>
-    <p id="dsu-invite-rule">首次使用或充值 DSU 前，请先开通期刊网会员。</p>
+    <h2 id="dsu-invite-title" tabindex="-1" autofocus>让好奇心，带你读得更远</h2>
+    <p id="dsu-invite-rule">开通期刊网会员后，即可使用和充值 DSU。</p>
     <section aria-label="月度会员权益">
-      <div>月度会员每月享有 <strong>${monthlyQuota} DSU</strong></div>
+      <div>月度会员每月可用 <strong>${monthlyQuota} DSU</strong></div>
       <ul>
         <li><b>阅读</b>解锁单篇文章，阅读整期杂志</li>
         <li><b>搜索</b>从期刊中查找可信来源</li>
@@ -311,22 +338,14 @@
       </ul>
     </section>
     <a href="${esc(membershipURL)}">查看会员权益并开通</a>`;
-  const inviteTitles={
-    article:'好内容，值得读完',
-    issue:'一本杂志，打开更多视角',
-    subscription:'每一期，都有新的发现',
-    ai:'好奇心，值得被认真对待',
-    deep:'让每一次探索，更进一步',
-    recharge:'让阅读与探索成为日常'
-  };
   invitation.querySelector('button').onclick=()=>invitation.close();
   invitation.querySelector('a').onclick=()=>invitation.close();
   document.body.append(invitation);
 
-  function requireMember(scene='ai'){
+  function requireMember(){
     if(!signedIn())return false;
     if(purchasedMembership(load(identity(profile()))))return true;
-    return showInvitation(scene);
+    return showInvitation();
   }
   window.addEventListener('click',event=>{
     if(profile())return;
@@ -341,14 +360,10 @@
       if(profile())location.href=url.href;
     },{once:true});
   },true);
-  const previewScene=new URLSearchParams(location.search).get('previewInvite');
-  if(Object.hasOwn(inviteTitles,previewScene)){
-    window.addEventListener('DOMContentLoaded',()=>showInvitation(previewScene),{once:true});
+  if(new URLSearchParams(location.search).has('previewInvite')){
+    window.addEventListener('DOMContentLoaded',showInvitation,{once:true});
   }
-  function showInvitation(scene){
-    invitation.querySelector('h2').textContent=inviteTitles[scene]||inviteTitles.ai;
-    const avatar=invitation.querySelector('img');
-    if(!avatar.hasAttribute('src'))avatar.src=new URL('assets/reading-guide-avatar-v3.png',root).href;
+  function showInvitation(){
     if(!invitation.open)invitation.showModal();
     return false;
   }

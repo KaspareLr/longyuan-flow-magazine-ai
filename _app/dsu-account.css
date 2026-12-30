@@ -571,7 +571,7 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-pricing-faq .dsu-faq-list summary:focus-visible { outline-color: #c5d5ff; }
 
 .dsu-member-invite {
- --invite-paper:#fff;--invite-ink:#131921;--invite-muted:#606775;--invite-tint:#f1f5ff;--invite-accent:#3055e8;
+ --invite-paper:#fff;--invite-ink:#131921;--invite-muted:#606775;--invite-tint:#f6f6f7;--invite-accent:#131921;
  position:fixed;box-sizing:border-box;margin:auto;width:min(456px,calc(100vw - 32px));max-height:calc(100dvh - 32px);
  border:none;border-radius:24px;padding:0 28px 28px;background:var(--invite-paper);color:var(--invite-ink);
  box-shadow:0 18px 64px #101a2e29;font:14px/1.6 Figtree,"PingFang SC",sans-serif;
@@ -588,7 +588,7 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-member-invite section {padding:18px 20px;background:var(--invite-tint);border-radius:16px;margin:22px 0}
 .dsu-member-invite section div {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-weight:600}
 .dsu-member-invite strong {font-size:22px;color:var(--invite-accent);white-space:nowrap}
-.dsu-member-invite ul {margin:10px 0 0;padding:10px 0 0;border-top:1px solid #8093c52e;list-style:none;line-height:2}
+.dsu-member-invite ul {margin:10px 0 0;padding:10px 0 0;border-top:1px solid #85858533;list-style:none;line-height:2}
 .dsu-member-invite li {display:flex;gap:16px;color:var(--invite-muted)}
 .dsu-member-invite li b {flex:none;color:var(--invite-ink)}
 .dsu-member-invite a {display:block;padding:12px;text-align:center;border-radius:24px;background:var(--invite-accent);color:var(--invite-paper);font-weight:600;text-decoration:none}
@@ -599,36 +599,16 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
  .dsu-member-invite section {padding:14px;margin:18px 0}
 }
 @media(prefers-color-scheme:dark){
- .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#28344c;--invite-accent:#abc0ff}
+ .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#292f39;--invite-accent:#f4f6fb}
 }
-body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#28344c;--invite-accent:#abc0ff}
+body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#292f39;--invite-accent:#f4f6fb}
 .dsu-member-invite .invite-art {
  position:relative;display:grid;place-items:center;height:166px;margin:0 -28px 4px;
  background:radial-gradient(ellipse at 50% 40%,#fff9,transparent 43%),linear-gradient(165deg,#96bcff50,transparent 70%),linear-gradient(195deg,#b9a3ff52,transparent 75%);
 }
-.invite-art::before,.invite-art::after {
- content:"";position:absolute;width:70%;height:44%;border-radius:50%;border:1px solid #889ff64a;transform:rotate(-9deg);
-}
-.invite-art::after {width:58%;height:60%;transform:rotate(14deg);border-color:#967cf42e}
-.invite-art img {z-index:1;width:104px;height:104px;border-radius:50%;object-fit:contain;filter:drop-shadow(0 10px 14px #6478ff38)}
-.invite-art .iconfont {
- position:absolute;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;line-height:1;font-size:19px;
- background:var(--invite-paper);box-shadow:0 5px 16px #556dc31c;color:var(--invite-accent);z-index:1;
-}
-.invite-art .icon-Magazine {left:16%;top:27%;transform:rotate(-12deg)}
-.invite-art .icon-Search {left:28%;bottom:14%;transform:rotate(10deg);scale:.76}
-.invite-art .icon-Feedback {right:16%;bottom:22%;transform:rotate(10deg)}
-.invite-art .icon-File {right:28%;top:15%;transform:rotate(13deg);scale:.8}
-@media(prefers-reduced-motion:no-preference){
- .dsu-member-invite[open] .invite-art img {animation:invite-float 4s ease-in-out infinite}
- .dsu-member-invite[open] .invite-art i {animation:invite-rise .42s ease-out both}
-}
-@keyframes invite-float {50%{transform:translateY(-5px)}}
-@keyframes invite-rise {from{opacity:0;translate:0 7px}}
+ .invite-art svg {position:absolute;inset:0}
 @media(max-width:440px){
  .dsu-member-invite .invite-art {height:140px;margin-inline:-20px}
- .invite-art img {width:88px;height:88px}
- .invite-art .iconfont {width:30px;height:30px;font-size:16px}
  .dsu-member-invite li {font-size:13px;gap:10px}
 }
-@media(max-height:590px){.dsu-member-invite .invite-art {height:102px}.invite-art img {height:76px;width:76px}}
+@media(max-height:590px){.dsu-member-invite .invite-art {height:102px}}
