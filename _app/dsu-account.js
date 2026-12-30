@@ -47,7 +47,7 @@
     try{
       if(sessionStorage.getItem(resetKey)===stamp)return;
       const ledger=JSON.parse(localStorage.getItem(key(owner))||'null');
-      if(ledger?.subscription?.code==='month-auto')return;
+      if(plans[ledger?.subscription?.code]?.auto)return;
       if(ledger){
         const {walletEnabled}=ledger;
         localStorage.setItem(key(owner),JSON.stringify({everMember:purchasedMembership(ledger),balance:0,subscription:null,records:[],walletEnabled}));
@@ -390,35 +390,50 @@
       ai:used.reduce((total,row)=>total+(row.type==='ai'?row.amount:0),0),
       articles:used.reduce((total,row)=>total+(purchaseTypes.has(row.type)?row.amount:0),0)};
   }
+  function purchaseControls(base,auto,state){
+    const key=auto?base+'-auto':base;
+    const plan=plans[key],cycle=plan.months===12?'年':'月';
+    const subscribed=auto&&state&&active(state)&&state.subscription.autoRenew&&state.subscription.code===key;
+    const tier=base==='pro'?'Pro 会员':'AI 会员';
+    return `<div class="dsu-plan-price-row">
+      <div aria-live="polite">
+        <div class="dsu-price-amount"><strong>¥${plan.price}</strong><span>/${cycle}</span></div>
+        <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
+      </div>
+      <div class="dsu-renew-controls">
+        <button type="button" role="switch" class="dsu-switch dsu-plan-renewal" data-renew-plan="${base}" aria-label="${tier}连续包${cycle}" aria-checked="${auto}">连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span></button>
+        <small>${auto?'每'+cycle+'自动续费':'到期不续费'}</small>
+      </div>
+    </div>
+    ${subscribed?`<a class="dsu-button dsu-primary dsu-plan-buy" href="#/me?tab=dsu&amp;view=plan">管理连续包${cycle}</a>`:`<button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${key}">开通${auto?plan.name:tier}</button>`}`;
+  }
+  document.addEventListener('click',event=>{
+    const toggle=event.target.closest('[data-renew-plan]');
+    if(!toggle)return;
+    const host=toggle.closest('.dsu-plan-purchase'),owner=identity(profile());
+    host.innerHTML=purchaseControls(toggle.dataset.renewPlan,toggle.getAttribute('aria-checked')!=='true',owner?load(owner):null);
+    host.querySelector('[role=switch]').focus({preventScroll:true});
+  });
   function membership(code, period){
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
-    const monthlyAuto=period==='month-auto'||(!period&&code==='month-auto');
-    const annual=!monthlyAuto&&(period==='year'||(period!=='month'&&['year','year-auto'].includes(code)));
-    const ordinaryPlan=monthlyAuto?'month-auto':annual?'year':'month';
+    const selected=period||code;
+    const annual=['year','year-auto'].includes(selected);
+    const ordinaryPlan=annual?'year':'month';
     const billing=`<nav class="dsu-billing-switch" aria-label="普通会员计费周期">
-      <a href="#/membership?period=month" ${annual||monthlyAuto?'':'aria-current="true"'} aria-label="月付">月付</a>
-      <a href="#/membership?period=month-auto" ${monthlyAuto?'aria-current="true"':''}>连续包月</a>
-      <a href="#/membership?period=year" ${annual?'aria-current="true"':''} aria-label="年付">年付</a>
+      <a href="#/membership?period=month" ${annual?'':'aria-current="true"'} aria-label="月付">月</a>
+      <a href="#/membership?period=year" ${annual?'aria-current="true"':''} aria-label="年付">年</a>
     </nav>`;
     const aiUsage={issues:'约 50 本',articles:'约 300 篇',queries:'约 200 次'};
     const ordinaryUsage=annual?{issues:'约 600 本',articles:'约 3,600 篇',queries:'约 2,400 次'}:aiUsage;
-    const proUsage={issues:'约 300 本',articles:'约 2,000 篇',queries:'约 3,000 次'};
+    const proUsage={issues:'约 300 本',articles:'约 5,000 篇',queries:'约 5,000 次'};
     const planCard=(key,title,description,benefits)=>{
-      const plan=plans[key];
-      const subscribed=plan.auto&&state&&active(state)&&state.subscription.autoRenew&&state.subscription.code===key;
-      const isPro=key==='pro-month';
-      const cycle=plan.months===12?'年':'月';
+      const isPro=key==='pro';
       return `
       <article class="dsu-price-card ${isPro?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div>${isPro?'':billing}</div>
-        <div class="dsu-plan-purchase">
-          <div class="dsu-price-amount"><strong>¥${plan.price}</strong><span> / ${cycle}</span></div>
-          <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
-          ${plan.auto?'<p class="dsu-auto-note">每月自动续费 ¥'+plan.price+'，可在「会员与 DSU」取消</p>':''}
-          ${subscribed?'<a class="dsu-button dsu-primary dsu-plan-buy" href="#/me?tab=dsu&amp;view=plan">管理连续包月</a>':`<button type="button" class="dsu-button ${isPro?'':'dsu-primary'} dsu-plan-buy" data-dsu-checkout="${key}">开通${plan.auto?plan.name:title}</button>`}
-        </div>
+        <div class="dsu-plan-purchase">${purchaseControls(key,selected===key+'-auto',state)}</div>
         <ul class="dsu-plan-features" aria-label="${title}权益说明">
           ${benefits.map(([name,detail])=>`<li><i class="iconfont icon-Check" aria-hidden="true"></i><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}
         </ul>
@@ -428,7 +443,7 @@
       <div class="dsu-usage-panel" id="dsu-usage-${tier}">
         <div class="dsu-usage-overview">
           <h3>${title}</h3><p class="dsu-usage-subtitle">${subtitle}</p><p class="dsu-usage-description">${description}</p>
-          <p class="dsu-usage-total"><strong>${quota}</strong><span>DSU/月</span></p>
+          <p class="dsu-usage-total"><strong>${quota}</strong><span>DSU/${tier==='pro'?'年':'月'}</span></p>
         </div>
         <dl class="dsu-usage-stats">
           ${[[usage.issues,'期刊'],[usage.articles,'文章'],[usage.queries,'AI查询和可信问答']].map(([value,label])=>{
@@ -480,7 +495,7 @@
       ['如何开具发票？','当前是演示环境，支付为模拟操作，无法开具发票。会员购买和充值的演示订单可在个人中心的「消费记录」查看。'],
       ['如何升级会员套餐？','可在本页选择新的会员套餐。演示中支付成功后，新套餐立即生效，当前已消耗的会员额度计入新套餐。'],
       ['DSU 用完了，如何购买额外额度？',`点击上方的「购买额度」即可充值，单笔 ${minimum} DSU 起充。消费时优先使用会员额度，剩余部分从可用的充值余额扣除。`],
-      ['会员权益有效期是多久？','月度会员自开通起有效 1 个月，普通年费会员和已开通的年度 Pro 套餐有效 1 年。连续订阅会在到期后进入下一周期，本期未用完的会员额度到期失效。'],
+      ['会员权益有效期是多久？','月度会员自开通起有效 1 个月，普通年费会员和年度 Pro 套餐有效 1 年。连续订阅会在到期后进入下一周期，本期未用完的会员额度到期失效。'],
       ['在哪里查看额度与消耗明细？','打开个人中心的「会员与 DSU」，可以查看会员额度、可用的充值余额，以及购买和问答的消耗明细。'],
       ['怎么取消自动续费？','在个人中心的「会员与 DSU」打开当前套餐，选择「取消订阅」。取消后，本期剩余额度仍可用至到期。']
     ];
@@ -495,7 +510,7 @@
           [`阅读${ordinaryUsage.issues}期刊`,'挑一期喜欢的杂志，从封面故事读起'],
           [`${ordinaryUsage.queries} AI 查询或对话`,'围绕感兴趣的话题查资料、接着问']
         ])}
-        ${planCard('pro-month','Pro 会员','适合学术和专业研究',[
+        ${planCard('pro','Pro 会员','适合学术和专业研究',[
           [`查阅${proUsage.articles}文章`,'围绕课题集中查阅相关文章'],
           [`阅读${proUsage.issues}期刊`,'跨期查找资料，比较不同报道和观点'],
           [`${proUsage.queries} AI 对话`,'用可信搜索、AI 对话与可信 API 继续追问']
@@ -520,7 +535,7 @@
             <label><input type="radio" name="dsu-usage-tier" value="pro" aria-controls="dsu-usage-pro"><span>Pro会员</span></label>
           </fieldset>
           ${usagePanel('ai','AI会员','每一份 DSU，都花在阅读与思考上','适合日常阅读与提问。每月 300 DSU，可按需阅读期刊和文章，使用可信搜索和 AI 对话。',monthlyQuota,aiUsage)}
-          ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每月 2,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans['pro-month'].quota,proUsage)}
+          ${usagePanel('pro','Pro会员','研究更深入，额度也更从容','面向学术和专业研究。每年 5,000 DSU，支持更频繁的期刊阅读、文章检索和 AI 对话。',plans.pro.quota,proUsage)}
         </div>
       </section>
 
@@ -700,12 +715,12 @@
       title:renewal?'会员续费':'支付会员订单',
       product:plan.name,
       issue:plan.months===1?'1个月':'1年',
-      membership:{quota:plan.quota,renewal:plan.auto&&!renewal?'每月自动续费 ¥'+plan.price+'，可随时取消':'到期后按需续订'},
+      membership:{quota:plan.quota,renewal:plan.auto&&!renewal?'每'+(plan.months===12?'年':'月')+'自动续费 ¥'+plan.price+'，可随时取消':'到期后按需续订'},
       price:plan.price,
       success:renewal?'续费成功':'会员开通成功',
       onPaid:()=>change(state=>{
         if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');
-        if(plan.auto&&!renewal&&active(state)&&state.subscription.autoRenew&&state.subscription.code===code)throw Error('已开通连续包月，请勿重复支付。');
+        if(plan.auto&&!renewal&&active(state)&&state.subscription.autoRenew&&state.subscription.code===code)throw Error('已开通'+plan.name+'，请勿重复支付。');
         const start=Date.now();
         (state.payments??=[]).unshift({title:(renewal?'会员续费 · ':'购买会员 · ')+plan.name,amount:plan.price,time:start});
         if(renewal){
