@@ -64,7 +64,17 @@ button[data-rd-close] > .icon-Close::before {
   content:"\e642";
 }
 .ai-cost-prompt > button[data-ai-cost-cancel] {
- width:30px;height:30px;left:-14px;top:-14px;
+ width:24px;height:24px;left:-11px;top:-11px;
+}
+/* Inline confirmations use a smaller glyph and retain a 32px hit area. */
+.ai-cost-prompt > button[data-ai-cost-cancel]::after {
+ content:"";position:absolute;inset:-5px;border-radius:50%;
+}
+body .ai-cost-prompt > button[data-ai-cost-cancel][aria-label] > .icon-Close,
+body .ai-cost-prompt > button[data-ai-cost-cancel][aria-label] > .icon-Close::before {
+ font-size:24px !important;
+ line-height:16px;
+ text-align:center;
 }
 dialog:is(.dsu-dialog,.signed-member-dialog,.kx-settings,#portal-dialog,#mh-share-dialog)
   :is(.dsu-primary,.dsu-purchase-primary,.button.dark,.btn-dark,#mh-copy) {
