@@ -295,23 +295,40 @@
   invitation.setAttribute('aria-describedby','dsu-invite-rule');
   invitation.innerHTML=`
     <button type="button" aria-label="关闭" class="dsu-invite-close"><i class="iconfont icon-Close" aria-hidden="true"></i></button>
-    <h2 id="dsu-invite-title" tabindex="-1" autofocus>开通期刊网会员</h2>
-    <p id="dsu-invite-rule">首次使用或充值 DSU 前，请先开通会员。</p>
+    <div class="invite-art" aria-hidden="true">
+      <i class="iconfont icon-Magazine"></i><i class="iconfont icon-Search"></i>
+      <img alt="" width="104" height="104">
+      <i class="iconfont icon-Feedback"></i><i class="iconfont icon-File"></i>
+    </div>
+    <h2 id="dsu-invite-title" tabindex="-1" autofocus></h2>
+    <p id="dsu-invite-rule">首次使用或充值 DSU 前，请先开通期刊网会员。</p>
     <section aria-label="月度会员权益">
       <div>月度会员每月享有 <strong>${monthlyQuota} DSU</strong></div>
       <ul>
-        <li>解锁单篇文章，阅读整期杂志</li>
-        <li>使用可信搜索和 AI 问答</li>
+        <li><b>阅读</b>解锁单篇文章，阅读整期杂志</li>
+        <li><b>搜索</b>从期刊中查找可信来源</li>
+        <li><b>问答</b>与 AI 深入探讨感兴趣的问题</li>
       </ul>
     </section>
     <a href="${esc(membershipURL)}">查看会员权益并开通</a>`;
+  const inviteTitles={
+    article:'好内容，值得读完',
+    issue:'一本杂志，打开更多视角',
+    subscription:'每一期，都有新的发现',
+    ai:'好奇心，值得被认真对待',
+    deep:'让每一次探索，更进一步',
+    recharge:'让阅读与探索成为日常'
+  };
   invitation.querySelector('button').onclick=()=>invitation.close();
   invitation.querySelector('a').onclick=()=>invitation.close();
   document.body.append(invitation);
 
-  function requireMember(){
+  function requireMember(scene='ai'){
     if(!signedIn())return false;
     if(purchasedMembership(load(identity(profile()))))return true;
+    invitation.querySelector('h2').textContent=inviteTitles[scene]||inviteTitles.ai;
+    const avatar=invitation.querySelector('img');
+    if(!avatar.hasAttribute('src'))avatar.src=new URL('assets/reading-guide-avatar-v3.png',root).href;
     if(!invitation.open)invitation.showModal();
     return false;
   }
@@ -346,7 +363,7 @@
     });
   }
   async function purchaseArticle(button){
-    if(button.disabled||!requireMember())return false;
+    if(button.disabled||!requireMember('article'))return false;
     button.disabled=true;
     try{
       await change(state=>{
@@ -773,7 +790,7 @@
   });
 
   function openRecharge(onDone){
-    if(!requireMember())return;
+    if(!requireMember('recharge'))return;
     const owner=identity(profile());
     window.magazineCheckout.open({
       title:'充值 DSU',product:'DSU 额度',minimum,success:'充值成功',onDone,
@@ -796,7 +813,7 @@
     window.addEventListener('club-session-change',reflectOwnership);
     function open(){
       const owner=identity(profile());
-      if(!owner||!trigger.isConnected||!requireMember())return;
+      if(!owner||!trigger.isConnected||!requireMember(kind))return;
       const publication=kind+':'+id;
       const hasPurchase=state=>state.records.some(record=>record.publication===publication&&(kind==='issue'||addMonths(record.time,12)>Date.now()));
       if(owned()){reflectOwnership();return;}

@@ -37,7 +37,7 @@
   return history+question+(inlineQuote?quoteHTML():'');
  }
  function presentQuote(request){
-  if(window.clubSession?.profile&&!qikanDSU.requireMember())return;
+  if(window.clubSession?.profile&&!qikanDSU.requireMember(request.report?.deep?'deep':'ai'))return;
   const sufficient=qikanDSU.summary().available>=qikanDSU.aiPrice;
   const preference=sufficient?qikanDSU.aiPromptKey('confirm'):null;
   quote={...request,preference};
