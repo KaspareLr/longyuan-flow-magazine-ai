@@ -69,12 +69,13 @@ const cases = [
     "id": "plan",
     "title": "开通会员",
     "group": "会员与额度",
-    "when": "会员页选定月度或年度方案",
+    "when": "会员页选择月付、连续包月或年付后点击开通。",
     "use": "核对价格、额度、有效期及续费方式，选择支付渠道。",
     "html": "<dialog class=\"qikan-checkout qikan-membership-checkout\" aria-labelledby=\"qikan-checkout-title\" open=\"\">\n   \n   <div class=\"mh-dialog-head\"><h2 id=\"qikan-checkout-title\">月度会员</h2>\n    <form method=\"dialog\"><button aria-label=\"关闭支付\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></form>\n   </div>\n   <dl class=\"mh-order-summary\">\n    <div><dt>会员额度</dt><dd>300 DSU</dd></div>\n    <div><dt>有效期</dt><dd>1个月</dd></div>\n    <div><dt>续费方式</dt><dd>到期后按需续订</dd></div>\n    \n    <div><dt>应付金额</dt><dd><strong data-order-total=\"\">¥99.00</strong></dd></div>\n   </dl>\n   <form data-payment-step=\"choose\">\n    \n    <fieldset class=\"mh-payment-tabs\" aria-label=\"选择支付方式\">\n      <label>\n        <input type=\"radio\" name=\"provider\" value=\"wechat\" aria-label=\"微信支付\">\n        <span>微信</span>\n      </label><label>\n        <input type=\"radio\" name=\"provider\" value=\"alipay\" aria-label=\"支付宝支付\" checked=\"\">\n        <span>支付宝</span>\n      </label>\n    </fieldset>\n    <button type=\"submit\" class=\"mh-membership-code\" data-membership-code=\"\" aria-label=\"扫码支付\"><img src=\"https://kasparelr.github.io/agentui-shared-images/objects/17/17e9295410354db62acca0d17bb01af04b3184d4d7c04e1167d4a3a49152df18.png\" alt=\"支付宝支付二维码\" loading=\"lazy\"></button>\n    <p class=\"mh-qr-status\"><span data-qr-status=\"\">25 秒后二维码失效，</span><button type=\"button\" data-qr-refresh=\"\">刷新</button></p>\n    \n    \n   </form>\n   \n   </dialog>",
     "url": "portal.html#/membership",
     "scene": "会员页 · 选择套餐",
-    "number": 7
+    "number": 7,
+    "monthly": true
   },
   {
     "id": "renew",
@@ -110,26 +111,16 @@ const cases = [
     "number": 10
   },
   {
-    "id": "limit",
-    "title": "每月消费上限",
-    "group": "会员与额度",
-    "when": "登录后点击充值余额卡片中的可用额度，再点「设置消费上限」。",
-    "use": "仅限制当月充值余额支出。填 0 禁用支出，留空不限。",
-    "html": "<dialog class=\"dsu-dialog\" aria-labelledby=\"dsu-dialog-title\" open=\"\"><form class=\"dsu-settings-form\" novalidate=\"\">\n      <header><h2 id=\"dsu-dialog-title\">设置每月消费上限</h2><p class=\"dsu-dialog-message\">上限只适用于当月从充值余额扣除的费用。</p></header>\n      <div class=\"dsu-dialog-field\">\n        <label for=\"dsu-settings-value\">消费上限</label>\n        <div class=\"dsu-number-field\">\n          <input id=\"dsu-settings-value\" type=\"number\" inputmode=\"numeric\" name=\"limit\" min=\"0\" max=\"1000000\" step=\"1\" value=\"\" placeholder=\"不限\" aria-describedby=\"dsu-dialog-field-hint dsu-dialog-status\">\n          <span aria-hidden=\"true\">DSU</span>\n        </div>\n        <p id=\"dsu-dialog-field-hint\">留空表示不限</p>\n      </div>\n      <p id=\"dsu-dialog-status\" role=\"status\" class=\"dsu-error\"></p>\n      <footer class=\"dsu-dialog-actions\">\n        \n        <button type=\"button\" class=\"dsu-button\" data-cancel=\"\">取消</button>\n        <button type=\"submit\" class=\"dsu-button dsu-primary\">保存上限</button>\n      </footer></form></dialog>",
-    "url": "portal.html?personalPreview=filled#/me?tab=dsu&view=wallet",
-    "scene": "示例账户 · 充值余额管理",
-    "number": 11
-  },
-  {
     "id": "cancel",
     "title": "取消自动续订",
     "group": "会员与额度",
-    "when": "仅限有效的自动续订账号。点击套餐名称，再点「取消订阅」。当前在售套餐不会显示此项。",
-    "use": "确认后停止下一期续费，本期剩余额度可用到期。",
+    "when": "开通连续包月后，在「会员与 DSU」点击套餐名称，再点「取消订阅」。",
+    "use": "取消后不再自动续费，本期权益保留至到期。",
     "html": "<dialog class=\"dsu-dialog\" aria-labelledby=\"dsu-dialog-title\" open=\"\"><form class=\"dsu-settings-form\" novalidate=\"\">\n      <header><h2 id=\"dsu-dialog-title\">取消订阅</h2><p class=\"dsu-dialog-message\">本期剩余额度可用至到期，到期后停止续订。</p></header>\n      \n      <p id=\"dsu-dialog-status\" role=\"status\" class=\"dsu-error\"></p>\n      <footer class=\"dsu-dialog-actions\">\n        \n        <button type=\"button\" class=\"dsu-button\" data-cancel=\"\">取消</button>\n        <button type=\"submit\" class=\"dsu-button dsu-primary\">确认取消订阅</button>\n      </footer></form></dialog>",
     "url": "portal.html?personalPreview=filled#/me?tab=dsu&view=plan",
     "scene": "示例账户 · 当前套餐",
-    "number": 12
+    "number": 12,
+    "monthly": true
   },
   {
     "id": "issue",

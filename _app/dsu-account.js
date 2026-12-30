@@ -47,9 +47,10 @@
     try{
       if(sessionStorage.getItem(resetKey)===stamp)return;
       const ledger=JSON.parse(localStorage.getItem(key(owner))||'null');
+      if(ledger?.subscription?.code==='month-auto')return;
       if(ledger){
-        const {walletEnabled,walletLimit}=ledger;
-        localStorage.setItem(key(owner),JSON.stringify({everMember:purchasedMembership(ledger),balance:0,subscription:null,records:[],walletEnabled,walletLimit}));
+        const {walletEnabled}=ledger;
+        localStorage.setItem(key(owner),JSON.stringify({everMember:purchasedMembership(ledger),balance:0,subscription:null,records:[],walletEnabled}));
       }
       const contentKey='club-demo:reading-content:'+owner;
       const content=JSON.parse(localStorage.getItem(contentKey)||'null');
@@ -88,22 +89,21 @@
     if (plan?.autoRenew && plan.expires <= now) {
       do {
         plan.start = plan.expires;
-        plan.expires = addMonths(plan.start,planFor(plan).months);
+        const recurring=planFor(plan);
+        plan.day??=new Date(plan.start).getUTCDate();
+        plan.expires=recurring.months===1?nextMonth(plan.start,plan.day):addMonths(plan.start,recurring.months);
+        (state.payments??=[]).unshift({title:'会员续费 · '+recurring.name,amount:recurring.price,time:plan.start});
       } while (plan.expires <= now);
       plan.used = 0;
       delete plan.usageCarry;
+      if(session?.personalPreview)session.write('dsu-preview',state);
+      else localStorage.setItem(key(id),JSON.stringify(state));
     }
     return state;
   }
   const active = state => state.subscription?.expires > Date.now();
   const remaining = state => active(state) ? Math.max(0,planFor(state.subscription).quota-state.subscription.used) : 0;
-  const walletSpent = state => {
-    const current = month(Date.now());
-    return state.records.reduce((total, record) =>
-      total + (record.wallet && month(record.time) === current ? record.wallet : 0), 0);
-  };
-  const walletAvailable = state => state.walletEnabled === false ? 0 :
-    Math.min(state.balance, state.walletLimit == null ? state.balance : Math.max(0,state.walletLimit-walletSpent(state)));
+  const walletAvailable = state => state.walletEnabled === false ? 0 : state.balance;
   const articleId = a => a.url?.match(/\/(?:article|articleinfo)\/([^/?#]+)\.html/i)?.[1]?.toLowerCase()
     || a.contentKey || a.url || [a.rid || a.resource, a.title].join('/');
   const unlocked = (state, id) => state.records.some(record => record.type === 'article' && record.article === id);
@@ -131,7 +131,6 @@
     const wallet = amount - quota;
     if (wallet && state.walletEnabled === false) throw Error('充值余额扣费已关闭，可在 DSU 账户开启。');
     if (wallet > state.balance) throw Error('可用 DSU 不足，请充值或开通会员。');
-    if (wallet > walletAvailable(state)) throw Error('已达到充值余额的每月消费上限，可在 DSU 账户调整。');
     if (quota) state.subscription.used += quota;
     state.balance -= wallet;
     state.records.unshift({type, description, amount, quota, wallet, article, publication, time:Date.now()});
@@ -148,7 +147,6 @@
     const subscriptionDay = new Date(start).getUTCDate();
     state.subscription = {start, day:subscriptionDay, expires:nextMonth(start,subscriptionDay), used:0, autoRenew:true};
     state.balance = 154;
-    state.walletLimit = 80;
     const record = (type, description, amount, time) =>
       ({type, description, amount, quota:amount, wallet:0, time});
     const topics = ['比较城市更新中的社区参与方式','梳理睡眠经济的主要消费趋势','提炼电影市场变化的阅读线索',
@@ -224,37 +222,22 @@
   dialog.setAttribute('aria-labelledby', 'dsu-dialog-title');
   document.body.append(dialog);
 
-  function confirm({title, message, label, submit, limit = undefined, accountLink = false, article = null}) {
+  function confirm({title, message, label, submit, accountLink = false, article = null}) {
     if (dialog.open) return Promise.resolve(false);
     dialog.classList.toggle('dsu-dialog-article',Boolean(article));
-    const hasField=limit!==undefined;
     dialog.innerHTML = article ? articleConfirmation(article, label) : `<form class="dsu-settings-form" novalidate>
       <header><h2 id="dsu-dialog-title">${esc(title)}</h2><p class="dsu-dialog-message">${esc(message)}</p></header>
-      ${hasField?`<div class="dsu-dialog-field">
-        <label for="dsu-settings-value">消费上限</label>
-        <div class="dsu-number-field">
-          <input id="dsu-settings-value" type="number" inputmode="numeric" name="limit" min="0" max="1000000" step="1"
-          value="${limit??''}" placeholder="不限" aria-describedby="dsu-dialog-field-hint dsu-dialog-status" autofocus>
-          <span aria-hidden="true">DSU</span>
-        </div>
-        <p id="dsu-dialog-field-hint">留空表示不限</p>
-      </div>`:''}
       <p id="dsu-dialog-status" role="status" class="dsu-error"></p>
       <footer class="dsu-dialog-actions">
         ${accountLink?`<a href="${esc(accountURL)}">前往 DSU 账户</a>`:''}
-        <button type="button" class="dsu-button" data-cancel ${hasField?'':'autofocus'}>取消</button>
+        <button type="button" class="dsu-button" data-cancel autofocus>取消</button>
         <button type="submit" class="dsu-button dsu-primary">${esc(label)}</button>
       </footer></form>`;
     return new Promise(resolve => {
       let completed = false;
       const form = dialog.querySelector('form');
       const button = form.querySelector('[type=submit]');
-      const field = form.querySelector('input');
       const status = form.querySelector('[role=status]');
-      field?.addEventListener('input',()=>{
-        field.removeAttribute('aria-invalid');
-        status.textContent='';
-      });
       dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
       dialog.querySelector('a')?.addEventListener('click', () => dialog.close());
       dialog.oncancel = event => { if (button?.disabled) event.preventDefault(); };
@@ -270,10 +253,6 @@
           dialog.close();
         } catch (error) {
           status.textContent = error.message;
-          if(field&&!field.validity.valid){
-            field.setAttribute('aria-invalid','true');
-            field.focus();
-          }
           if (article) form.querySelector('.dsu-purchase-account')?.removeAttribute('hidden');
           button.disabled = false;
           dialog.querySelector('[data-cancel]').disabled = false;
@@ -415,17 +394,20 @@
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
-    const annual=period==='year'||(period!=='month'&&['year','year-auto'].includes(code));
-    const ordinaryPlan=annual?'year':'month';
+    const monthlyAuto=period==='month-auto'||(!period&&code==='month-auto');
+    const annual=!monthlyAuto&&(period==='year'||(period!=='month'&&['year','year-auto'].includes(code)));
+    const ordinaryPlan=monthlyAuto?'month-auto':annual?'year':'month';
     const billing=`<nav class="dsu-billing-switch" aria-label="普通会员计费周期">
-      <a href="#/membership?period=month" ${annual?'':'aria-current="true"'} aria-label="月付">月</a>
-      <a href="#/membership?period=year" ${annual?'aria-current="true"':''} aria-label="年付">年</a>
+      <a href="#/membership?period=month" ${annual||monthlyAuto?'':'aria-current="true"'} aria-label="月付">月付</a>
+      <a href="#/membership?period=month-auto" ${monthlyAuto?'aria-current="true"':''}>连续包月</a>
+      <a href="#/membership?period=year" ${annual?'aria-current="true"':''} aria-label="年付">年付</a>
     </nav>`;
     const aiUsage={issues:'约 50 本',articles:'约 300 篇',queries:'约 200 次'};
     const ordinaryUsage=annual?{issues:'约 600 本',articles:'约 3,600 篇',queries:'约 2,400 次'}:aiUsage;
     const proUsage={issues:'约 300 本',articles:'约 2,000 篇',queries:'约 3,000 次'};
     const planCard=(key,title,description,benefits)=>{
       const plan=plans[key];
+      const subscribed=plan.auto&&state&&active(state)&&state.subscription.autoRenew&&state.subscription.code===key;
       const isPro=key==='pro-month';
       const cycle=plan.months===12?'年':'月';
       return `
@@ -434,7 +416,8 @@
         <div class="dsu-plan-purchase">
           <div class="dsu-price-amount"><strong>¥${plan.price}</strong><span> / ${cycle}</span></div>
           <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
-          <button type="button" class="dsu-button ${isPro?'':'dsu-primary'} dsu-plan-buy" data-dsu-checkout="${key}">开通${title}</button>
+          ${plan.auto?'<p class="dsu-auto-note">每月自动续费 ¥'+plan.price+'，可在「会员与 DSU」取消</p>':''}
+          ${subscribed?'<a class="dsu-button dsu-primary dsu-plan-buy" href="#/me?tab=dsu&amp;view=plan">管理连续包月</a>':`<button type="button" class="dsu-button ${isPro?'':'dsu-primary'} dsu-plan-buy" data-dsu-checkout="${key}">开通${plan.auto?plan.name:title}</button>`}
         </div>
         <ul class="dsu-plan-features" aria-label="${title}权益说明">
           ${benefits.map(([name,detail])=>`<li><i class="iconfont icon-Check" aria-hidden="true"></i><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}
@@ -667,12 +650,10 @@
     const {used,quota,percent,missing}=totals;
     const progress=quotaProgress(totals);
     const walletEnabled=state.walletEnabled!==false;
-    const spent=walletSpent(state),limit=state.walletLimit;
     const planManagement=member&&view==='plan';
     const walletUsage=state.records.reduce((total,row)=>total+(row.wallet||0),0);
     const walletTotal=walletUsage+state.balance;
-    const walletManagement=view==='wallet';
-    const expiry=member?'本期额度有效至 '+date(plan.expires):'开通会员后可使用套餐额度。';
+    const expiry=member?(plan.autoRenew?'下次续费 '+date(plan.expires)+' · ¥'+planFor(plan).price:(planFor(plan).auto?'已取消自动续费，权益至 ':'本期额度有效至 ')+date(plan.expires)):'开通会员后可使用套餐额度。';
     return `<div class="dsu-panel dsu-subscriptions dsu-account-overview">
       <header class="dsu-account-title"><h2>DSU 订阅与用量</h2><p>会员额度与充值余额</p></header>
       <section class="dsu-summary dsu-account-card" aria-label="当前套餐">
@@ -695,7 +676,7 @@
       </section>
       <section class="dsu-section dsu-wallet"><h3>充值额度</h3><div class="dsu-wallet-card dsu-account-card">
         <div><p class="dsu-card-label">当前余额</p>
-          <strong><a href="#/me?tab=dsu${walletManagement?'':'&amp;view=wallet'}" aria-label="管理充值余额">${walletAvailable(state)} DSU 可用</a></strong>
+          <strong>${walletAvailable(state)} DSU 可用</strong>
           <p class="dsu-card-detail">单笔 ${minimum} DSU 起充</p>
         </div>
         <button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>
@@ -703,11 +684,9 @@
           <p class="dsu-card-detail">已消耗 ${walletUsage} / ${walletTotal} DSU</p>
           <div class="dsu-progress" role="progressbar" aria-label="充值额度消耗" aria-valuemin="0" aria-valuemax="${walletTotal||1}" aria-valuenow="${walletUsage}"><span data-usage="purchase" style="width:${walletTotal?100*walletUsage/walletTotal:0}%"></span></div>
         </div>
-        ${walletManagement?`<div class="dsu-account-card-settings">
+        <div class="dsu-account-card-settings">
          <div class="dsu-row"><p>使用充值余额</p><button type="button" class="dsu-switch" role="switch" aria-label="使用充值余额" aria-checked="${walletEnabled}" data-dsu-wallet><span class="dsu-switch-track" aria-hidden="true"></span></button></div>
-         <div class="dsu-row"><p>账户余额 ${state.balance} DSU · 本月消费 ${spent} / ${limit==null?'不限':limit+' DSU'}</p>
-           <button type="button" class="dsu-button" data-dsu-limit>设置消费上限</button></div>
-        </div>`:''}
+        </div>
       </div></section>
       ${ledger}</div>`;
   }
@@ -721,11 +700,12 @@
       title:renewal?'会员续费':'支付会员订单',
       product:plan.name,
       issue:plan.months===1?'1个月':'1年',
-      membership:{quota:plan.quota,renewal:plan.auto?'到期自动续费，可在 DSU 账户取消':'到期后按需续订'},
+      membership:{quota:plan.quota,renewal:plan.auto&&!renewal?'每月自动续费 ¥'+plan.price+'，可随时取消':'到期后按需续订'},
       price:plan.price,
       success:renewal?'续费成功':'会员开通成功',
       onPaid:()=>change(state=>{
         if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');
+        if(plan.auto&&!renewal&&active(state)&&state.subscription.autoRenew&&state.subscription.code===code)throw Error('已开通连续包月，请勿重复支付。');
         const start=Date.now();
         (state.payments??=[]).unshift({title:(renewal?'会员续费 · ':'购买会员 · ')+plan.name,amount:plan.price,time:start});
         if(renewal){
@@ -734,10 +714,10 @@
           return;
         }
         const {used,purchase,ai}=quotaUsage(state);
-        state.subscription={code,start,expires:addMonths(start,plan.months),used,autoRenew:Boolean(plan.auto),
+        state.subscription={code,start,day:new Date(start).getUTCDate(),expires:addMonths(start,plan.months),used,autoRenew:Boolean(plan.auto),
           usageCarry:{purchase,ai}};
       }),
-      onDone:()=>{location.hash='#/me?tab=dsu';}
+      onDone:()=>{location.hash=plan.auto?'#/me?tab=dsu&view=plan':'#/me?tab=dsu';}
     });
   }
 
@@ -752,7 +732,7 @@
       },{once:true});
       return;
     }
-    const button = event.target.closest('[data-dsu-article],[data-dsu-recharge],[data-dsu-wallet],[data-dsu-limit],[data-dsu-cancel]');
+    const button = event.target.closest('[data-dsu-article],[data-dsu-recharge],[data-dsu-wallet],[data-dsu-cancel]');
     if (!button) return;
     if (button.hasAttribute('data-dsu-article')) {
       if (await purchaseArticle(button)) window.dispatchEvent(new CustomEvent('dsu-article-unlocked', {detail:button}));
@@ -764,21 +744,13 @@
       document.querySelector('[data-dsu-wallet]')?.focus();
       return;
     }
-    if (button.hasAttribute('data-dsu-limit')) {
-      await confirm({title:'设置每月消费上限', message:'上限只适用于当月从充值余额扣除的费用。', label:'保存上限',
-        limit:load(identity(profile())).walletLimit ?? null,
-        submit:form => change(state => {
-          const field = form.elements.limit, value = field.valueAsNumber;
-          if (!field.validity.valid || (field.value && !Number.isSafeInteger(value))) throw Error('请输入 0 至 1000000 的整数。');
-          state.walletLimit = field.value ? value : null;
-        })});
-      return;
-    }
     if (button.hasAttribute('data-dsu-cancel')) {
+      const cancelOwner=identity(profile()),cancelPlan=load(cancelOwner).subscription;
       await confirm({title:'取消订阅',label:'确认取消订阅',
         message:'本期剩余额度可用至到期，到期后停止续订。',
         submit:()=>change(state=>{
-          if(!active(state))throw Error('当前会员已到期。');
+          if(!active(state)||!state.subscription.autoRenew)throw Error('当前没有自动续订的套餐。');
+          if(identity(profile())!==cancelOwner||state.subscription.start!==cancelPlan.start)throw Error('套餐已变更，请重新确认。');
           state.subscription.autoRenew=false;
         })});
       return;

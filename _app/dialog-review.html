@@ -27,10 +27,10 @@ dialog{padding:0;width:min(1040px,96vw);height:min(900px,94dvh);max-width:none;m
 <nav aria-label="按场景筛选"></nav><div id="list"></div><p hidden id="empty">未找到弹窗，请更换关键词。</p>
 <dialog aria-labelledby="current"><div class="toolbar"><strong id="current"></strong><button id="size">手机尺寸</button><button id="prev">上一个</button><button id="next">下一个</button><button class="end" aria-label="关闭预览"><i class="font_family icon-Close"></i></button></div><div class="stage" id="big"></div><footer></footer></dialog>
 </main>
-<script src="dialog-cases.js?v=5"></script><script>
+<script src="dialog-cases.js?v=6"></script><script>
 const $=s=>document.querySelector(s),modal=$('dialog'),groups=[...new Set(cases.map(x=>x.group))];
 let active='全部',rows=[],current,mobile=false
-const details=x=>'<dl><dt>出现条件</dt><dd>'+x.when+'</dd><dt>操作说明</dt><dd>'+x.use+'</dd></dl><div class="demo"><span>'+x.scene+'</span><a href="'+x.url.replaceAll('&','&amp;')+'" target="_blank" rel="noopener" aria-label="查看'+x.title+'的 Demo 场景（新窗口）">进入 Demo</a></div>'+(x.guide?'<div class="demo"><span>连续阅读 · 打开阅读向导并提问</span><a href="'+x.guide+'" target="_blank" rel="noopener">阅读向导</a></div>':'')
+const details=x=>'<dl><dt>出现条件</dt><dd>'+x.when+'</dd><dt>操作说明</dt><dd>'+x.use+'</dd></dl><div class="demo"><span>'+x.scene+'</span><a href="'+x.url.replaceAll('&','&amp;')+'" target="_blank" rel="noopener" aria-label="查看'+x.title+'的 Demo 场景（新窗口）">进入 Demo</a></div>'+(x.monthly?'<div class="demo"><span>会员页 · 每月自动续费</span><a href="portal.html#/membership?period=month-auto" target="_blank" rel="noopener">连续包月</a></div>':'')+(x.guide?'<div class="demo"><span>连续阅读 · 打开阅读向导并提问</span><a href="'+x.guide+'" target="_blank" rel="noopener">阅读向导</a></div>':'')
 function frame(host,x,large=false){
  const el=document.createElement('iframe')
  el.tabIndex=-1;el.title=x.title+' · 只读';el.setAttribute('sandbox','allow-same-origin')

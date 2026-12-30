@@ -612,3 +612,9 @@ body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invi
  .dsu-member-invite li {font-size:13px;gap:10px}
 }
 @media(max-height:590px){.dsu-member-invite .invite-art {height:102px}}
+
+.dsu-membership-grid .dsu-plan-head{flex-wrap:wrap;gap:12px}
+.dsu-plan-head .dsu-billing-switch a{padding-inline:12px;white-space:nowrap}
+.dsu-plan-purchase .dsu-auto-note{margin:8px 0 0;font-size:13px;line-height:1.6;color:#606977}
+.dsu-plan-purchase a.dsu-plan-buy{text-decoration:none;box-sizing:border-box}
+@media(max-width:480px){.dsu-plan-head .dsu-billing-switch{width:100%;box-sizing:border-box}.dsu-plan-head .dsu-billing-switch a{flex:1;padding-inline:6px}}
