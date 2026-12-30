@@ -1,14 +1,7 @@
-window.publicationCommunityRoute=(publication,page='',id='')=>page==='membership'?'#/membership/'+encodeURIComponent(publication):'#/magazine/'+encodeURIComponent(publication)+'?claimed=1'+(page?'&page='+page:'')+(id?'&id='+encodeURIComponent(id):'');
+window.publicationCommunityRoute=(publication,page='',id='')=>page==='membership'?'portal.html#/membership':'#/magazine/'+encodeURIComponent(publication)+'?claimed=1'+(page?'&page='+page:'')+(id?'&id='+encodeURIComponent(id):'');
 window.octoberCommunityRoute=(page,id)=>publicationCommunityRoute('南风窗',page,id);
-window.renderPublicationMembershipPage=function(publication='南风窗'){
- return `<div class="rd-periodical pe-figma-detail oc-publication">
-  <main class="oc-main"><section class="oc-membership" id="oc-membership">${renderSignedMembership(true,publication)}</section></main>
-  ${renderOctoberDock('membership','',publication)}
-  ${renderResourceChat()}
- </div>`;
-};
 window.renderOctoberCommunity=function(page,id,publication='南风窗'){
- if(page==='membership')return window.renderPublicationMembershipPage(publication);
+ if(page==='membership'){location.replace('portal.html#/membership');return '';}
  const d=octoberClubData,e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const route=(page,id)=>publicationCommunityRoute(publication,page,id);
  const icon=n=>`<i class="iconfont icon-${n}" aria-hidden="true"></i>`;

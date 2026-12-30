@@ -44,7 +44,7 @@ const editorialBooks = [
  const icon=name=>`<i class="iconfont icon-${name}" aria-hidden="true"></i>`;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const picks={
-  5:{title:'每日一读：把阅读放回日常',kind:'一篇文章 / 轻阅读',copy:'从一个小问题开始，给今天留下一点新的想法。',url:'#/reader/2'},
+  5:{title:'每日一读：把阅读放回日常',kind:'一篇文章 / 轻阅读',copy:'从一个小问题开始，给今天留下一点新的想法。',url:'#/find?q=每日一读：把阅读放回日常'},
   15:{title:'数字时代，我们如何保持深度阅读？',kind:'一个主题 / 多种视角',copy:'沿着问题、案例与原文，慢慢展开一条阅读线索。',url:'#/topic/reading'},
   30:{title:'科学的历程',kind:'一本书 / 深入探索',copy:'放慢一点，沿着科学思想的演进读下去。',url:'#/book/8'}
  };
@@ -62,15 +62,15 @@ const editorialBooks = [
  function routeDetails(){
   let route;try{route=decodeURIComponent(location.hash.replace(/^#\/?/,''))}catch{return}
   const [path]=route.split('?'),[type,id]=path.split('/');const query=new URLSearchParams((location.hash.split('?')[1]||''));let title='';
-  if(type==='membership'){one('#view-membership .member-hero h1').textContent='《'+id+'》阅读相伴会员'}
+
   if(type==='topic'){
    const item=topics[id]||[query.get('title')||'我的阅读专题','围绕你的问题整理阅读路径'];title=item[0];one('#view-topic .topic-detail-hero h1').textContent=item[0];one('#view-topic .topic-detail-hero p').textContent=item[1]+'。从背景、案例和不同视角展开探索。';
    const copies=['先厘清关键概念、时间范围和背景，建立理解“'+item[0]+'”的基础。','从具体报道与人物故事中，观察这个主题如何出现在真实生活里。','把不同立场与观察放在一起阅读，形成自己的判断。'];
-   all('#view-topic .topic-section').forEach((section,index)=>{section.querySelector('p').textContent=copies[index];section.querySelector('b').textContent=['背景与概念：','案例与实践：','观点与讨论：'][index]+item[0];section.querySelector('small').textContent='阅读入口'});
+   all('#view-topic .topic-section').forEach((section,index)=>{section.querySelector('a').href='#/find?q='+encodeURIComponent(item[0]+' '+copies[index].slice(0,8));section.querySelector('p').textContent=copies[index];section.querySelector('b').textContent=['背景与概念：','案例与实践：','观点与讨论：'][index]+item[0];section.querySelector('small').textContent='阅读入口'});
    one('#topic-ask-link').href='#/search?q='+encodeURIComponent(item[0]);
   }
   if(type==='topic-generate')one('#topic-ready-link').href='#/topic/custom?title='+encodeURIComponent(query.get('q')||'我的阅读专题');
-  if(type==='reader')title=one('#reader-title').textContent;
+
   if(['reader','book','topic'].includes(type)&&title){try{localStorage.setItem('longyuan-last-reading',JSON.stringify({title,url:location.hash}))}catch{}}
   if(type==='home'||!type)showReturn();
  }

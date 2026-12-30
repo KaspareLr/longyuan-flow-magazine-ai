@@ -32,7 +32,7 @@
   if(m.title==='第一财经'){m={...m,issues:window.periodicalReference.archive.map(a=>({src:a.cover,label:a.issue}))};}
   const claimed=q.has('claimed')?q.get('claimed')==='1':publicationState(m).claimed;const index=Math.min(m.issues.length-1,Math.max(0,Math.floor(Number(q.get('issue'))||0)));const issue=m.issues[index];context={type:'magazine',m,issue,claimed};
   if(q.get('page')==='membership'){location.replace('portal.html#/membership');return '';}
-  if(q.get('claimed')==='1'&&!q.has('issue')){
+  if(!q.has('page')&&!q.has('club')&&!q.has('issue')){
    location.replace(window.magazineHomeDestination?.(m.title)||'index.html#/magazines');
    return '';
   }
@@ -92,10 +92,10 @@
   if(listing)return {...listing,src:listing.cover,issues:[{src:listing.cover,label:listing.issue}]};
  }
  function render(){const raw=location.hash.slice(2).split('?');let type,id;try{[type,id]=raw[0].split('/').map(decodeURIComponent)}catch{return}if(type==='membership'){
-  location.replace('portal.html#/membership');
+  location.replace('portal.html#/membership'+(raw[1]?'?'+raw[1]:''));
   return;
  }
- document.querySelector('[data-publication-membership]').replaceChildren();
+ 
  if(type==='club'){
   location.replace(window.magazineHomeDestination?.(id)||'index.html#/magazines');
   return;
@@ -106,42 +106,24 @@
   const issueLink=e.target.closest('.pe-archive-dialog-grid a');if(issueLink){modal.close();}
   const close=e.target.closest('[data-rd-close]');if(close){modal.close();return}
   const jumpTo=e.target.closest('[data-rd-jump]');if(jumpTo){document.getElementById(jumpTo.dataset.rdJump)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return}
-  const article=e.target.closest('[data-rd-article]');if(article){openModal(article.dataset.rdArticle,`<p class="rd-meta">${esc(context.m.title)} · ${esc(context.issue.label)} · 试读</p><p>阅读正文，记录你的理解。</p><div class="rd-preview-end"><h3>${article.dataset.readable==='true'?'试读结束':'内容需授权阅读'}</h3><p>剩余字数与单篇价格待接入。</p>${action(context.claimed?'查看单刊会员':'查看整本购买',context.claimed?'member':'purchase')}</div>`);return}
+  const article=e.target.closest('[data-rd-article]');if(article){location.hash='#/find?q='+encodeURIComponent(article.dataset.rdArticle);return}
   const tool=e.target.closest('[data-rd-tool]');if(tool){showBookTool(tool.dataset.rdTool);return}
-  const content=e.target.closest('[data-rd-content]');if(content){openModal(content.dataset.rdContent,`<span class="rd-state">${esc(content.dataset.rdKind)}</span><p>属于《${esc(context.m.title)}》读书会。正式内容将关联本刊期次、领读人和单刊会员权限。</p><p>${content.dataset.rdKind==='活动'?'活动详情包括时间、地点、适合读者、流程、报名状态与结束后的回顾。当前未开放报名。':content.dataset.rdKind==='领读人'?'这里展示领读人的介绍、领读内容、观点、近期活动和关注入口。':'媒体介绍、关联原文与播放内容将在资源接入后展示。'}</p>`);return}
+  const content=e.target.closest('[data-rd-content]');if(content){location.hash='#/find?q='+encodeURIComponent(content.dataset.rdContent);return}
   const a=e.target.closest('[data-rd-action]');if(!a)return;const key=a.dataset.rdAction;
-  if(key==='member'&&['第一财经','南风窗'].includes(context.m?.title)){location.hash=route('membership',context.m.title);return;}
+
   if(key==='archive'){
    const m=context.m;const entries=m.title==='第一财经'?window.magazineArchiveData.map(a=>({src:a.cover,label:a.label,href:a.year===2026&&a.issue===9?'portal.html#/article/0?context=magazine&resource='+encodeURIComponent(m.title):a.url})):m.issues.map((a,i)=>({...a,index:i}));
    const latest=Math.max(...entries.map(a=>Number(a.label.match(/\d{4}/)?.[0])||2026));
    modal.classList.add('pe-archive-modal');modal.setAttribute('aria-label',m.title+' · 往期杂志');
    modal.innerHTML=`<div class="pe-archive-top"><h2>往期杂志</h2><button class="pe-archive-close" type="button" data-rd-close aria-label="关闭往期杂志" title="关闭">${icon('Close')}</button></div><div class="pe-archive-promo-wrap"><section class="pe-archive-promo" aria-label="全年订阅"><div class="pe-archive-promo-title"><span>A YEAR OF READING</span><h3>把阅读，留给一整年</h3></div><div class="pe-archive-rights"><strong>全年订阅权益</strong><div><span>该本杂志即日起至未来1年内所有更新电子版杂志的使用权限</span><span>赠送该杂志的部分往期的杂志的使用权限，有效期1年</span></div></div><div class="pe-archive-subscribe"><div class="pe-archive-price-block"><div class="pe-archive-price">${m.title==='第一财经'?'<strong>188</strong><span>.00</span><span> DSU / 年</span>':m.title==='南风窗'?'<strong>259</strong><span>.20</span><span> DSU / 年</span>':'<strong>待配置</strong>'}</div>${m.title==='第一财经'?'<small>原价：<del>576.00 DSU</del></small>':''}</div><button type="button" data-rd-action="subscribe">订阅全年</button></div></section></div><div class="pe-archive-heading"><div class="pe-archive-years" aria-label="选择年份">${Array.from({length:6},(_,i)=>latest-i).map(y=>`<button type="button" data-pe-archive-year="${y}" aria-pressed="${y===latest}">${y}</button>`).join('')}</div></div><div class="pe-archive-dialog-grid">${entries.map(a=>`<a data-pe-archive-issue="${a.label.match(/\d{4}/)?.[0]||latest}" ${Number(a.label.match(/\d{4}/)?.[0]||latest)!==latest?'hidden':''} href="${esc(a.href||route('magazine',m.title,'issue='+a.index+(context.claimed&&m.title==='南风窗'?'&club=1':'')))}"><img loading="lazy" src="${esc(a.src)}" alt="${esc(m.title+' '+a.label)}"><span>${esc(a.label)}</span></a>`).join('')}</div><p class="pe-archive-empty" hidden>这一年的往期资源暂未收录。</p>`;if(context.claimed)modal.querySelector('.pe-archive-promo-wrap')?.remove();modal.showModal();return;
   }
-  if(context.type==='magazine'&&!context.claimed&&context.m.title==='南风窗'&&/2026.*0?9\s*期/.test(context.issue.label)&&['purchase','subscribe','share'].includes(key)){
-   const d=window.nanfcIssueReference;
-   if(key==='share'){openModal('分享这一期',`<label>原刊地址<input class="rd-share-url" readonly value="${d.source}"></label>`);return;}
-   openModal(key==='subscribe'?'订阅全年':'购买这一期',`<p>南风窗 · ${key==='subscribe'?'全年电子版':'2026年09期'}</p><h2>${key==='subscribe'?d.annualPrice:d.singlePrice} DSU</h2><p>${key==='subscribe'?'查看所选订阅的阅读范围与有效期限。':'包含本期文章与原貌版阅读。'}</p><a class="rd-button rd-primary" href="${d.source}" target="_blank" rel="noopener">前往龙源期刊网</a>`);return;
-  }
-  const isReference=context.type==='magazine'&&!context.claimed&&context.m.title==='第一财经'&&/2026.*0?9\s*期/.test(context.issue.label);
-  if(isReference&&['purchase','subscribe','share','login','recharge','payment'].includes(key)){
-   const d=window.periodicalReference;
-   const original=`<a class="rd-button rd-primary" href="${d.source}" target="_blank" rel="noopener noreferrer">前往龙源期刊网</a>`;
-   if(key==='share'){
-    const u=encodeURIComponent(d.source),t=encodeURIComponent('第一财经 · 2026年第09期');
-    openModal('分享这一期',`<div class="rd-actions"><a class="rd-button" target="_blank" rel="noopener noreferrer" href="https://service.weibo.com/share/share.php?url=${u}&title=${t}">微博</a><a class="rd-button" target="_blank" rel="noopener noreferrer" href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=${u}&title=${t}">QQ 空间</a><button class="rd-button" data-rd-action="wechat">微信</button></div><label>原刊地址<input class="rd-share-url" readonly value="${d.source}"></label><p>复制原刊地址，即可分享给朋友。</p>`);
-   }else if(key==='purchase'||key==='subscribe'){
-    openModal(key==='subscribe'?'订阅全年':'购买这一期',`<p>第一财经 · ${key==='subscribe'?'全年电子版':'2026 年第 09 期'}</p><h2>${key==='subscribe'?'188.00':'18.00'} DSU</h2>${key==='subscribe'?'<p>未来一年更新的电子版杂志，以及赠送的部分往期阅读权限，有效期一年。</p>':'<p>单期促销价 · 原定价 48.00 DSU</p>'}<p class="rd-note"></p><div class="rd-actions">${original}${action('登录与支付说明','login')}</div>`);
-   }else{
-    openModal(key==='recharge'?'余额不足与充值':key==='payment'?'微信支付':'登录后继续',`<p>${key==='recharge'?'余额不足时，可在原站为账户充值后继续购买。':key==='payment'?'请确认所选商品及支付金额。':'请在龙源期刊网登录或注册，再确认购买。'}</p>${original}<div class="rd-actions">${action('余额不足 / 充值说明','recharge')}${action('微信支付说明','payment')}</div>`);
-   }return;
-  }
-  if(key==='wechat'){openModal('分享到微信',`<p>复制下方原刊地址，粘贴到微信发送给朋友。</p><input class="rd-share-url" readonly value="${window.periodicalReference.source}">`);modal.querySelector('input').select();return}
   if(key==='save'){const storageKey='rd-saved:'+context.type+':'+(context.m?.title||context.b?.id)+':'+(context.issue?.label||'');try{const saved=localStorage.getItem(storageKey)!=='1';localStorage.setItem(storageKey,saved?'1':'0');if(a.dataset.rdIcon){a.title=saved?'已收藏':'收藏';a.setAttribute('aria-label',a.title);a.querySelector('.pe-tooltip').textContent=a.title;a.querySelector('i').className='iconfont icon-'+(a.dataset.rdIcon==='mark'?(saved?'mark_Fill':'mark'):(saved?'StarFill':'Star'))}else a.textContent=saved?'已收藏':'收藏';a.setAttribute('aria-pressed',String(saved))}catch{showToast('当前环境暂不支持保存收藏')}return}
   if(key==='share'){openModal('分享这份阅读资源',`<label>页面地址<input class="rd-share-url" readonly value="${esc(context.type==='magazine'?location.href.split('#')[0]+route('magazine',context.m.title,'issue='+context.m.issues.indexOf(context.issue)+(context.claimed?'&claimed=1':'')):location.href)}"></label><p></p>`);modal.querySelector('input').select();return}
   if(key==='book-trial'||key==='book-ai'){showBookTool(key==='book-ai'?'AI 对话':'免费试读');return}
-  if(key==='facsimile'){openModal('原貌版',`<img class="rd-preview-cover" src="${context.issue.src}" alt="${esc(context.m.title+' '+context.issue.label)}"><p>${esc(context.issue.label)} · 当前仅有封面资源，内页原貌版待授权接入。</p>`);return}
-  const titles={member:'单刊会员',purchase:'购买这一期',subscribe:'订阅全年'};
-  if(titles[key])openModal(titles[key],`<span class="rd-eyebrow">${esc(context.m.title)}${context.issue?' · '+esc(context.issue.label):''}</span><p>${key==='member'?'会员方案将列明文章、音视频、活动及往期的覆盖范围。':'单期购买与全年订阅分别对应不同的阅读商品。'}</p><dl class="rd-facts"><div><dt>价格</dt><dd>待配置</dd></div><div><dt>阅读范围</dt><dd>待确认</dd></div><div><dt>有效期限</dt><dd>以正式商品为准</dd></div></dl><p class="rd-note">当前为方案展示，尚未开放下单。</p>`);
+  if(['purchase','subscribe','facsimile','member'].includes(key)){
+   if(key!=='facsimile'&&(!window.qikanDSU.signedIn()||!window.qikanDSU.requireMember(key==='subscribe'?'subscription':'issue')))return;
+   location.assign(key==='member'?'portal.html#/membership':window.magazineHomeDestination?.(context.m?.title)||'index.html#/magazines');
+  }
  });
  function showBookTool(name){openModal(name,`<p class="rd-meta">《${esc(context.b.title)}》</p><p>${esc(toolsList.find(x=>x[1]===name)?.[2]||'请在原站查看开放的试读章节。')}</p><a class="rd-button rd-primary" href="${context.b.url}" target="_blank" rel="noopener noreferrer">前往原站查看</a>`)}
  document.addEventListener('change',e=>{if(!e.target.matches('[data-rd-free]'))return;e.target.closest('.rd-resource-body, .rd-page').querySelectorAll('.rd-article').forEach(row=>row.hidden=e.target.checked&&row.dataset.readable!=='true')});

@@ -350,7 +350,16 @@
    const report=raw&&kxReport.shared(raw)
    if(report){submitReport(fresh(),report);return}
   }
-  const id=new URLSearchParams(location.hash.split('?')[1]||'').get('conversation');if(id&&state.items.some(x=>x.id===id))state.active=id;render();if(q&&current()?.messages.at(-2)?.text!==q)showQuote(q);}
+  const id=new URLSearchParams(location.hash.split('?')[1]||'').get('conversation');if(id){
+   if(state.items.some(x=>x.id===id))state.active=id;
+   else {
+    const blank=state.items.find(x=>!x.messages.length&&!x.draft&&!x.context);
+    state.active=blank?.id||fresh().id;
+    const params=new URLSearchParams(location.hash.split('?')[1]);
+    params.delete('conversation');
+    history.replaceState(history.state,'','#/search?'+params);
+   }
+  }render();if(q&&current()?.messages.at(-2)?.text!==q)showQuote(q);}
  const mobile=matchMedia('(max-width:800px)');mobile.addEventListener('change',event=>{if(event.matches)view?.querySelector('.ai-workspace').classList.add('ai-sidebar-collapsed');});
  function settings(q,form,root=''){
   return {q,root,library:form.dataset.library||"all",deep:form.elements.mode.value==='DEEP_RESEARCH',knowledge:form.elements.knowledge.checked,web:form.elements.webSearch.checked}
@@ -490,5 +499,5 @@
   if(question&&window.clubSession?.profile)showQuote(question);
  }
  window.longyuanConversation={open,startResearch,refresh:render};window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#/search'))open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));else render();});
- window.addEventListener('storage',event=>{if(event.key===key){try{state=JSON.parse(event.newValue);render();}catch{}}});open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));const pending=current();if(pending?.pending&&pending.messages.at(-1)?.role==='assistant')pump(pending,pending.messages.at(-1),pending.pending);
+ window.addEventListener('storage',event=>{if(event.key===key){try{state=JSON.parse(event.newValue);render();}catch{}}});if(location.hash.split('?')[0]==='#/search')open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));else render();const pending=current();if(pending?.pending&&pending.messages.at(-1)?.role==='assistant')pump(pending,pending.messages.at(-1),pending.pending);
 })();

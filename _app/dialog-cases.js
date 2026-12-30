@@ -360,14 +360,6 @@ const cases = [
     "html": "<dialog class=\"qikan-guide-dialog\" aria-label=\"阅读向导\" open=\"\"><aside class=\"pe-chat\" aria-label=\"阅读对话\" style=\"display: flex; will-change: transform, opacity; opacity: 0.644218; transform: translateX(17.0775px) scale(0.991105);\"><div class=\"pe-guide-heading\"><img class=\"pe-guide-avatar\" src=\"assets/reading-guide-avatar-v3.png\" width=\"44\" height=\"44\" alt=\"\" loading=\"lazy\"><div><h2>阅读向导</h2><p>找好文章，也帮你读得更舒服</p></div><button type=\"button\" class=\"pe-chat-toggle pe-icon-button\" data-pe-chat-toggle=\"\" aria-label=\"关闭阅读向导\" title=\"收起对话\" aria-expanded=\"true\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i><span class=\"pe-tooltip\">收起对话</span></button></div><div class=\"pe-chat-messages\" aria-live=\"polite\"><div class=\"pe-guide-welcome guide-unified-welcome\"><h3>此刻，想读点什么？</h3><p>说说你的想法，或从这里开始。</p><button class=\"pe-guide-prompt\" data-pe-prompt=\"帮我挑一篇\"><span><strong>帮我挑一篇</strong><small>说说此刻的心情或兴趣，我按你的状态选</small></span><i class=\"iconfont icon-Arrow_Forward-2\" aria-hidden=\"true\"></i></button><button class=\"pe-guide-prompt\" data-pe-prompt=\"给自己十分钟\"><span><strong>给自己十分钟</strong><small>选一篇轻松、可读全文的短文</small></span><i class=\"iconfont icon-Arrow_Forward-2\" aria-hidden=\"true\"></i></button><button class=\"pe-guide-prompt\" data-pe-prompt=\"问一个主题\"><span><strong>问一个主题</strong><small>先告诉我想聊什么，答案带原文出处</small></span><i class=\"iconfont icon-Arrow_Forward-2\" aria-hidden=\"true\"></i></button></div></div><div class=\"pe-chat-form-wrap\"><form class=\"pe-chat-form guide-unified-composer\"><textarea rows=\"2\" aria-label=\"向本刊提问\" placeholder=\"关于这篇文章，你想了解什么？\n例如：这期有哪些关于消费的文章？\" required=\"\"></textarea><div class=\"pe-chat-tools\"><label class=\"pe-chat-attach\" tabindex=\"0\" role=\"button\" title=\"添加内容\" aria-label=\"添加内容\"><i class=\"iconfont icon-Link\" aria-hidden=\"true\"></i></label><button type=\"submit\" aria-label=\"发送提问\" title=\"发送提问\"><i class=\"iconfont icon-Arrow_Forward-2\" aria-hidden=\"true\"></i></button></div></form></div></aside></dialog>"
   },
   {
-    "id": "paper",
-    "title": "文献研读",
-    "group": "阅读与检索",
-    "when": "学术列表中打开支持研读的文献",
-    "use": "查看摘要、关键词及收藏操作。",
-    "html": "<dialog id=\"academic-reader-dialog\" aria-labelledby=\"academic-reader-title\" open=\"\"><div class=\"academic-dialog-top\"><span>文献研读</span><button id=\"academic-reader-close\" aria-label=\"关闭文献阅读\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><div id=\"academic-reader-body\">\n      <div class=\"academic-paper-eyebrow\"><span>综述</span><span>2026</span><span>教育科技</span></div>\n      <h2 id=\"academic-reader-title\">人工智能赋能个性化阅读的路径研究</h2>\n      <p>林知远、周宁 · 教育技术观察</p>\n      <h3>摘要</h3>\n      <p>梳理 AI 推荐、对话式导读和阅读反馈在个性化阅读中的应用，讨论技术效率与深度理解之间的平衡。</p>\n      <h3>研读片段</h3>\n      <p>研究认为，AI 更适合承担线索整理、词汇解释和进度反馈；价值判断、文本细读与观点比较仍需要读者主动完成。</p>\n      <h3>关键词</h3>\n      <div class=\"academic-paper-keywords\"><button type=\"button\" data-ac-keyword=\"人工智能\">人工智能</button><button type=\"button\" data-ac-keyword=\"个性化阅读\">个性化阅读</button><button type=\"button\" data-ac-keyword=\"教育技术\">教育技术</button></div>\n      <div class=\"academic-dialog-actions\">\n        <button class=\"btn\" type=\"button\" data-ac-save=\"1\">加入阅读清单</button>\n        <a class=\"btn btn-outline\">问 AI 梳理</a>\n        <button class=\"btn btn-outline\" type=\"button\" data-ac-close-dialog=\"\">稍后再读</button>\n      </div></div></dialog>"
-  },
-  {
     "id": "event",
     "title": "报名信息",
     "group": "阅读与检索",
@@ -376,121 +368,17 @@ const cases = [
     "html": "<dialog id=\"portal-dialog\" aria-labelledby=\"portal-dialog-title\" open=\"\"><form method=\"dialog\"><button class=\"club-dialog-close\" aria-label=\"关闭弹窗\"><i class=\"iconfont icon-Close1\" aria-hidden=\"true\"></i></button></form><div id=\"portal-dialog-content\"><span class=\"club-overline\">LONGYUAN READING CLUB</span><h2 id=\"portal-dialog-title\">报名信息</h2><p>读者共读会</p><p>参与人：演示读者</p><p>2026 年 10 月 · 线上</p><p>状态：已报名</p></div></dialog>"
   },
   {
-    "id": "trial",
-    "title": "单刊会员体验",
-    "group": "单刊与旧版",
-    "when": "单刊会员页选择体验方案",
-    "use": "核对期限后确认体验。此处为示例方案。",
-    "html": "<dialog class=\"signed-member-dialog\" aria-label=\"会员方案\" open=\"\"><form method=\"dialog\"><button class=\"signed-dialog-close\" aria-label=\"关闭弹窗\"><i class=\"iconfont icon-Close\"></i></button></form><h2>确认体验月度会员</h2><p>你选择了月度方案 · 30 DSU / 30 天。</p><p>确认后即可开启所选会员权益。</p><button class=\"button dark\">确认体验开通</button></dialog>"
-  },
-  {
-    "id": "myPlan",
-    "title": "已有体验会员",
-    "group": "单刊与旧版",
-    "when": "已有单刊会员时再次领取体验",
-    "use": "查看会员类型和有效期。",
-    "html": "<dialog class=\"signed-member-dialog\" aria-label=\"会员方案\" open=\"\"><form method=\"dialog\"><button class=\"signed-dialog-close\" aria-label=\"关闭弹窗\"><i class=\"iconfont icon-Close\"></i></button></form><h2>我的会员</h2><p>7 天体验会员 · 有效期至 2027-01-06</p></dialog>"
-  },
-  {
-    "id": "redeem",
-    "title": "兑换码未匹配",
-    "group": "单刊与旧版",
-    "when": "单刊会员提交无效兑换码",
-    "use": "关闭提示并检查兑换码。",
-    "html": "<dialog class=\"signed-member-dialog\" aria-label=\"会员方案\" open=\"\"><form method=\"dialog\"><button class=\"signed-dialog-close\" aria-label=\"关闭弹窗\"><i class=\"iconfont icon-Close\"></i></button></form><h2>兑换码未匹配</h2><p>请检查兑换码后重试。</p></dialog>"
-  },
-  {
-    "id": "refshare",
-    "title": "分享这一期",
-    "group": "单刊与旧版",
-    "when": "旧版期刊详情点击分享",
-    "use": "选择分享平台或复制原刊地址。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>分享这一期</h2><div class=\"rd-actions\"><a class=\"rd-button\" target=\"_blank\" rel=\"noopener noreferrer\">微博</a><a class=\"rd-button\" target=\"_blank\" rel=\"noopener noreferrer\">QQ 空间</a><button class=\"rd-button\" data-rd-action=\"wechat\">微信</button></div><label>原刊地址<input class=\"rd-share-url\" readonly=\"\" value=\"https://www.qikan.com.cn/magdetails/BE43497A-FCCC-49C3-8E79-5A58E8632CB4/2026/9.html\"></label><p>复制原刊地址，即可分享给朋友。</p></dialog>"
-  },
-  {
-    "id": "refwechat",
-    "title": "分享到微信",
-    "group": "单刊与旧版",
-    "when": "旧版分享窗口选择微信",
-    "use": "复制链接后粘贴到微信。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>分享到微信</h2><p>复制下方原刊地址，粘贴到微信发送给朋友。</p><input class=\"rd-share-url\" readonly=\"\" value=\"https://www.qikan.com.cn/magdetails/BE43497A-FCCC-49C3-8E79-5A58E8632CB4/2026/9.html\"></dialog>"
-  },
-  {
-    "id": "refsubscribe",
-    "title": "订阅全年说明",
-    "group": "单刊与旧版",
-    "when": "旧版资源页选择全年订阅",
-    "use": "查看范围与期限。价格为旧版示例。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>订阅全年</h2><p>第一财经 · 全年电子版</p><h2>188.00 DSU</h2><p>未来一年更新的电子版杂志，以及赠送的部分往期阅读权限，有效期一年。</p><p class=\"rd-note\"></p><div class=\"rd-actions\"><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往龙源期刊网</a><button class=\"rd-button \" data-rd-action=\"login\">登录与支付说明</button></div></dialog>"
-  },
-  {
-    "id": "refpurchase",
-    "title": "单期购买说明",
-    "group": "单刊与旧版",
-    "when": "旧版资源页选择购买",
-    "use": "查看原站促销和购买说明，非当前订单价。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>购买这一期</h2><p>第一财经 · 2026 年第 09 期</p><h2>18.00 DSU</h2><p>单期促销价 · 原定价 48.00 DSU</p><p class=\"rd-note\"></p><div class=\"rd-actions\"><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往龙源期刊网</a><button class=\"rd-button \" data-rd-action=\"login\">登录与支付说明</button></div></dialog>"
-  },
-  {
-    "id": "refrecharge",
-    "title": "余额不足说明",
-    "group": "单刊与旧版",
-    "when": "旧版流程查看充值说明",
-    "use": "通过原站补足余额。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>余额不足与充值</h2><p>余额不足时，可在原站为账户充值后继续购买。</p><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往龙源期刊网</a><div class=\"rd-actions\"><button class=\"rd-button \" data-rd-action=\"recharge\">余额不足 / 充值说明</button><button class=\"rd-button \" data-rd-action=\"payment\">微信支付说明</button></div></dialog>"
-  },
-  {
-    "id": "reflogin",
-    "title": "登录后继续",
-    "group": "单刊与旧版",
-    "when": "旧版流程查看登录说明",
-    "use": "前往原站登录，当前主流程已改为原地登录。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>登录后继续</h2><p>请在龙源期刊网登录或注册，再确认购买。</p><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往龙源期刊网</a><div class=\"rd-actions\"><button class=\"rd-button \" data-rd-action=\"recharge\">余额不足 / 充值说明</button><button class=\"rd-button \" data-rd-action=\"payment\">微信支付说明</button></div></dialog>"
-  },
-  {
-    "id": "refpayment",
-    "title": "微信支付说明",
-    "group": "单刊与旧版",
-    "when": "旧版资源页查看支付说明",
-    "use": "核对原站商品和金额，不在此扣费。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>微信支付</h2><p>请确认所选商品及支付金额。</p><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往龙源期刊网</a><div class=\"rd-actions\"><button class=\"rd-button \" data-rd-action=\"recharge\">余额不足 / 充值说明</button><button class=\"rd-button \" data-rd-action=\"payment\">微信支付说明</button></div></dialog>"
-  },
-  {
-    "id": "refcontent",
-    "title": "读书会内容预览",
-    "group": "单刊与旧版",
-    "when": "读书会选择媒体、活动或领读人",
-    "use": "查看内容介绍和开放状态。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>作者对谈</h2><span class=\"rd-state\">视频</span><p>属于《第一财经》读书会。正式内容将关联本刊期次、领读人和单刊会员权限。</p><p>媒体介绍、关联原文与播放内容将在资源接入后展示。</p></dialog>"
-  },
-  {
-    "id": "reffacsimile",
-    "title": "原貌版未开放",
-    "group": "单刊与旧版",
-    "when": "仅有封面的旧版刊物点击原貌",
-    "use": "查看封面和授权状态。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>原貌版</h2><img class=\"rd-preview-cover\" src=\"assets/magazine-home/dycy202609-z.jpg\" alt=\"第一财经 2026年09期\" loading=\"lazy\"><p>2026年09期 · 当前仅有封面资源，内页原貌版待授权接入。</p></dialog>"
-  },
-  {
-    "id": "refmember",
-    "title": "单刊会员说明",
-    "group": "单刊与旧版",
-    "when": "旧版刊物查看单刊会员",
-    "use": "了解权益覆盖范围，与全站会员分开。",
-    "html": "<dialog class=\"rd-modal\" aria-label=\"资源预览\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>单刊会员</h2><span class=\"rd-eyebrow\">读者 · 2026年09期</span><p>会员方案将列明文章、音视频、活动及往期的覆盖范围。</p><dl class=\"rd-facts\"><div><dt>价格</dt><dd>待配置</dd></div><div><dt>阅读范围</dt><dd>待确认</dd></div><div><dt>有效期限</dt><dd>以正式商品为准</dd></div></dl><p class=\"rd-note\">当前为方案展示，尚未开放下单。</p></dialog>"
-  },
-  {
     "id": "tool",
     "title": "图书工具预览",
-    "group": "单刊与旧版",
-    "when": "旧版图书页点击自测等工具",
+    "group": "阅读与检索",
+    "when": "图书页点击自测等工具",
     "use": "查看功能说明，前往原站使用。",
     "html": "<dialog class=\"rd-modal\" aria-label=\"第一财经 · 往期杂志\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>自测</h2><p class=\"rd-meta\">《古希腊科学》</p><p>检验理解，回看薄弱处</p><a class=\"rd-button rd-primary\" target=\"_blank\" rel=\"noopener noreferrer\">前往原站查看</a></dialog>"
   },
   {
     "id": "rd",
     "title": "资源分享",
-    "group": "单刊与旧版",
+    "group": "阅读与检索",
     "when": "通用资源页点击分享",
     "use": "复制当前资源的访问地址。",
     "html": "<dialog class=\"rd-modal\" aria-label=\"第一财经 · 往期杂志\" open=\"\"><div class=\"rd-modal-top\"><span>龙源阅读 · 内容预览</span><button class=\"rd-button\" data-rd-close=\"\" aria-label=\"关闭预览\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></div><h2>分享这份阅读资源</h2><label>页面地址<input class=\"rd-share-url\" readonly=\"\" value=\"index.html#/magazines\"></label></dialog>"

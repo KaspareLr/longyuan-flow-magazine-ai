@@ -23,7 +23,7 @@ dialog{padding:0;width:min(1040px,96vw);height:min(900px,94dvh);max-width:none;m
 <nav aria-label="按场景筛选"></nav><div id="list"></div><p hidden id="empty">未找到弹窗，请更换关键词。</p>
 <dialog aria-labelledby="current"><div class="toolbar"><strong id="current"></strong><button id="size">手机尺寸</button><button id="prev">上一个</button><button id="next">下一个</button><button class="end" aria-label="关闭预览"><i class="font_family icon-Close"></i></button></div><div class="stage" id="big"></div><footer></footer></dialog>
 </main>
-<script src="dialog-cases.js?v=2"></script><script>
+<script src="dialog-cases.js?v=3"></script><script>
 const $=s=>document.querySelector(s),modal=$('dialog'),groups=[...new Set(cases.map(x=>x.group))];
 let active='全部',rows=[],current,mobile=false
 const details=x=>'<dl><dt>出现条件</dt><dd>'+x.when+'</dd><dt>操作说明</dt><dd>'+x.use+'</dd></dl>'
@@ -36,10 +36,10 @@ function frame(host,x,large=false){
  else if(x.id==='supplement'||x.group==='购买与支付'||['plan','renew','topup','custom'].includes(x.id))css.push('magazine-checkout')
  else if(x.group==='可信与问答')css.push('ai-conversation','kexin-report')
  else if(x.id==='shareMag')css.push('magazine-home-v3')
- else if(x.id==='paper')css.push('styles/academic')
+ 
  else if(x.id==='filter')css.push('club-search')
  else if(x.id==='guide')css.push('styles/periodical-layout','styles/home-guide-journey','guide-unified','ai-conversation','qikan-mobile')
- else if(x.group==='单刊与旧版'||x.id==='archive')css.push('signed-membership','styles/resource-details','styles/periodical-layout')
+ else if(['tool','rd','archive'].includes(x.id))css.push('styles/resource-details','styles/periodical-layout')
  else if(x.group==='阅读与检索')css.push('portal','article-reader','reader-mobile-toc','issue-preview','book-reader-workspace','magazine-original-toggle')
  css.push('dialog-style')
  el.width=narrow?390:1040;el.height=narrow?844:900
