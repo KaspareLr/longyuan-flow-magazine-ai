@@ -620,7 +620,10 @@ body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invi
 .dsu-plan-renewal:hover{color:#131921}
 .dsu-plan-purchase .dsu-plan-price-row{align-items:center;gap:6px}
 .dsu-renew-controls{text-align:right;margin-left:auto}
-.dsu-renew-controls small{display:block;color:#717886;font-size:12px;line-height:18px}
+.dsu-account-overview .dsu-summary .dsu-actions{justify-content:flex-end}
+@media(max-width:600px){
+ .dsu-account-overview .dsu-summary .dsu-actions:has(button){grid-column:1/-1}
+}
 @media(max-width:420px){
  .dsu-plan-price-row .dsu-price-amount strong{font-size:30px}
  .dsu-plan-price-row .dsu-price-quota{font-size:14px}

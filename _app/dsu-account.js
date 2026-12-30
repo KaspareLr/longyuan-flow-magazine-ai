@@ -226,11 +226,11 @@
     if (dialog.open) return Promise.resolve(false);
     dialog.classList.toggle('dsu-dialog-article',Boolean(article));
     dialog.innerHTML = article ? articleConfirmation(article, label) : `<form class="dsu-settings-form" novalidate>
+      <button type="button" class="dsu-purchase-close" data-cancel aria-label="关闭取消订阅弹窗" autofocus><i class="iconfont icon-Close" aria-hidden="true"></i></button>
       <header><h2 id="dsu-dialog-title">${esc(title)}</h2><p class="dsu-dialog-message">${esc(message)}</p></header>
       <p id="dsu-dialog-status" role="status" class="dsu-error"></p>
       <footer class="dsu-dialog-actions">
         ${accountLink?`<a href="${esc(accountURL)}">前往 DSU 账户</a>`:''}
-        <button type="button" class="dsu-button" data-cancel autofocus>取消</button>
         <button type="submit" class="dsu-button dsu-primary">${esc(label)}</button>
       </footer></form>`;
     return new Promise(resolve => {
@@ -402,7 +402,6 @@
       </div>
       <div class="dsu-renew-controls">
         <button type="button" role="switch" class="dsu-switch dsu-plan-renewal" data-renew-plan="${base}" aria-label="${tier}连续包${cycle}" aria-checked="${auto}">连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span></button>
-        <small>${auto?'每'+cycle+'自动续费':'到期不续费'}</small>
       </div>
     </div>
     ${subscribed?`<a class="dsu-button dsu-primary dsu-plan-buy" href="#/me?tab=dsu&amp;view=plan">管理连续包${cycle}</a>`:`<button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${key}">开通${auto?plan.name:tier}</button>`}`;
@@ -676,11 +675,11 @@
           <strong>${member?`<a href="#/me?tab=dsu${planManagement?'':'&amp;view=plan'}" aria-label="管理${esc(planFor(plan).name)}">${esc(planFor(plan).name)}</a>`:'尚未订阅'}</strong>
           <p class="dsu-card-detail">${expiry}</p>
         </div>
-        <a class="dsu-button" href="#/membership">购买会员</a>
-        ${planManagement?`<div class="dsu-account-card-settings dsu-actions">
-          ${plan.autoRenew?'<button type="button" class="dsu-button" data-dsu-cancel>取消订阅</button>':
-            '<button type="button" class="dsu-button" data-dsu-renew>续费</button>'}
-        </div>`:''}
+        <div class="dsu-actions">
+          ${planManagement?(plan.autoRenew?'<button type="button" class="dsu-button" data-dsu-cancel>取消订阅</button>':
+            '<button type="button" class="dsu-button" data-dsu-renew>续费</button>'):''}
+          <a class="dsu-button" href="#/membership">购买会员</a>
+        </div>
       </section>
       <section class="dsu-section dsu-usage"><h3>会员额度用量</h3>
         <div class="dsu-usage-progress">
