@@ -606,7 +606,7 @@ body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invi
  position:relative;display:grid;place-items:center;height:166px;margin:0 -28px 4px;
  background:radial-gradient(ellipse at 50% 40%,#fff9,transparent 43%),linear-gradient(165deg,#96bcff50,transparent 70%),linear-gradient(195deg,#b9a3ff52,transparent 75%);
 }
- .invite-art svg {position:absolute;inset:0}
+ .invite-art img {position:absolute;inset:0;margin:auto;width:100%;height:88%;object-fit:contain;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
 @media(max-width:440px){
  .dsu-member-invite .invite-art {height:140px;margin-inline:-20px}
  .dsu-member-invite li {font-size:13px;gap:10px}
