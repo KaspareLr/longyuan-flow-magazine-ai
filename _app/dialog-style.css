@@ -117,3 +117,18 @@ dialog :is(button,a):focus-visible {
 
 /* Keep action links legible when a page supplies its own link color. */
 dialog .dsu-button.dsu-primary { color:#fff; }
+
+#mh-share-dialog{box-sizing:border-box;width:min(480px,calc(100% - 32px));padding:20px;color:#131921;background:white;border:0;border-radius:var(--qikan-dialog-radius);box-shadow:var(--qikan-dialog-shadow)}
+#mh-share-dialog .mh-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:24px}
+#mh-share-dialog h2{margin:0;font-size:20px;line-height:1.4;font-weight:700}
+#mh-share-dialog #mh-close-share{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:12px;background:transparent;cursor:pointer}
+#mh-share-dialog p{font-size:14px;line-height:24px;color:#909399;margin:20px 0}
+#mh-share-dialog label{font-size:12px;color:#909399}
+#mh-share-dialog .mh-copy-row{display:flex;gap:12px;margin-top:10px}
+#mh-share-dialog input{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid #ebeef5;border-radius:12px;font-size:14px;background:white;color:#131921}
+#mh-share-dialog #mh-copy{flex:none;cursor:pointer;padding:12px 16px;border:0;min-height:48px;border-radius:100px;color:white;background:#131921;font-size:14px;font-weight:700}
+@media(max-width:760px){
+ #mh-share-dialog{margin:auto auto 12px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ #mh-share-dialog .mh-copy-row{flex-wrap:wrap}
+ #mh-share-dialog #mh-copy{width:100%}
+}

@@ -397,9 +397,7 @@
     case 'share':{
      const url=new URL(location.pathname,location.origin)
      url.hash='/search?'+new URLSearchParams({from:'kexin',example:JSON.stringify(r)})
-     show('分享报告','<p>链接包含问题和研究设置，仅限能访问本站的人打开。</p><textarea readonly aria-label="分享链接"></textarea><button class="btn-text">复制链接</button> <span role="status"></span>')
-     dialog.querySelector('textarea').value=url.href
-     dialog.querySelector('.btn-text').onclick=()=>copy(url.href,dialog.querySelector('.btn-text'))
+     window.qikanShare('报告',r.q,url.href)
     }
    }
   }

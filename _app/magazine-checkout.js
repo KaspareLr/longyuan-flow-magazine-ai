@@ -172,8 +172,10 @@
      dialog.querySelector('.mh-dialog-head button').setAttribute('aria-label','关闭支付结果');
     }else dialog.querySelector('[data-payment-receipt]').textContent=provider.label+' · '+format(amount);
    }catch(err){
-    error.textContent=err.message||'订单提交失败，请重试。';
-    error.hidden=false;
+    if(paid)throw err;
+    dialog.addEventListener('close',()=>previewFailure(new URL('https://kasparelr.github.io/agentui-shared-images/objects/01/01c55dbd10892cc3f2fe5be145ea8b6b5afd6c85f30833c4ad5fff5d9c08114a.webp',assets),()=>{},err?.message),{once:true});
+    dialog.close();
+    return;
    }finally{
     processing=false;
     controls.forEach(control=>{control.disabled=false;});
@@ -194,7 +196,7 @@
   document.body.append(dialog);
   dialog.showModal();
  }
- function previewFailure(image,onClose){
+ function previewFailure(image,onClose,reason){
   if(activeDialog?.open)return;
   const dialog=document.createElement('dialog');
   activeDialog=dialog;
@@ -206,7 +208,7 @@
     image,
     title:'支付失败',
     step:'failure',
-    receipt:'请确认支付方式可用，再重新发起支付。',
+    receipt:escape(reason||'请确认支付方式可用，再重新发起支付。'),
     button:'返回'
    })}`;
   dialog.querySelector('[data-payment-action=done]').addEventListener('click',()=>dialog.close());

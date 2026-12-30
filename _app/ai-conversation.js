@@ -49,23 +49,24 @@
   if(!request?.remember||!request.preference)return;
   try{localStorage.setItem(request.preference,'1')}catch{}
  }
- function quoteHTML(){
+ function quoteHTML(quoteState=quote){
+  const request=quoteState;
   const {available}=qikanDSU.summary();
-  const guest=quote.report&&!window.clubSession?.profile
+  const guest=request.report&&!window.clubSession?.profile
   const sufficient=available>=qikanDSU.aiPrice;
-  if(quote.skip&&quote.charging&&sufficient&&!guest)return '';
+  if(request.skip&&request.charging&&sufficient&&!guest)return '';
   return `
    <div class="ai-cost-prompt">
-    <button type="button" data-ai-cost-cancel aria-label="关闭" title="关闭" ${quote.charging?'disabled':''}>${icon('Close')}</button>
+    <button type="button" data-ai-cost-cancel aria-label="关闭" title="关闭" ${request.charging?'disabled':''}>${icon('Close')}</button>
     <div class="ai-cost-copy">
      <span class="ai-cost-title">每次 ${qikanDSU.aiPrice} DSU</span>
      <span>提问、追问、重新生成、深度搜索同价。</span>
      <span class="ai-cost-balance">${guest?"登录后查看可用额度":sufficient?`当前可用 ${available} DSU`:'额度不足，请充值'}</span>
-     ${!guest&&sufficient&&quote.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${quote.remember?'checked':''} ${quote.charging?'disabled':''}><span>以后自动扣费，不再确认</span></label>`:''}
-     ${quote.error?`<span role="alert">${esc(quote.error)}</span>`:''}
+     ${!guest&&sufficient&&request.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${request.remember?'checked':''} ${request.charging?'disabled':''}><span>以后自动扣费，不再确认</span></label>`:''}
+     ${request.error?`<span role="alert">${esc(request.error)}</span>`:''}
     </div>
     <div class="ai-cost-actions">
-     ${guest?`<button type="button" data-ai-cost-login>登录</button>`:sufficient?`<button type="button" data-ai-cost-confirm ${quote.charging?'disabled':''}>确认</button>`:`<a href="${esc(qikanDSU.membershipURL)}">购买</a>`}
+     ${guest?`<button type="button" data-ai-cost-login>登录</button>`:sufficient?`<button type="button" data-ai-cost-confirm ${request.charging?'disabled':''}>确认</button>`:`<a href="${esc(qikanDSU.membershipURL)}">购买</a>`}
     </div>
    </div>`;
  }
@@ -169,7 +170,15 @@
   const [route, query] = location.hash.split('?');
   const params = new URLSearchParams(query);
   const scene = params.get('a2ui');
-  if(!window.longyuanA2UIAnswers || !['demo','alternate'].includes(scene))return null;
+  if(!['demo','alternate'].includes(scene))return null;
+  if(!window.longyuanA2UIAnswers){
+   if(mode!=='guide'||params.get('resource')!=='第一财经')return null;
+   const link=document.createElement('a');
+   link.className='dsu-button';
+   link.href='portal.html#/article/0?context=magazine&resource=第一财经&continuous=1';
+   link.textContent='阅读《你睡得好吗？》原文';
+   return link;
+  }
   const matches = mode==='research' ? researchRoute() :
    route.startsWith('#/article/') && params.get('resource')==='第一财经' && params.get('full')!=='1';
   return matches ? window.longyuanA2UIAnswers.demoThread(mode,Number(scene==='alternate')) : null;
@@ -277,7 +286,7 @@
   }
   if(input.value.trim()){leaveAnswerDemo();showQuote(input.value,form.matches('.pe-chat-form'));}},true);
  document.addEventListener('change',event=>{
-  if(quote&&event.target.matches('[data-ai-remember]'))quote.remember=event.target.checked;
+  if(quote&&!event.target.closest('[data-local-quote]')&&event.target.matches('[data-ai-remember]'))quote.remember=event.target.checked;
  });
  document.addEventListener('input',event=>{
   if(!event.target.matches('textarea'))return;
@@ -301,7 +310,7 @@
   if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('dialog[open]')&&closeMobileHistory())event.preventDefault();
  });
  document.addEventListener('click',async event=>{
-  const b=event.target.closest('button');if(!b)return;
+  const b=event.target.closest('button');if(!b||b.closest('[data-local-quote]'))return;
   if(b.hasAttribute('data-ai-cost-login')){quote=null;render();window.clubSession.login();return}
   if(b.hasAttribute('data-ai-cost-cancel')){quote=null;render();return;}
   if(b.hasAttribute('data-ai-cost-confirm')){await confirmQuote();return;}
@@ -498,6 +507,38 @@
   render();
   if(question&&window.clubSession?.profile)showQuote(question);
  }
- window.longyuanConversation={open,startResearch,refresh:render};window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#/search'))open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));else render();});
+ // Use the same inline prompt for standalone guide and topic forms.
+ function confirmAt(question,anchor){
+  if(!anchor||!qikanDSU.signedIn()||!qikanDSU.requireMember('ai'))return false;
+  const preference=qikanDSU.aiPromptKey('confirm'),request={question,preference};
+  if(!preference||anchor.previousElementSibling?.hasAttribute('data-local-quote'))return false;
+  const host=document.createElement('div');
+  host.setAttribute('data-local-quote','');
+  anchor.before(host);
+  return new Promise(resolve=>{
+   function finish(ok){
+    window.removeEventListener('hashchange',cancel);
+    host.remove();resolve(ok);
+   }
+   function cancel(){if(!request.charging)finish(false)}
+   async function submit(){
+    if(request.charging)return;
+    if(preference!==qikanDSU.aiPromptKey('confirm'))return finish(false);
+    request.charging=true;host.innerHTML=quoteHTML(request);
+    try{await qikanDSU.chargeAI(question);remember(request);finish(true)}
+    catch(error){request.charging=false;request.error=error.message;host.innerHTML=quoteHTML(request)}
+   }
+   window.addEventListener('hashchange',cancel);
+   host.onchange=e=>{e.stopPropagation();request.remember=e.target.checked};
+   host.onclick=e=>{
+    e.stopPropagation();
+    if(e.target.closest('[data-ai-cost-confirm]'))submit();
+    else if(e.target.closest('[data-ai-cost-cancel],a'))cancel();
+   };
+   host.innerHTML=quoteHTML(request);
+   try{if(localStorage.getItem(preference)==='1'&&qikanDSU.summary().available>=qikanDSU.aiPrice)submit()}catch{}
+  });
+ }
+ window.longyuanConversation={open,startResearch,confirmAt,refresh:render};window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#/search'))open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));else render();});
  window.addEventListener('storage',event=>{if(event.key===key){try{state=JSON.parse(event.newValue);render();}catch{}}});if(location.hash.split('?')[0]==='#/search')open(new URLSearchParams(location.hash.split('?')[1]||'').get('q'));else render();const pending=current();if(pending?.pending&&pending.messages.at(-1)?.role==='assistant')pump(pending,pending.messages.at(-1),pending.pending);
 })();

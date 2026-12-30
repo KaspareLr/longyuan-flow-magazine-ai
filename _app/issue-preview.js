@@ -278,7 +278,8 @@
    <span role="status"></span>`);
   actions.querySelectorAll('[data-copy]').forEach(button=>button.onclick=async()=>{
    const share=button.dataset.copy==='link';
-   const value=share?link:citation+' '+link;
+   if(share)return window.qikanShare('文章',a.title,link);
+   const value=citation+' '+link;
    try{
     await navigator.clipboard.writeText(value);
     const status=actions.querySelector('[role=status]');

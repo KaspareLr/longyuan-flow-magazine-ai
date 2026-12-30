@@ -96,7 +96,7 @@
  }
  // Capture only this experiment's form, before the original demo reply handler.
  window.addEventListener('submit',async event=>{const form=event.target.closest('.pe-chat-form'),chat=form?.closest('[data-issue-guide]');if(!chat)return;event.preventDefault();event.stopImmediatePropagation();if(!window.clubIssuePreview?.hasGuideAccess())return;const input=form.querySelector('textarea'),q=input.value.trim();if(!q)return;const state=mounted.get(chat),mode=state.mode;
-  if(mode==='llm'&&!await qikanDSU.confirmAI(q))return;
+  if(mode==='llm'&&!await qikanDSU.confirmAI(q,form))return;
   if(mounted.get(chat)!==state)return;
   addReply(chat,state,mode,q);input.value='';
  },true);

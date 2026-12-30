@@ -386,19 +386,8 @@
     catch{showInsufficient();return false;}
     finally{button.disabled=false;}
   }
-  async function confirmAI(question){
-    if(!requireMember())return false;
-    const owner=identity(profile());
-    const available=summary().available;
-    if(available<aiPrice){
-      const proceed=await confirm({title:'AI 问答额度不足',message:`提问、追问、重新生成或深度搜索，每次固定扣除 ${aiPrice} DSU。当前可用 ${available} DSU。`,label:'继续',submit:()=>{}});
-      if(proceed)window.magazineCheckout.open({title:'补充问答额度',price:aiPrice,dsu:{available:()=>summary().available,membershipURL,balanceOnly:true}});
-      return false;
-    }
-    return confirm({title:'确认问答消耗',message:`提问、追问、重新生成或深度搜索，每次固定扣除 ${aiPrice} DSU。当前可用 ${available} DSU。`,label:'确认提问',submit:()=>change(state=>{
-      if(identity(profile())!==owner)throw Error('账号已切换，请重试。');
-      applyCharge(state,'ai',question,aiPrice);
-    })});
+  function confirmAI(question,anchor=document.querySelector('#generate-dsu')){
+    return window.longyuanConversation.confirmAt(question,anchor);
   }
   async function spendAI(question,operation){
     await change(state=>{
@@ -1064,3 +1053,28 @@
   if(header)new MutationObserver(refreshAvatarUsage).observe(header,{childList:true,subtree:true});
   refreshAvatarUsage();
 })();
+
+// All share actions use the publication dialog, including the manual copy fallback.
+window.qikanShare = function(kind,title,url){
+ let dialog=document.getElementById('mh-share-dialog');
+ if(!dialog){
+  dialog=document.createElement('dialog');
+  dialog.id='mh-share-dialog';
+  dialog.innerHTML=`<div class="mh-dialog-head"><h2></h2><button id="mh-close-share" aria-label="关闭分享"><i class="iconfont icon-Close" aria-hidden="true"></i></button></div><p></p><label for="mh-share-url"></label><div class="mh-copy-row"><input id="mh-share-url" readonly><button class="mh-button mh-primary" id="mh-copy">复制链接</button></div>`;
+  document.body.append(dialog);
+ }
+ dialog.setAttribute('aria-label','分享'+kind);
+ dialog.querySelector('h2').textContent='分享'+(kind==='刊物'?'这本刊':kind);
+ dialog.querySelector('p').textContent=kind==='报告'?'链接包含问题和研究设置，分享前请核对内容。':'把《'+title+'》分享给同样好奇世界的人。';
+ dialog.querySelector('label').textContent=kind+'链接';
+ const input=dialog.querySelector('input'),copy=dialog.querySelector('#mh-copy');
+ input.value=url;
+ copy.textContent='复制链接';
+ dialog.querySelector('#mh-close-share').onclick=()=>dialog.close();
+ copy.onclick=async()=>{
+  input.select();
+  try{await navigator.clipboard.writeText(input.value);copy.textContent='已复制'}
+  catch{input.focus();input.select();copy.textContent='请手动复制'}
+ };
+ dialog.showModal();
+};
