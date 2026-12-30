@@ -10,7 +10,7 @@
  const yuan=new Intl.NumberFormat('zh-CN',{style:'currency',currency:'CNY'});
  const dialogHead=({title,compact,closeLabel='关闭支付'})=>`
    <div class="mh-dialog-head"><h2 id="qikan-checkout-title">${escape(title)}</h2>
-    <form method="dialog"><button aria-label="${closeLabel}"><img src="${new URL(compact?'../auth/close.svg':'checkout-close.svg',assets)}" alt=""></button></form>
+    <form method="dialog"><button aria-label="${closeLabel}"><i class="iconfont icon-Close" aria-hidden="true"></i></button></form>
    </div>`;
  const compactResult=({image,title,receipt,button='返回',step='success',hidden=false})=>`
    <section data-payment-step="${step}"${hidden?' hidden':''}>

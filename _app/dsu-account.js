@@ -348,7 +348,7 @@
     const sufficient = available >= articlePrice;
     const source = quota === articlePrice ? '会员额度' : '充值余额';
     return `<form class="dsu-purchase">
-      <button type="button" class="dsu-purchase-close" data-cancel aria-label="关闭解锁弹窗" autofocus>×</button>
+      <button type="button" class="dsu-purchase-close" data-cancel aria-label="关闭解锁弹窗" autofocus><i class="iconfont icon-Close" aria-hidden="true"></i></button>
       <span class="dsu-purchase-icon" aria-hidden="true"><i class="iconfont icon-Lock"></i></span>
       <h2 id="dsu-dialog-title">解锁全文</h2>
       <p class="dsu-purchase-title">${esc(article)}</p>

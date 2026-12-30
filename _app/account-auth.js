@@ -17,7 +17,7 @@
  const dialog = document.createElement('dialog');
  dialog.className = 'club-account-dialog qikan-auth-dialog qikan-auth-styled';
  dialog.setAttribute('aria-labelledby','qikan-auth-title');
- dialog.innerHTML = `<button type="button" class="qikan-auth-close" aria-label="关闭账号弹窗"><img src="${authAsset('close.svg')}" alt=""></button><div data-auth-content></div>`;
+ dialog.innerHTML = `<button type="button" class="qikan-auth-close" aria-label="关闭账号弹窗"><i class="iconfont icon-Close" aria-hidden="true"></i></button><div data-auth-content></div>`;
  document.body.append(dialog);
  const content = dialog.querySelector('[data-auth-content]');
  const close = dialog.querySelector('.qikan-auth-close');

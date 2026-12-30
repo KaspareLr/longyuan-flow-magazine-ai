@@ -38,7 +38,7 @@ dialog :is(.qikan-auth-close,.mh-dialog-head button,.dsu-purchase-close,.signed-
   padding:0;
   border:0;
   border-radius:12px;
-  background:var(--qikan-close-fill,transparent) url("assets/auth/close.svg") center no-repeat;
+  background:var(--qikan-close-fill,transparent);
   font-size:0;
   cursor:pointer;
 }
@@ -47,13 +47,24 @@ dialog :is(.qikan-auth-close,.mh-dialog-head button,.dsu-purchase-close,.signed-
   .book-notes-drawer > header button,.reader-directory-heading button):hover {
   --qikan-close-fill:#f5f7fa;
 }
-dialog :is(.qikan-auth-close,.mh-dialog-head button,.dsu-purchase-close,.signed-dialog-close,
-  .club-dialog-close,#mh-close-share,#academic-reader-close,[data-rd-close],
-  .book-notes-drawer > header button,.reader-directory-heading button) > :is(i,img,svg,span) {
-  visibility:hidden;
+/* Close occupies one third of the local font em. Keep the line box inside the target. */
+:is(dialog,body) button:is([aria-label^="关闭"],[aria-label="合上杂志"],[data-rd-close],.club-dialog-close,.signed-dialog-close,#mh-close-share,#academic-reader-close) > :is(.icon-Close,.icon-Close1) {
+  display:flex;justify-content:center;align-items:center;
+  place-items:center;
+  width:20px;
+  height:20px;
+  line-height:20px;
+  font:normal 42px/20px "font_family" !important;
+  pointer-events:none;
 }
-body:has(.portal-reader.night) .book-notes-drawer > header button {
-  background-color:#c5ccd6;
+button[aria-label^="关闭"] > :is(.icon-Close,.icon-Close1)::before,
+button[data-rd-close] > .icon-Close::before {
+  font-size:42px !important;
+  line-height:inherit;
+  content:"\e642";
+}
+.ai-cost-prompt > button[data-ai-cost-cancel] {
+ width:30px;height:30px;left:-14px;top:-14px;
 }
 dialog:is(.dsu-dialog,.signed-member-dialog,.kx-settings,#portal-dialog,#mh-share-dialog)
   :is(.dsu-primary,.dsu-purchase-primary,.button.dark,.btn-dark,#mh-copy) {
@@ -91,7 +102,7 @@ dialog :is(button,a):focus-visible {
   width:32px;
   height:32px;
   border-radius:12px;
-  background:var(--qikan-close-fill,transparent) url("assets/auth/close.svg") center no-repeat;
+  background:var(--qikan-close-fill,transparent);
 }
 
 /* Keep action links legible when a page supplies its own link color. */
