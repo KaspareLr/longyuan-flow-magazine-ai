@@ -29,7 +29,22 @@
 
  function eventDetail(){const e=eventData.find(e=>e.id===routeId)||eventData[0];return `<div class="portal-event-detail"><img src="${e.cover}" alt="${e.title}"><article><span class="club-overline">READING EVENT · ${e.status}</span><h1>${e.title}</h1><p>${e.summary}</p><dl class="portal-facts"><div><dt>${uiIcon('Calendar')}活动时间</dt><dd>${e.date}</dd></div><div><dt>${uiIcon('Location')}活动地点</dt><dd>${e.location}</dd></div><div><dt>${uiIcon('Group')}参与方式</dt><dd>${e.status==='已结束'?'活动已结束，可查看回顾。':'读书会会员可参与，限额 30 人。'}</dd></div><div><dt>${uiIcon('Book')}活动安排</dt><dd>开场导读 · 作品共读 · 自由交流 · 阅读分享</dd></div></dl><button class="button dark" data-register="${e.id}">${e.status==='已结束'?'收藏活动回顾':session.read('event-'+e.id,false)?'已报名 · 查看报名信息':'报名参加'}</button>${e.demo?'':''}</article></div>`+section('ABOUT THE EVENT','在交流中，再读一遍',`<div class="portal-community"><article><h3>带着一个问题来</h3><p>你可以提前选读作品，标记感兴趣的段落。活动中，领读人将带领大家理解文字、交换观察。</p></article><article><h3>带走一份新发现</h3><p>不需要标准答案。试着听听不同的阅读经验，让一本书在交流中，呈现更多可能。</p></article></div>`)}
  function membership(){return qikanDSU.membership(params.get('plan'),params.get('period'));}
- function my(){if(!session.profile)return title('MY READING SPACE','你的阅读，<br><em>值得好好收藏。</em>','登录后管理个人资料、查看会员、收藏内容，把每天的阅读留在这里。')+`<div class="portal-empty"><h2>欢迎加入龙源读书会</h2><p>设置一个昵称，即可体验完整的个人空间。</p><button class="button dark" data-club-login>登录</button></div>`;const p=session.profile,m=session.membership;
+ function cancelAccountLogin(){
+  if(route==='me'&&!session.profile)location.replace(new URL('index.html#/frontpage',window.clubRootURL));
+ }
+ function openAccountLogin(){
+  if(route!=='me'||session.profile)return;
+  session.login();
+  document.querySelector('.qikan-auth-dialog').addEventListener('close',cancelAccountLogin,{once:true});
+ }
+ function my(){
+  if(!session.profile){
+   // Keep the complete account hash until club-session-change re-renders the requested tab.
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openAccountLogin,{once:true});
+   else openAccountLogin();
+   return '';
+  }
+  const p=session.profile,m=session.membership;
  const tabs=[['overview','Book','我的阅读'],['profile','user_s','基本信息'],['password','EditPen','修改密码'],['dsu','Wallet','会员与 DSU'],['payments','Wallet','消费记录']];
  const {plan,expires,available,purchase,answers}=qikanDSU.accountSummary();
  const format=value=>value.toLocaleString('zh-CN');

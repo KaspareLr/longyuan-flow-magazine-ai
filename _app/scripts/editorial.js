@@ -57,15 +57,6 @@ const editorialBooks = [
   if(target.dataset.scrollTo){event.preventDefault();document.getElementById(target.dataset.scrollTo).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}
  });
  // Place the catalogue alongside its ranking rail, preserving all existing cards and route links.
- const catalog=one('#view-magazines'),sections=[...catalog.querySelectorAll(':scope > .content')];
- const layout=document.createElement('div');layout.className='catalog-layout';
- const main=document.createElement('div');main.className='catalog-main';
- const feature=document.createElement('a');feature.className='catalog-feature';feature.href='#/magazine/读者';
- feature.innerHTML=`<div><span class="eyeline">编辑主推 / 人文阅读</span><h2>读一些文字，<br>也读懂一些生活。</h2><p>从《读者》出发，在故事与随笔之间，发现日常生活里的细微光亮。</p><span class="story-link">走进这本刊 ${icon('Arrow_Forward-2')}</span></div><img src="assets/longyuan-home/duzh202220-z.jpg" alt="读者封面">`;
- main.append(feature,...sections.slice(1));layout.append(main,sections[0]);catalog.append(layout);
- let category='all';
- function filterCatalog(){const q=one('#magazine-keyword').value.trim().toLowerCase();let total=0;all('[data-mag-filter]').forEach(card=>{const visible=(category==='all'||card.dataset.category===category)&&card.textContent.toLowerCase().includes(q);card.hidden=!visible;card.style.display='';if(visible)total++});one('#catalog-count').textContent=`${total} 本可探索的期刊`;one('#catalog-empty').hidden=total>0;all('[data-filter-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterCategory===category)))}
- one('#magazine-keyword').addEventListener('input',filterCatalog);document.addEventListener('click',event=>{const b=event.target.closest('[data-filter-category]');if(b){category=b.dataset.filterCategory;filterCatalog()}});filterCatalog();
  const topics={city:['城市更新：重新想象我们的生活','城市、公共空间与日常生活'], 'ai-class':['当 AI 走进课堂','教育、技术与学习方式'],aging:['银发时代的美好日常','社会趋势、消费与生活方式'],reading:['数字时代的深度阅读','阅读方式、信息与思考'],'city-culture':['城市文化与公共空间','社区、街道与文化生活'],'family-reading':['家庭阅读习惯养成','亲子陪伴、教育与成长']};
  const realChapters={10:['FDE 的崛起','解决正确的问题','赢得客户','激活部署','守住续约','扩大收入','规模化复制','完整案例集'],8:['希腊古典时代的科学','西学东渐与近代中国科学技术的落后','中世纪后期欧洲学术的复兴'],7:['绪论','轴向拉伸、压缩与剪切','扭转','弯曲内力','弯曲应力','弯曲变形','应力、应变分析及强度理论','组合变形','压杆稳定','动载荷','交变应力','能量法','超静定结构']};
  function routeDetails(){
