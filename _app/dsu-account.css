@@ -585,18 +585,27 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-member-invite .dsu-invite-close:hover {background:var(--invite-tint);color:var(--invite-ink)}
 .dsu-member-invite h2 {outline:none!important;text-align:center;margin:0 0 6px;font-size:clamp(18px,5vw,23px);line-height:32px;color:inherit}
 .dsu-member-invite p {text-align:center;font-size:13px;margin:0;color:var(--invite-muted)}
-.dsu-member-invite section {padding:18px 20px;background:var(--invite-tint);border-radius:16px;margin:22px 0}
-.dsu-member-invite section div {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-weight:600}
-.dsu-member-invite strong {font-size:22px;color:var(--invite-accent);white-space:nowrap}
-.dsu-member-invite ul {margin:10px 0 0;padding:10px 0 0;border-top:1px solid #85858533;list-style:none;line-height:2}
-.dsu-member-invite li {display:flex;gap:16px;color:var(--invite-muted)}
-.dsu-member-invite li b {flex:none;color:var(--invite-ink)}
+.dsu-member-invite section {
+ display:flex;flex-direction:column;margin:20px 0;padding:10px;
+ border-bottom:1px solid #e4e7ed;
+}
+.dsu-member-invite ul {margin:0;padding:0;list-style:none}
+.dsu-member-invite li,.dsu-member-invite section div {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding-block:6px;text-align:end;
+}
+.dsu-member-invite li {color:#909399;font-size:12px;line-height:16px;font-weight:400}
+.dsu-member-invite li b {flex:none;font-weight:inherit}
+.dsu-member-invite section div {order:1;color:var(--invite-ink);font-size:16px;line-height:28px;font-weight:700;text-align:start}
+.dsu-member-invite section strong {white-space:nowrap;font-weight:inherit}
+body:has(.portal-reader.night) .dsu-member-invite li {color:var(--invite-muted)}
+body:has(.portal-reader.night) .dsu-member-invite section {border-color:#ffffff30}
 .dsu-member-invite a {display:block;padding:12px;text-align:center;border-radius:24px;background:var(--invite-accent);color:var(--invite-paper);font-weight:600;text-decoration:none}
 .dsu-member-invite a:hover {filter:brightness(.94)}
 .dsu-member-invite :is(a,button):focus-visible {outline:2px solid var(--invite-accent);outline-offset:2px}
 @media(max-width:440px){
  .dsu-member-invite {padding:0 20px 20px}
- .dsu-member-invite section {padding:14px;margin:18px 0}
+
 }
 @media(prefers-color-scheme:dark){
  .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#292f39;--invite-accent:#f4f6fb}
@@ -609,7 +618,7 @@ body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invi
  .invite-art img {position:absolute;inset:0;margin:auto;width:100%;height:88%;object-fit:contain;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
 @media(max-width:440px){
  .dsu-member-invite .invite-art {height:140px;margin-inline:-20px}
- .dsu-member-invite li {font-size:13px;gap:10px}
+
 }
 @media(max-height:590px){.dsu-member-invite .invite-art {height:102px}}
 
