@@ -326,6 +326,26 @@
   function requireMember(scene='ai'){
     if(!signedIn())return false;
     if(purchasedMembership(load(identity(profile()))))return true;
+    return showInvitation(scene);
+  }
+  window.addEventListener('click',event=>{
+    if(profile())return;
+    const link=event.target.closest('a[href]');
+    if(!link)return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||url.hash.split('?')[0]!=='#/me'||new URLSearchParams(url.hash.split('?')[1]).get('tab')!=='dsu')return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    signedIn();
+    document.querySelector('.qikan-auth-dialog:modal')?.addEventListener('close',()=>{
+      if(profile())location.href=url.href;
+    },{once:true});
+  },true);
+  const previewScene=new URLSearchParams(location.search).get('previewInvite');
+  if(Object.hasOwn(inviteTitles,previewScene)){
+    window.addEventListener('DOMContentLoaded',()=>showInvitation(previewScene),{once:true});
+  }
+  function showInvitation(scene){
     invitation.querySelector('h2').textContent=inviteTitles[scene]||inviteTitles.ai;
     const avatar=invitation.querySelector('img');
     if(!avatar.hasAttribute('src'))avatar.src=new URL('assets/reading-guide-avatar-v3.png',root).href;

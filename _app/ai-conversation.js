@@ -37,7 +37,7 @@
   return history+question+(inlineQuote?quoteHTML():'');
  }
  function presentQuote(request){
-  if(window.clubSession?.profile&&!qikanDSU.requireMember(request.report?.deep?'deep':'ai'))return;
+  if(!qikanDSU.requireMember(request.report?.deep?'deep':'ai'))return;
   const sufficient=qikanDSU.summary().available>=qikanDSU.aiPrice;
   const preference=sufficient?qikanDSU.aiPromptKey('confirm'):null;
   quote={...request,preference};
@@ -263,6 +263,7 @@
   generate(c,request.question);
  }
  document.addEventListener('submit',event=>{const form=event.target.closest('.ai-composer,.pe-chat-form');if(!form||form.closest('[data-issue-guide]'))return;event.preventDefault();event.stopImmediatePropagation();if(busy){stop();render();return;}const input=form.querySelector('textarea');
+  if(input.value.trim()&&!qikanDSU.signedIn())return;
   if(form.classList.contains('is-kexin-composer')&&!window.kexinComposer?.canSend(form,input.value.trim()))return;
   if(form.classList.contains('is-kexin-composer')&&window.kxReport&&(current()?.reportDemo||(!current()?.messages.length&&researchRoute()))){
    const q=input.value.trim()
