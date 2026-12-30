@@ -54,12 +54,12 @@ dialog :is(.qikan-auth-close,.mh-dialog-head button,.dsu-purchase-close,.signed-
   width:20px;
   height:20px;
   line-height:20px;
-  font:normal 42px/20px "font_family" !important;
+  font:normal 34px/20px "font_family" !important;
   pointer-events:none;
 }
 button[aria-label^="关闭"] > :is(.icon-Close,.icon-Close1)::before,
 button[data-rd-close] > .icon-Close::before {
-  font-size:42px !important;
+  font-size:34px !important;
   line-height:inherit;
   content:"\e642";
 }
