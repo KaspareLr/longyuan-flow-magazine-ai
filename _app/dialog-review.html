@@ -30,7 +30,7 @@ const details=x=>'<dl><dt>出现条件</dt><dd>'+x.when+'</dd><dt>操作说明</
 function frame(host,x,large=false){
  const el=document.createElement('iframe')
  el.tabIndex=-1;el.title=x.title+' · 只读';el.setAttribute('sandbox','allow-same-origin')
- const narrow=large?mobile:['filter','guide','issueToc','bookToc'].includes(x.id)
+ const narrow=['filter','guide','issueToc'].includes(x.id)||mobile&&large||!large&&['filter','guide','issueToc','bookToc'].includes(x.id)
  const css=['styles','assets/font_icon/iconfont','dsu-account','form-fields']
  if(x.group==='账号')css.push('account-auth')
  else if(x.id==='supplement'||x.group==='购买与支付'||['plan','renew','topup','custom'].includes(x.id))css.push('magazine-checkout')
@@ -38,7 +38,7 @@ function frame(host,x,large=false){
  else if(x.id==='shareMag')css.push('magazine-home-v3')
  else if(x.id==='paper')css.push('styles/academic')
  else if(x.id==='filter')css.push('club-search')
- else if(x.id==='guide')css.push('styles/home-guide-journey','guide-unified','ai-conversation','qikan-mobile')
+ else if(x.id==='guide')css.push('styles/periodical-layout','styles/home-guide-journey','guide-unified','ai-conversation','qikan-mobile')
  else if(x.group==='单刊与旧版'||x.id==='archive')css.push('signed-membership','styles/resource-details','styles/periodical-layout')
  else if(x.group==='阅读与检索')css.push('portal','article-reader','reader-mobile-toc','issue-preview','book-reader-workspace','magazine-original-toggle')
  css.push('dialog-style')
@@ -58,7 +58,7 @@ function frame(host,x,large=false){
  }
  fit();const watcher=new ResizeObserver(fit);watcher.observe(target);watcher.observe(host);el.dispose=()=>watcher.disconnect()
  }
- el.srcdoc='<!doctype html><html lang="zh-CN"><head>'+css.map(f=>'<link rel="stylesheet" href="'+f+'.css">').join('')+'<style>html,body{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important;height:100%;display:grid!important;place-items:center;width:100%}dialog::backdrop{background:transparent!important;backdrop-filter:none!important}dialog[open]{position:relative!important;inset:auto!important;margin:auto!important;max-height:96vh!important;max-width:96vw!important;animation:none!important;transform:none!important}body *{animation:none!important;transition:none!important}body>.ai-cost-prompt{width:min(360px,90vw)}.iconfont{font-family:font_family!important;font-style:normal}.kr-drawer{position:relative!important;inset:auto!important;transform:none!important;background:white;max-height:90vh;overflow:auto}.qikan-guide-dialog[open]{max-width:100vw!important}.qikan-guide-dialog>.pe-chat{box-sizing:border-box!important;width:100%!important;max-width:100%!important}.native-original-pages figure:first-child{display:block!important;opacity:1!important}.native-original-pages img{max-height:82vh;object-fit:contain}</style></head><body class="magazine-home">'+x.html+'</body></html>'
+ el.srcdoc='<!doctype html><html lang="zh-CN"><head>'+css.map(f=>'<link rel="stylesheet" href="'+f+'.css">').join('')+'<style>html,body{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important;height:100%;display:grid!important;place-items:center;width:100%}dialog::backdrop{background:transparent!important;backdrop-filter:none!important}dialog[open]{position:relative!important;inset:auto!important;margin:auto!important;max-height:96vh!important;max-width:96vw!important;animation:none!important;transform:none!important}body *{animation:none!important;transition:none!important}body>.ai-cost-prompt{width:min(360px,90vw)}.iconfont{font-family:font_family!important;font-style:normal}.kr-drawer{position:relative!important;inset:auto!important;transform:none!important;background:white;max-height:90vh;overflow:auto}.qikan-guide-dialog[open]{max-width:100vw!important;max-height:100dvh!important;padding:0!important}.qikan-guide-dialog>.pe-chat{display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important}.native-original-pages figure:first-child{display:block!important;opacity:1!important}.native-original-pages img{max-height:82vh;object-fit:contain}</style></head><body class="magazine-home qikan-mobile-ready">'+x.html+'</body></html>'
  host.append(el)
 }
 function clear(el){el.querySelectorAll('iframe').forEach(f=>f.dispose?.());el.replaceChildren()}
@@ -85,7 +85,7 @@ function render(){
  }
 }
 function openCase(x){
- current=x;clear($('#big'));$('#current').textContent=x.title;$('#size').textContent=mobile?'切到桌面':'切到手机'
+ current=x;$("#size").hidden=["guide","filter","issueToc"].includes(x.id);clear($('#big'));$('#current').textContent=x.title;$('#size').textContent=mobile?'切到桌面':'切到手机'
  const n=rows.indexOf(x);$('#prev').disabled=n===0;$('#next').disabled=n===rows.length-1
  $('footer').innerHTML=details(x)+'<p>只读样例，内容与金额均为演示数据。可用左右方向键切换。</p>'
  if(!modal.open)modal.showModal()
