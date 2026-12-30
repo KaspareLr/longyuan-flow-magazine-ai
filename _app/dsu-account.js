@@ -298,17 +298,17 @@
     <div class="invite-art" aria-hidden="true">
       <img alt="" decoding="async">
     </div>
-    <h2 id="dsu-invite-title" tabindex="-1" autofocus>让好奇心，带你读得更远</h2>
-    <p id="dsu-invite-rule">开通期刊网会员后，即可使用和充值 DSU。</p>
+    <h2 id="dsu-invite-title" tabindex="-1" autofocus>请先开通期刊网会员</h2>
+    <p id="dsu-invite-rule">首次开通后，才能使用或充值 DSU 额度。</p>
     <section aria-label="月度会员权益">
       <div>月度会员每月可用 <strong>${monthlyQuota} DSU</strong></div>
       <ul>
         <li><b>阅读</b>解锁单篇文章，阅读整期杂志</li>
         <li><b>搜索</b>从期刊中查找可信来源</li>
-        <li><b>问答</b>与 AI 深入探讨感兴趣的问题</li>
+        <li><b>问答</b>向可信 AI 提问或追问</li>
       </ul>
     </section>
-    <a href="${esc(membershipURL)}">查看会员权益并开通</a>`;
+    <a href="${esc(membershipURL)}">去开通会员</a>`;
   invitation.querySelector('button').onclick=()=>invitation.close();
   invitation.querySelector('a').onclick=()=>invitation.close();
   document.body.append(invitation);
