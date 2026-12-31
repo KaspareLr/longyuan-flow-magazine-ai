@@ -170,9 +170,9 @@ const cases = [
     "id": "article",
     "title": "单篇额度不足",
     "group": "购买与支付",
-    "when": "单篇解锁扣费失败时",
-    "use": "无有效会员时显示「购买会员」，有效会员额度不足时显示「升级会员或购买额度」。过期用户仍可单独充值。",
-    "html": "<dialog class=\"qikan-checkout qikan-membership-checkout qikan-dsu-checkout\" aria-labelledby=\"qikan-checkout-title\" open=\"\">\n   \n   <div class=\"mh-dialog-head\"><h2 id=\"qikan-checkout-title\">文章购买</h2>\n    <form method=\"dialog\"><button aria-label=\"关闭支付\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></form>\n   </div>\n   \n   <form data-payment-step=\"choose\">\n    \n    <div class=\"mh-dsu-payment\">\n      <div><span>账户余额</span><strong data-publication-balance=\"\">0 DSU 可用</strong></div>\n      \n      <a class=\"dsu-button dsu-primary\" data-publication-recovery=\"\">升级会员或购买额度</a>\n    </div>\n    \n    \n   </form>\n   \n   </dialog>",
+    "when": "解锁单篇文章时可用额度不足 1 DSU",
+    "use": "核对文章标题、有效期、应付金额和账户余额，按会员状态购买会员或补充额度。",
+    "html": "<dialog class=\"qikan-checkout qikan-membership-checkout qikan-dsu-checkout\" aria-labelledby=\"qikan-checkout-title\" open=\"\">\n   \n   <div class=\"mh-dialog-head\"><h2 id=\"qikan-checkout-title\">单篇购买</h2>\n    <form method=\"dialog\"><button aria-label=\"关闭支付\"><i class=\"iconfont icon-Close\" aria-hidden=\"true\"></i></button></form>\n   </div>\n   \n   <dl class=\"mh-order-summary\">\n    <div><dt>购买内容</dt><dd>你睡得好吗？</dd></div><div><dt>有效期</dt><dd>永久有效</dd></div>\n    \n    <div><dt>应付金额</dt><dd><strong data-order-total=\"\">1 DSU</strong></dd></div>\n   </dl>\n   <form data-payment-step=\"choose\">\n    \n    <div class=\"mh-dsu-payment\">\n      <div><span>账户余额</span><strong data-publication-balance=\"\">0 DSU 可用</strong></div>\n      \n      <a class=\"dsu-button dsu-primary\" data-publication-recovery=\"\">升级会员或购买额度</a>\n    </div>\n    \n    \n   </form>\n   \n   </dialog>",
     "url": "portal.html#/article/0?context=magazine&resource=第一财经&continuous=1&full=1&single=1",
     "scene": "单篇阅读 · 解锁全文",
     "number": 17

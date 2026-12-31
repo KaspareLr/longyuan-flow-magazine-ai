@@ -36,7 +36,7 @@
   const paymentCode=method=>`<img src="${new URL('https://kasparelr.github.io/agentui-shared-images/objects/17/17e9295410354db62acca0d17bb01af04b3184d4d7c04e1167d4a3a49152df18.png',assets)}" alt="${method.label}二维码">`;
   dialog.innerHTML=`
    ${dialogHead({title:membership?product:title,compact})}
-   ${dsu?.balanceOnly?'':`<dl class="mh-order-summary">
+   <dl class="mh-order-summary">
     ${dsu?`<div><dt>购买内容</dt><dd>${escape(product)}</dd></div><div><dt>有效期</dt><dd>${escape(issue)}</dd></div>`:membership?`<div><dt>会员额度</dt><dd>${format(membership.quota)}</dd></div>
     <div><dt>有效期</dt><dd>${escape(issue)}</dd></div>
     <div><dt>续费方式</dt><dd>${escape(membership.renewal)}</dd></div>`:
@@ -44,7 +44,7 @@
     ${issue?`<div><dt>有效范围</dt><dd>${escape(issue)}</dd></div>`:''}`}
     ${minimum?`<div><dt>到账额度</dt><dd data-recharge-credit>${format(amount)}</dd></div>`:''}
     <div><dt>应付金额</dt><dd><strong data-order-total>${formatPayment(amount)}</strong></dd></div>
-   </dl>`}
+   </dl>
    <form data-payment-step="choose">
     ${minimum?`<fieldset class="mh-recharge-options">
       <legend>选择额度</legend>

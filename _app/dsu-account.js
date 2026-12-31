@@ -343,9 +343,9 @@
     </form>`;
   }
 
-  function showInsufficient(){
+  function showInsufficient(product){
     window.magazineCheckout.open({
-      title:'文章购买',price:articlePrice,
+      title:'单篇购买',product,issue:'永久有效',price:articlePrice,
       dsu:{available:()=>summary().available,isMember:()=>summary().isMember,membershipURL,balanceOnly:true}
     });
   }
@@ -362,7 +362,7 @@
       });
       return true;
     }
-    catch{showInsufficient();return false;}
+    catch{showInsufficient(button.dataset.title);return false;}
     finally{button.disabled=false;}
   }
   function confirmAI(question,anchor=document.querySelector('#generate-dsu')){
