@@ -34,7 +34,7 @@
   const history=c.messages.map((m,i)=>`<article class="ai-message ai-${m.role}"><div class="ai-message-body">${esc(m.report?m.text.replace(/^演示数据 · /,''):m.text).replace(/\n/g,'<br>')}${busy&&i===c.messages.length-1?'<span class="ai-cursor"></span>':''}</div>${!inlineQuote&&(c.research||c.researchURL||researchRoute())&&m.role==='assistant'&&m.status==='complete'?researchSources():''}<div class="ai-message-actions">${tools(m,i)}</div></article>`).join('');
   if(quote?.conversation!==c.id)return history;
   const question=quote.retry===null?`<article class="ai-message ai-user"><div class="ai-message-body">${esc(quote.question)}</div></article>`:'';
-  return history+question+(inlineQuote?quoteHTML():'');
+  return history+question;
  }
  function presentQuote(request){
   if(!qikanDSU.requireMember(request.report?.deep?'deep':'ai'))return;
@@ -202,7 +202,16 @@
    view.querySelectorAll('.ai-send').forEach(send=>{send.innerHTML=icon(busy?'Stop':'Arrow_Forward-2');send.setAttribute('aria-label',busy?'停止生成':'发送消息');});
   }
   document.querySelectorAll('.pe-chat:not([data-issue-guide])').forEach(chat=>{const box=chat.querySelector('.pe-chat-messages');const demo=answerDemo('guide');
-  syncDemoSend(chat.querySelector('.pe-chat-form'),Boolean(demo));
+  const composer=chat.querySelector('.pe-chat-form');
+  syncDemoSend(composer,Boolean(demo));
+  chat.querySelector('[data-guide-quote]')?.remove();
+  if(!demo&&composer&&c&&quote?.conversation===c.id){
+   const prompt=document.createElement('div');
+   prompt.dataset.guideQuote='';
+   prompt.innerHTML=quoteHTML();
+   composer.before(prompt);
+   box.scrollTop=box.scrollHeight;
+  }
   if(demo){box.replaceChildren(demo);box.dataset.aiSynced='true';return;}
   if(c&&(c.messages.length||quote?.conversation===c.id)){box.innerHTML=messageHTML(c);box.dataset.aiSynced='true';}else if(box.dataset.aiSynced){box.innerHTML=welcomeHTML();delete box.dataset.aiSynced;}const submit=chat.querySelector('[type=submit]');if(submit){submit.innerHTML=icon(busy?'Stop':'Arrow_Forward-2');submit.setAttribute('aria-label',busy?'停止生成':'发送提问');}const input=chat.querySelector('textarea');if(input&&document.activeElement!==input)input.value=c?.draft||'';});
  }
@@ -233,7 +242,7 @@
   presentQuote({conversation:c.id,question,retry,editing,context:fromGuide?context():null});
   requestAnimationFrame(()=>document.querySelectorAll('.ai-cost-prompt').forEach(node=>{
    if(!node.getClientRects().length)return;
-   const scroller=node.closest('.pe-chat-messages')||node.closest('.ai-workspace')?.querySelector('.ai-scroll');
+   const scroller=node.closest('.pe-chat')?.querySelector('.pe-chat-messages')||node.closest('.ai-workspace')?.querySelector('.ai-scroll');
    if(scroller)scroller.scrollTop=scroller.scrollHeight;
   }));
  }

@@ -346,7 +346,7 @@
   function showInsufficient(){
     window.magazineCheckout.open({
       title:'文章购买',price:articlePrice,
-      dsu:{available:()=>summary().available,membershipURL,balanceOnly:true}
+      dsu:{available:()=>summary().available,isMember:()=>summary().isMember,membershipURL,balanceOnly:true}
     });
   }
   async function purchaseArticle(button){
@@ -386,14 +386,33 @@
     const quota=active(state)?planFor(state.subscription).quota:0;
     const left=remaining(state);
     const used=state.records.filter(row=>month(row.time)===month(Date.now()));
-    return {left,quota,wallet:walletAvailable(state),available:left+walletAvailable(state),
+    return {isMember:active(state),left,quota,wallet:walletAvailable(state),available:left+walletAvailable(state),
       ai:used.reduce((total,row)=>total+(row.type==='ai'?row.amount:0),0),
       articles:used.reduce((total,row)=>total+(purchaseTypes.has(row.type)?row.amount:0),0)};
   }
-  function purchaseControls(base,auto,state){
+  function rollPlan(previous,current,forward){
+    if(!current||previous===current||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const fields='.dsu-price-amount,.dsu-price-quota,.dsu-cycle-label,.dsu-plan-description,.dsu-plan-features strong';
+    const old=[...previous.querySelectorAll(fields)].filter(node=>!node.hasAttribute("aria-hidden"));
+    current.querySelectorAll(fields).forEach((el,i)=>{
+      const before=old[i];
+      if(!before||before.textContent===el.textContent)return;
+      const from=before.cloneNode(true);
+      from.setAttribute('aria-hidden','true');
+      Object.assign(from.style,{position:'absolute',inset:'0',margin:'0',pointerEvents:'none'});
+      const box=document.createElement('div');
+      box.style.cssText='overflow:hidden;position:relative;min-width:0;white-space:nowrap';
+      el.replaceWith(box);
+      box.append(el,from);
+      const offset=forward?100:-100;
+      const timing={duration:310,easing:'cubic-bezier(.22,.68,.28,1)'};
+      from.animate({transform:['translateY(0)','translateY('+(-offset)+'%)']},timing);
+      el.animate({transform:['translateY('+offset+'%)','translateY(0)']},timing).onfinish=()=>box.replaceWith(el);
+    });
+  }
+  function purchaseControls(base,auto){
     const key=auto?base+'-auto':base;
     const plan=plans[key],cycle=plan.months===12?'年':'月';
-    const subscribed=auto&&state&&active(state)&&state.subscription.autoRenew&&state.subscription.code===key;
     const tier=base==='pro'?'Pro 会员':'AI 会员';
     return `<div class="dsu-plan-price-row">
       <div aria-live="polite">
@@ -401,19 +420,24 @@
         <p class="dsu-price-quota">每${cycle} <strong>${plan.quota.toLocaleString('zh-CN')} DSU</strong></p>
       </div>
       <div class="dsu-renew-controls">
-        <button type="button" role="switch" class="dsu-switch dsu-plan-renewal" data-renew-plan="${base}" aria-label="${tier}连续包${cycle}" aria-checked="${auto}">连续包${cycle}<span class="dsu-switch-track" aria-hidden="true"></span></button>
+        <button type="button" role="switch" class="dsu-switch dsu-plan-renewal" data-renew-plan="${base}" aria-label="${tier}连续包${cycle}" aria-checked="${auto}"><span class="dsu-cycle-label">连续包${cycle}</span><span class="dsu-switch-track" aria-hidden="true"></span></button>
       </div>
     </div>
-    ${subscribed?`<a class="dsu-button dsu-primary dsu-plan-buy" href="#/me?tab=dsu&amp;view=plan">管理连续包${cycle}</a>`:`<button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${key}">开通${auto?plan.name:tier}</button>`}`;
+    <button type="button" class="dsu-button dsu-primary dsu-plan-buy" data-dsu-checkout="${key}">开通${tier}</button>`;
   }
   document.addEventListener('click',event=>{
     const toggle=event.target.closest('[data-renew-plan]');
     if(!toggle)return;
-    const host=toggle.closest('.dsu-plan-purchase'),owner=identity(profile());
-    host.innerHTML=purchaseControls(toggle.dataset.renewPlan,toggle.getAttribute('aria-checked')!=='true',owner?load(owner):null);
+    const host=toggle.closest('.dsu-plan-purchase');
+    const previous=host.cloneNode(true);
+    host.innerHTML=purchaseControls(toggle.dataset.renewPlan,toggle.getAttribute('aria-checked')!=='true');
+    rollPlan(previous,host,toggle.getAttribute('aria-checked')!=='true');
     host.querySelector('[role=switch]').focus({preventScroll:true});
   });
   function membership(code, period){
+    const previous=document.querySelector('.dsu-price-card:not(.dsu-price-pro)');
+    if(previous)requestAnimationFrame(()=>rollPlan(previous,document.querySelector('.dsu-price-card:not(.dsu-price-pro)'),annual));
+
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
@@ -432,7 +456,7 @@
       return `
       <article class="dsu-price-card ${isPro?'dsu-price-pro':''}">
         <div class="dsu-plan-head"><div><h2>${title}</h2><p class="dsu-plan-description">${description}</p></div>${isPro?'':billing}</div>
-        <div class="dsu-plan-purchase">${purchaseControls(key,selected===key+'-auto',state)}</div>
+        <div class="dsu-plan-purchase">${purchaseControls(key,selected===key+'-auto')}</div>
         <ul class="dsu-plan-features" aria-label="${title}权益说明">
           ${benefits.map(([name,detail])=>`<li><i class="iconfont icon-Check" aria-hidden="true"></i><div><strong>${name}</strong><small>${detail}</small></div></li>`).join('')}
         </ul>
@@ -808,7 +832,7 @@
         title:annual?'期刊订购':'单期购买',
         product:annual?id:id==='dycy202609'?'第一财经 2026年09期':options.product,
         issue:annual?validity(now)+'–'+validity(addMonths(now,12)):'永久有效',
-        dsu:{available:()=>summary().available,membershipURL},
+        dsu:{available:()=>summary().available,isMember:()=>summary().isMember,membershipURL},
         onPaid:async amount=>{
           await change(state=>{
             if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');

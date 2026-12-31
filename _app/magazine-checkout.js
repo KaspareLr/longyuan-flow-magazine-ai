@@ -56,7 +56,7 @@
     ${dsu?`<div class="mh-dsu-payment">
       <div><span>账户余额</span><strong data-publication-balance></strong></div>
       <button class="dsu-button dsu-primary" type="submit">确认支付</button>
-      <a class="dsu-button dsu-primary" data-publication-recovery href="${escape(dsu.membershipURL)}" hidden>购买额度或会员</a>
+      <a class="dsu-button dsu-primary" data-publication-recovery href="${escape(dsu.membershipURL)}" hidden></a>
     </div>`:qr?`<fieldset class="mh-payment-tabs" aria-label="选择支付方式">
       ${Object.entries(methods).map(([key,method])=>`<label>
         <input type="radio" name="provider" value="${key}" aria-label="${method.label}" ${key==='alipay'?'checked':''}>
@@ -136,7 +136,9 @@
    const available=dsu.available();
    const needsFunds=dsu.balanceOnly||available<price;
    dialog.querySelector('[data-publication-balance]').textContent=format(available)+' 可用';
-   dialog.querySelector('[data-publication-recovery]').hidden=!needsFunds;
+   const recovery=dialog.querySelector('[data-publication-recovery]');
+   recovery.hidden=!needsFunds;
+   if(needsFunds)recovery.textContent=dsu.isMember?.()?'升级会员或购买额度':'购买会员';
    payButton.hidden=needsFunds;
   }
   if(dsu){

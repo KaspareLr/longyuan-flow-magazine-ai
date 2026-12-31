@@ -81,7 +81,7 @@
     </div>
     ${mode!=='login'?passwordField('confirm',registering?'重复密码':'确认密码','new-password',registering?'重复密码':'确认新密码'):''}
     ${registering?`<div class="qikan-auth-terms">
-     <label><input type="checkbox" name="agreement" required aria-describedby="auth-agreement-error"><span>我已阅读并同意<a href="https://www.qikan.com.cn/userrelative/serviceterms.html" target="_blank" rel="noopener">《龙源期刊网注册协议》</a>和<span class="qikan-privacy-title">《隐私政策》</span></span></label>
+     <label><input type="checkbox" name="agreement" required aria-describedby="auth-agreement-error"><span>我已阅读并同意<a href="https://www.qikan.com.cn/userrelative/serviceterms.html" target="_blank" rel="noopener">《龙源期刊网注册协议》</a>和<a class="qikan-privacy-title" href="https://www.qikan.com.cn/userrelative/serviceterms.html" target="_blank" rel="noopener">《隐私政策》</a></span></label>
      <p id="auth-agreement-error" role="alert" hidden>请先阅读并同意注册协议和隐私政策</p>
     </div>`:''}
     <button class="qikan-auth-submit" type="submit">${text.submit}</button>
