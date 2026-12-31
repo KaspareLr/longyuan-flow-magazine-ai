@@ -1,0 +1,90 @@
+body.magazine-home{background:linear-gradient(180deg,#eff3fc,transparent 430px),#fafafa}
+#lab{display:block;width:min(1152px,92%);margin:auto;padding:100px 0;color:#131921}
+#lab button{border:0;background:none;color:inherit;padding:0;font:inherit;cursor:pointer}
+#variants{display:flex;width:fit-content;margin:auto;background:#e6ebf4;border-radius:30px;padding:4px}
+#variants button{font-size:14px;line-height:38px;padding:0 22px;border-radius:24px;color:#626b79}
+#variants [aria-pressed=true],#lab .filters [aria-pressed=true]{background:white;color:#131921;font-weight:700;box-shadow:0 2px 9px #1c294218}
+#lab h1,#lab h2,#lab h3,#lab p{margin:0}
+#lab .mast,.sectionHead,.entry,.coverline{display:flex;align-items:center;gap:16px}
+#lab .mast{margin:42px 0 24px}
+#lab h1{font-size:36px;line-height:1.3;letter-spacing:-1px}
+#lab small,#lab .meta{font-size:14px;color:#727b89;line-height:1.7}
+#lab .mast>div:first-child,.sectionHead h2,.entry strong{flex:1}
+#lab .pill{display:inline-flex;align-items:center;justify-content:center;padding:0 22px;height:42px;border:1px solid #dce0e8;background:white;border-radius:24px;font-size:14px;font-weight:600}
+#lab .dark{background:#131921;color:white;border-color:transparent}
+#lab .hero{border-radius:26px;overflow:hidden;position:relative}
+#lab .finance{background:linear-gradient(115deg,#0c182f,#153664 66%,#345b94);display:flex;align-items:center;justify-content:space-between;padding:44px 12% 44px 7%;color:white}
+#lab .cover{width:215px;box-shadow:0 14px 32px #0004;border-radius:3px 8px 8px 3px}
+#lab .hero h2{font-size:clamp(32px,4vw,54px);line-height:1.35;margin:18px 0 12px}
+#lab .hero p{font-size:17px;line-height:1.85;max-width:30em;opacity:.85}
+#lab .hero .pill{margin-top:28px;color:#131921;border:none}
+#lab .tag{font-size:13px;letter-spacing:.12em;font-weight:600}
+#lab .sectionHead{margin:44px 0 18px;justify-content:space-between}
+#lab h2{font-size:24px}
+#lab .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#lab .tile,#lab .paper{background:white;border:1px solid #e4e7ed;border-radius:20px;padding:26px;text-align:left;display:block}
+#lab h3{font-size:21px;line-height:1.5;margin:10px 0}
+#lab .entry{width:100%;padding:20px 0;text-align:left;border-bottom:1px solid #e4e7ed;font-size:18px}
+#lab .entry small:first-child{width:70px}
+#lab .entry .iconfont{color:#909399;font-size:18px}
+#lab :is(.entry,.tile,.pill,#variants button,.filters button):hover{color:#3456dc}
+#lab .dark:hover{background:#343c49;color:white}
+#lab .digest{display:grid;grid-template-columns:1.45fr 1fr;gap:24px}
+#lab .lead{background:white;display:block;border-radius:24px;overflow:hidden}
+#lab .lead img{width:100%;height:245px;display:block;object-fit:cover}
+#lab .lead div{padding:26px}
+#lab .lead h2{font:700 30px/1.5 'Songti SC',serif;margin:6px 0}
+#lab .lead p{line-height:1.8;color:#60666e}
+#lab .coverline img{width:68px;border-radius:4px;box-shadow:0 4px 12px #0002}
+#lab .digest .entry{padding:16px 0;font-size:16px}
+#lab .digest .entry small{width:44px}
+#lab .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+#lab .filters button{padding:7px 16px;border-radius:22px;font-size:14px}
+#lab .land{height:470px;background:#263526;color:white}
+#lab .land img{width:100%;height:100%;object-fit:cover}
+#lab .land>div{position:absolute;inset:0;background:linear-gradient(0deg,#101a1bd9,transparent 80%);padding:4%;display:flex;flex-direction:column;justify-content:end;align-items:start}
+#lab .land h2{font-family:'Songti SC',serif}
+#lab .photo{position:relative;overflow:hidden;border-radius:18px}
+#lab .photo img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover}
+#lab .photo span{position:absolute;inset:auto 0 0;padding:36px 18px 16px;background:linear-gradient(transparent,#111b);color:white;font-weight:600;text-align:left}
+#lab .photo[aria-pressed=true]{outline:2px solid #131921;outline-offset:4px}
+#lab .novel{display:grid;grid-template-columns:2fr 1fr;padding:48px;background:#f7f3ea;border:1px solid #e9e4d9;font-family:'Songti SC',serif}
+#lab .novel>div{padding:12px 8% 12px 2%}
+#lab .novel aside{border-left:1px solid #dcd5c6;padding-left:36px}
+#lab .novel .tag{color:#924331}
+#lab .novel h2{letter-spacing:.13em}
+#lab .novel p{margin-top:20px;font-size:19px;line-height:2}
+#lab .novel .entry{border-color:#ddd7cd;display:block}
+#lab .novel strong{display:block;margin-top:6px}
+#lab #sample{border:none;border-radius:24px;width:min(620px,94vw);padding:36px;color:inherit}
+#sample::backdrop{background:#101b3055;backdrop-filter:blur(6px)}
+#sample form{float:right}
+#lab #sample p{font:18px/2 'Songti SC',serif;margin:20px 0}
+#sample img{width:100%;max-height:45vh;object-fit:contain}
+#lab #directory{scroll-margin-top:100px}
+@media(max-width:760px){
+#lab{padding-top:100px}
+#variants{width:100%}
+#variants button{padding:0;flex:auto;font-size:12px}
+#lab .mast{margin:26px 0 16px;gap:8px;flex-wrap:wrap}
+#lab .mast>div:first-child{flex-basis:100%}
+#lab h1{font-size:28px}
+#lab .pill{height:38px;padding:0 16px}
+#lab .finance{padding:26px 20px;gap:12px}
+#lab .cover{width:29%}
+#lab .hero h2{font-size:28px}
+#lab .hero p{font-size:15px}
+#lab .digest,#lab .novel,#lab .grid:not(.photos){grid-template-columns:1fr}
+#lab .novel{padding:24px}
+#lab .novel aside{padding:22px 0 0;border:none}
+#lab .land{height:380px}
+#lab .land>div{padding:24px}
+#lab .photos{gap:10px}
+#lab .photo span{font-size:12px;padding:24px 4px 6px}
+#lab .photo img{aspect-ratio:1}
+#lab .entry{font-size:16px;gap:8px}
+#lab .entry small:first-child{width:50px;flex-shrink:0}
+#lab .lead img{height:190px}
+#lab .lead h2{font-size:23px}
+#lab .sectionHead{margin-top:30px}
+}
