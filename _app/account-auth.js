@@ -1,14 +1,14 @@
 (() => {
  const base = new URL('.', document.currentScript.src);
  const brand=`<img class="qikan-auth-brand" src="${new URL('assets/longyuan-home/longyuan-logo-v2.png',base)}" alt="龙源期刊网" width="98" height="32">`;
- const wechatQr = `<img class="qikan-auth-qr" src="${new URL('https://kasparelr.github.io/agentui-shared-images/objects/17/17e9295410354db62acca0d17bb01af04b3184d4d7c04e1167d4a3a49152df18.png',base)}" alt="微信登录二维码">`;
+ const loginQr = title => `<img class="qikan-auth-qr" src="${new URL('https://kasparelr.github.io/agentui-shared-images/objects/17/17e9295410354db62acca0d17bb01af04b3184d4d7c04e1167d4a3a49152df18.png',base)}" alt="${title}二维码">`;
  const storageKey = 'qikan-auth-accounts:v1';
  const copy = {
   login: {title:'登录', description:'继续你的阅读', submit:'立即登录'},
   register: {title:'注册', description:'开始使用你的阅读空间', submit:'立即注册'},
   reset: {title:'重设密码', description:'设置新的登录密码', submit:'保存新密码'},
   wechat: {title:'微信登录', description:'使用微信扫一扫登录', submit:'继续登录'},
-  qq: {title:'QQ 登录', description:'使用 QQ 登录龙源期刊网', submit:'继续登录'}
+  qq: {title:'QQ 登录', description:'使用 QQ 扫一扫登录', submit:'继续登录'}
  };
  const authAsset = name => new URL('assets/auth/'+name,base);
  const passwordField = (name, label, autocomplete, placeholder = label) => `<label><span class="qikan-auth-field-label">${label}</span>
@@ -51,9 +51,9 @@
   const description=mode==='wechat'&&scannedFromPhone?'使用微信登录龙源期刊网':text.description;
   const heading=`${brand}<h2 id="qikan-auth-title" tabindex="-1">${text.title}</h2><p class="qikan-auth-description">${description}</p>`;
   if(social){
-   const scan=mode==='wechat'&&!scannedFromPhone;
+   const scan=mode==='qq'||!scannedFromPhone;
    content.innerHTML=`${heading}<div class="qikan-auth-provider-flow">
-    ${scan?wechatQr:`<span class="qikan-auth-provider-mark"><img src="${authAsset(mode+'.svg')}" alt=""></span>`}
+    ${scan?loginQr(text.title):`<span class="qikan-auth-provider-mark"><img src="${authAsset(mode+'.svg')}" alt=""></span>`}
     <button class="qikan-auth-submit" type="button" data-auth-provider="continue">${text.submit}</button>
     ${returnToLogin}
    </div>`;
