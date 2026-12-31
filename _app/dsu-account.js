@@ -404,7 +404,9 @@
       for(const char of text){
         if(!/\d/.test(char)){field.append(char);continue}
         const start=Number(digits.at(-place)||0);
-        const delay=--place*36;
+        const delay=--place*45;
+        const delta=(Number(char)-start+10)%10;
+        if(!delta){field.append(char);continue}
         // Keep the final digit in normal flow so the line never changes height.
         const cell=document.createElement('span');
         cell.textContent=char;
@@ -416,22 +418,22 @@
         clip.style.cssText='position:absolute;visibility:visible;inset-block-start:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center';
         const strip=document.createElement('span');
         strip.style.cssText='display:block;white-space:pre;line-height:1.1em';
-        const sign=forward?1:-1;
-        const steps=((Number(char)-start)*sign+10)%10||10;
+        const sign=delta===5?(forward?1:-1):(delta<5?1:-1);
+        const steps=Math.min(delta,10-delta);
         const values=Array.from({length:steps+1},(_,i)=>(start+i*sign+10)%10);
-        strip.textContent=(forward?values:values.reverse()).join('\n');
+        strip.textContent=(sign>0?values:values.reverse()).join('\n');
         clip.append(strip);
         shadow.append(document.createElement('slot'),clip);
         const frames=['translateY(0)','translateY(-'+(steps*1.1)+'em)'];
-        reels.push(strip.animate({transform:forward?frames:frames.reverse()},
-          {duration:510,delay,fill:'both',easing:'cubic-bezier(.2,.65,.22,1)'}).finished);
+        reels.push(strip.animate({transform:sign>0?frames:frames.reverse()},
+          {duration:780+steps*40,delay,fill:'both',easing:'cubic-bezier(.35,0,.25,1)'}).finished);
       }
       Promise.all(reels).then(()=>field.textContent=text);
     });
     const labels='.dsu-price-amount span,.dsu-cycle-label,.dsu-plan-description';
     const before=previous.querySelectorAll(labels);
     current.querySelectorAll(labels).forEach((el,i)=>{
-      if(el.textContent!==before[i]?.textContent)el.animate({opacity:[0,1]},{duration:230});
+      if(el.textContent!==before[i]?.textContent)el.animate({opacity:[0,1]},{duration:360});
     });
   }
   document.addEventListener('click',event=>{
