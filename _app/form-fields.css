@@ -27,7 +27,12 @@ body:has(.portal-reader.night) {
     box-shadow:none !important;
     padding:10px 12px !important;
 
-    &:is(input) { height:50px !important; }
+    &:is(input):not(:where(#new-topic)) {
+      height:44px !important;
+      line-height:24px !important;
+      padding-block:9px !important;
+    }
+    &:where(#new-topic) { height:50px !important; }
   }
 
   &:where(:is(.composer,.mp-search,.catalog-search,.academic-search-box) *) {
@@ -53,3 +58,10 @@ body:has(.portal-reader.night) {
 
 .qikan-auth-password input,.dsu-number-field input { padding-inline-end:68px !important; }
 .qikan-auth-password button { inset-block-start:3px; }
+
+#mh-share-dialog #mh-copy {
+  box-sizing:border-box;
+  height:44px !important;
+  min-height:44px !important;
+  padding-block:10px;
+}

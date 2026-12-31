@@ -391,25 +391,64 @@
       articles:used.reduce((total,row)=>total+(purchaseTypes.has(row.type)?row.amount:0),0)};
   }
   function rollPlan(previous,current,forward){
-    if(!current||previous===current||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const fields='.dsu-price-amount,.dsu-price-quota,.dsu-cycle-label,.dsu-plan-description,.dsu-plan-features strong';
-    const old=[...previous.querySelectorAll(fields)].filter(node=>!node.hasAttribute("aria-hidden"));
-    current.querySelectorAll(fields).forEach((el,i)=>{
-      const before=old[i];
-      if(!before||before.textContent===el.textContent)return;
-      const from=before.cloneNode(true);
-      from.setAttribute('aria-hidden','true');
-      Object.assign(from.style,{position:'absolute',inset:'0',margin:'0',pointerEvents:'none'});
-      const box=document.createElement('div');
-      box.style.cssText='overflow:hidden;position:relative;min-width:0;white-space:nowrap';
-      el.replaceWith(box);
-      box.append(el,from);
-      const offset=forward?100:-100;
-      const timing={duration:310,easing:'cubic-bezier(.22,.68,.28,1)'};
-      from.animate({transform:['translateY(0)','translateY('+(-offset)+'%)']},timing);
-      el.animate({transform:['translateY('+offset+'%)','translateY(0)']},timing).onfinish=()=>box.replaceWith(el);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const fields='.dsu-price-amount strong,.dsu-price-quota strong,.dsu-plan-features strong';
+    const old=previous.querySelectorAll(fields);
+    current.querySelectorAll(fields).forEach((field,index)=>{
+      const text=field.textContent;
+      if(text===old[index].textContent)return;
+      const digits=old[index].textContent.replace(/\D/g,'');
+      let place=text.replace(/\D/g,'').length;
+      const reels=[];
+      field.replaceChildren();
+      for(const char of text){
+        if(!/\d/.test(char)){field.append(char);continue}
+        const start=Number(digits.at(-place)||0);
+        const delay=--place*36;
+        // Keep the final digit in normal flow so the line never changes height.
+        const cell=document.createElement('span');
+        cell.textContent=char;
+        cell.style.cssText='position:relative;font:inherit;color:inherit;visibility:hidden;font-variant-numeric:tabular-nums';
+        field.append(cell);
+        const shadow=cell.attachShadow({mode:'open'});
+        const clip=document.createElement('span');
+        clip.setAttribute('aria-hidden','true');
+        clip.style.cssText='position:absolute;visibility:visible;inset-block-start:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center';
+        const strip=document.createElement('span');
+        strip.style.cssText='display:block;white-space:pre;line-height:1.1em';
+        const sign=forward?1:-1;
+        const steps=((Number(char)-start)*sign+10)%10||10;
+        const values=Array.from({length:steps+1},(_,i)=>(start+i*sign+10)%10);
+        strip.textContent=(forward?values:values.reverse()).join('\n');
+        clip.append(strip);
+        shadow.append(document.createElement('slot'),clip);
+        const frames=['translateY(0)','translateY(-'+(steps*1.1)+'em)'];
+        reels.push(strip.animate({transform:forward?frames:frames.reverse()},
+          {duration:510,delay,fill:'both',easing:'cubic-bezier(.2,.65,.22,1)'}).finished);
+      }
+      Promise.all(reels).then(()=>field.textContent=text);
+    });
+    const labels='.dsu-price-amount span,.dsu-cycle-label,.dsu-plan-description';
+    const before=previous.querySelectorAll(labels);
+    current.querySelectorAll(labels).forEach((el,i)=>{
+      if(el.textContent!==before[i]?.textContent)el.animate({opacity:[0,1]},{duration:230});
     });
   }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('.dsu-billing-switch a');
+    if(!link||event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    if(link.hasAttribute('aria-current'))return;
+    const previous=link.closest('.dsu-price-card');
+    const period=new URLSearchParams(link.hash.split('?')[1]).get('period');
+    const template=document.createElement('template');
+    template.innerHTML=membership(null,period,true);
+    const card=template.content.firstElementChild;
+    history.replaceState(history.state,'',link.hash);
+    previous.replaceWith(card);
+    card.querySelector('[aria-current]').focus({preventScroll:true});
+    rollPlan(previous,card,period==='year');
+  });
   function purchaseControls(base,auto){
     const key=auto?base+'-auto':base;
     const plan=plans[key],cycle=plan.months===12?'年':'月';
@@ -434,10 +473,7 @@
     rollPlan(previous,host,toggle.getAttribute('aria-checked')!=='true');
     host.querySelector('[role=switch]').focus({preventScroll:true});
   });
-  function membership(code, period){
-    const previous=document.querySelector('.dsu-price-card:not(.dsu-price-pro)');
-    if(previous)requestAnimationFrame(()=>rollPlan(previous,document.querySelector('.dsu-price-card:not(.dsu-price-pro)'),annual));
-
+  function membership(code, period, cardOnly=false){
     const owner=identity(profile());
     const state=owner?load(owner):null;
     const buyQuota='<button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>';
@@ -462,6 +498,12 @@
         </ul>
       </article>`;
     };
+    const ordinaryCard=planCard(ordinaryPlan,'AI 会员',annual?'适合长期阅读与提问':'享 600 元权益',[
+          [`解锁${ordinaryUsage.articles}文章`,'按篇解锁，继续阅读全文'],
+          [`阅读${ordinaryUsage.issues}期刊`,'挑一期喜欢的杂志，从封面故事读起'],
+          [`${ordinaryUsage.queries} AI 查询或对话`,'围绕感兴趣的话题查资料、接着问']
+        ]);
+    if(cardOnly)return ordinaryCard;
     const usagePanel=(tier,title,subtitle,description,quota,usage)=>`
       <div class="dsu-usage-panel" id="dsu-usage-${tier}">
         <div class="dsu-usage-overview">
@@ -528,11 +570,7 @@
         <p>把喜欢的内容读进去，把好奇的问题问下去。用一份 DSU，读期刊、读文章，也能用可信搜索和 AI 问答继续探索。</p>
       </header>
       <div class="dsu-membership-grid" aria-label="会员套餐">
-        ${planCard(ordinaryPlan,'AI 会员',annual?'适合长期阅读与提问':'享 600 元权益',[
-          [`解锁${ordinaryUsage.articles}文章`,'按篇解锁，继续阅读全文'],
-          [`阅读${ordinaryUsage.issues}期刊`,'挑一期喜欢的杂志，从封面故事读起'],
-          [`${ordinaryUsage.queries} AI 查询或对话`,'围绕感兴趣的话题查资料、接着问']
-        ])}
+        ${ordinaryCard}
         ${planCard('pro','Pro 会员','适合学术和专业研究',[
           [`查阅${proUsage.articles}文章`,'围绕课题集中查阅相关文章'],
           [`阅读${proUsage.issues}期刊`,'跨期查找资料，比较不同报道和观点'],
