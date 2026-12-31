@@ -139,11 +139,11 @@
   }
   function updateBalance(){
    const available=dsu.available();
-   const needsFunds=dsu.balanceOnly||available<price;
+   const needsFunds=available<price;
    dialog.querySelector('[data-publication-balance]').textContent=format(available)+' 可用';
    const recovery=dialog.querySelector('[data-publication-recovery]');
    recovery.hidden=!needsFunds;
-   if(needsFunds)recovery.textContent=dsu.recoveryLabel();
+   if(needsFunds)recovery.textContent='升级会员或购买额度';
    payButton.hidden=needsFunds;
   }
   if(dsu){
@@ -158,7 +158,7 @@
   }
   form.addEventListener('submit',async event=>{
    event.preventDefault();
-   if(paid||processing||(dsu&&(dsu.balanceOnly||dsu.available()<price))||(qr&&(Date.now()>=expires||!validAmount())))return;
+   if(paid||processing||(dsu&&(dsu.available()<price))||(qr&&(Date.now()>=expires||!validAmount())))return;
    amount=orderAmount();
    const provider=dsu?{label:'DSU 支付'}:methods[form.elements.provider.value];
    error.hidden=true;

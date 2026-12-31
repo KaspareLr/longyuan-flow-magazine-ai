@@ -39,12 +39,10 @@
   const hasPaid=state=>purchasedMembership(state)||Boolean(
     state.payments?.some(row=>row.amount>0)||state.records?.some(row=>row.wallet>0)
   );
-  function recoveryLabel(){
-    const state=load(identity(profile()));
-    if(!active(state))return purchasedMembership(state)?'续费会员':'开通会员';
-    return state.subscription.code?.startsWith('pro')?'购买额度':'升级会员或购买额度';
+  function canOpenOrder(price){
+    const {available,isMember}=summary();
+    return available>=price||isMember||showInvitation();
   }
-
   const month = time => new Intl.DateTimeFormat('sv-SE', {year:'numeric', month:'2-digit', timeZone:'Asia/Shanghai'}).format(time);
   function nextMonth(time, day) {
     const end = new Date(time);
@@ -328,27 +326,26 @@
     </form>`;
   }
 
-  function showInsufficient(product){
+  function purchaseArticle(button){
+    if(button.disabled||!signedIn())return;
+    const owner=identity(profile());
+    const {dsuArticle:article,title,publication,edition}=button.dataset;
+    const route=location.hash;
+    const owned=state=>ownsIssue(publication,edition)||unlocked(state,article);
+    const reveal=()=>window.dispatchEvent(new CustomEvent('dsu-article-unlocked',{detail:button}));
+    if(owned(load(owner)))return reveal();
+    if(!canOpenOrder(articlePrice))return;
     window.magazineCheckout.open({
-      title:'单篇购买',product,issue:'永久有效',price:articlePrice,
-      dsu:{available:()=>summary().available,recoveryLabel,membershipURL,balanceOnly:true}
+      title:'单篇购买',product:title,issue:'永久有效',price:articlePrice,
+      dsu:{available:()=>summary().available,membershipURL},
+      onPaid:()=>change(state=>{
+        if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');
+        if(owned(state))throw Error('已拥有该文章阅读权益。');
+        applyCharge(state,'article',title,articlePrice,article);
+        state.records[0].route=route;
+      }),
+      onDone:reveal
     });
-  }
-  async function purchaseArticle(button){
-    if(button.disabled||!checkSpend(articlePrice))return false;
-    button.disabled=true;
-    try{
-      await change(state=>{
-        const article=button.dataset.dsuArticle;
-        if(ownsIssue(button.dataset.publication,button.dataset.edition))return;
-        if(unlocked(state,article))return;
-        applyCharge(state,'article',button.dataset.title,articlePrice,article);
-        state.records[0].route=location.hash;
-      });
-      return true;
-    }
-    catch{showInsufficient(button.dataset.title);return false;}
-    finally{button.disabled=false;}
   }
   function confirmAI(question,anchor=document.querySelector('#generate-dsu')){
     return window.longyuanConversation.confirmAt(question,anchor);
@@ -822,7 +819,7 @@
     const button = event.target.closest('[data-dsu-article],[data-dsu-recharge],[data-dsu-wallet],[data-dsu-cancel]');
     if (!button) return;
     if (button.hasAttribute('data-dsu-article')) {
-      if (await purchaseArticle(button)) window.dispatchEvent(new CustomEvent('dsu-article-unlocked', {detail:button}));
+      purchaseArticle(button);
       return;
     }
     if (!signedIn()) return;
@@ -873,7 +870,7 @@
       const publication=kind+':'+id;
       const hasPurchase=state=>state.records.some(record=>record.publication===publication&&(kind==='issue'||addMonths(record.time,12)>Date.now()));
       if(owned()){reflectOwnership();return;}
-      if(!checkSpend(options.price))return;
+      if(!canOpenOrder(options.price))return;
       const annual=kind==='subscription';
       const now=Date.now();
       const validity=time=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(time).replaceAll('-','.');
@@ -882,7 +879,7 @@
         title:annual?'期刊订购':'单期购买',
         product:annual?id:id==='dycy202609'?'第一财经 2026年09期':options.product,
         issue:annual?validity(now)+'–'+validity(addMonths(now,12)):'永久有效',
-        dsu:{available:()=>summary().available,recoveryLabel,membershipURL},
+        dsu:{available:()=>summary().available,membershipURL},
         onPaid:async amount=>{
           await change(state=>{
             if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');
