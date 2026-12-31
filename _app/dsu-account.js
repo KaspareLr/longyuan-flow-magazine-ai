@@ -406,7 +406,7 @@
       if(start===end)return;
       // Sample the whole amount so even equal end digits move together.
       const width=Math.max(source[0].length,target[0].length);
-      const totals=[0,.193,.447,.762,1].map(t=>
+      const totals=[0,.137,.283,.426,.569,.714,.861,1].map(t=>
         Math.round(start+(end-start)*t).toLocaleString('zh-CN').padStart(width,'\u00a0'));
       const increasing=end>start;
       const reels=[];
@@ -420,7 +420,7 @@
         const shadow=cell.attachShadow({mode:'open'});
         const clip=document.createElement('span');
         clip.setAttribute('aria-hidden','true');
-        clip.style.cssText='position:absolute;visibility:visible;top:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center';
+        clip.style.cssText='position:absolute;visibility:visible;top:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center;mask-image:linear-gradient(transparent,#000 17%,#000 83%,transparent)';
         const strip=document.createElement('span');
         strip.style.cssText='display:block;white-space:pre;line-height:1.1em';
         strip.textContent=(increasing?values:values.reverse()).join('\n');
@@ -428,12 +428,12 @@
         const spacer=document.createElement('span');
         spacer.textContent=values.includes(',')?',':'0';
         shadow.append(spacer,clip);
-        const frames=['translateY(0)','translateY(-80%)'];
-        const timing={duration:1050,delay:0,fill:'both',easing:'cubic-bezier(.35,0,.25,1)'};
+        const frames=['translateY(0)','translateY(-'+(100-100/values.length)+'%)'];
+        const timing={duration:860,delay:(width-1-i)*34,fill:'both',easing:'cubic-bezier(.32,0,.24,1)'};
         reels.push(strip.animate({transform:increasing?frames:frames.reverse()},timing).finished);
         if(!totals[0][i].trim()||!totals.at(-1)[i].trim()){
           const size=spacer.getBoundingClientRect().width+'px';
-          const widths=['0px',size,size,size,size];
+          const widths=totals.map((_,step)=>step?size:'0px');
           reels.push(cell.animate({width:increasing?widths:widths.reverse()},timing).finished);
         }
       }
@@ -443,7 +443,21 @@
     const labels='.dsu-price-amount > span,.dsu-cycle-label,.dsu-plan-description';
     const before=previous.querySelectorAll(labels);
     current.querySelectorAll(labels).forEach((el,i)=>{
-      if(el.textContent!==before[i]?.textContent)el.animate({opacity:[0,1]},{duration:360});
+      if(!before[i]||el.textContent===before[i].textContent)return;
+      const incoming=document.createElement('span');
+      incoming.textContent=el.textContent;
+      incoming.style.cssText='font:inherit;color:inherit';
+      const outgoing=incoming.cloneNode(false);
+      outgoing.textContent=before[i].firstElementChild?.textContent??before[i].textContent;
+      outgoing.setAttribute('aria-hidden','true');
+      outgoing.style.cssText+=';position:absolute;left:0;top:0;white-space:nowrap';
+      el.style.position='relative';
+      el.replaceChildren(incoming,outgoing);
+      outgoing.animate({opacity:[1,0]},{duration:170,fill:'forwards'});
+      incoming.animate({opacity:[0,1]},{duration:300,delay:110,fill:'both',easing:'ease-out'}).onfinish=()=>{
+        el.replaceChildren(incoming.textContent);
+        el.style.removeProperty('position');
+      };
     });
   }
   document.addEventListener('click',event=>{
