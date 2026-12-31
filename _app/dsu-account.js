@@ -390,47 +390,57 @@
       ai:used.reduce((total,row)=>total+(row.type==='ai'?row.amount:0),0),
       articles:used.reduce((total,row)=>total+(purchaseTypes.has(row.type)?row.amount:0),0)};
   }
-  function rollPlan(previous,current,forward){
+  function rollPlan(previous,current){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const fields='.dsu-price-amount strong,.dsu-price-quota strong,.dsu-plan-features strong';
     const old=previous.querySelectorAll(fields);
     current.querySelectorAll(fields).forEach((field,index)=>{
       const text=field.textContent;
       if(text===old[index].textContent)return;
-      const digits=old[index].textContent.replace(/\D/g,'');
-      let place=text.replace(/\D/g,'').length;
+      const number=/[0-9][0-9,]*/;
+      const source=old[index].textContent.match(number);
+      const target=text.match(number);
+      if(!source||!target) return;
+      const start=Number(source[0].replaceAll(',',''));
+      const end=Number(target[0].replaceAll(',',''));
+      if(start===end)return;
+      // Sample the whole amount so even equal end digits move together.
+      const width=Math.max(source[0].length,target[0].length);
+      const totals=[0,.193,.447,.762,1].map(t=>
+        Math.round(start+(end-start)*t).toLocaleString('zh-CN').padStart(width,'\u00a0'));
+      const increasing=end>start;
       const reels=[];
-      field.replaceChildren();
-      for(const char of text){
-        if(!/\d/.test(char)){field.append(char);continue}
-        const start=Number(digits.at(-place)||0);
-        const delay=--place*45;
-        const delta=(Number(char)-start+10)%10;
-        if(!delta){field.append(char);continue}
-        // Keep the final digit in normal flow so the line never changes height.
+      field.replaceChildren(text.slice(0,target.index));
+      for(let i=0;i<width;i++){
+        const values=totals.map(value=>value[i]);
         const cell=document.createElement('span');
-        cell.textContent=char;
-        cell.style.cssText='position:relative;font:inherit;color:inherit;visibility:hidden;font-variant-numeric:tabular-nums';
+        cell.textContent=values.at(-1).trim();
+        cell.style.cssText='display:inline-block;position:relative;vertical-align:baseline;font:inherit;color:inherit;visibility:hidden;font-variant-numeric:tabular-nums';
         field.append(cell);
         const shadow=cell.attachShadow({mode:'open'});
         const clip=document.createElement('span');
         clip.setAttribute('aria-hidden','true');
-        clip.style.cssText='position:absolute;visibility:visible;inset-block-start:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center';
+        clip.style.cssText='position:absolute;visibility:visible;top:50%;left:50%;transform:translate(-50%,-50%);width:1em;height:1.1em;overflow:hidden;text-align:center';
         const strip=document.createElement('span');
         strip.style.cssText='display:block;white-space:pre;line-height:1.1em';
-        const sign=delta===5?(forward?1:-1):(delta<5?1:-1);
-        const steps=Math.min(delta,10-delta);
-        const values=Array.from({length:steps+1},(_,i)=>(start+i*sign+10)%10);
-        strip.textContent=(sign>0?values:values.reverse()).join('\n');
+        strip.textContent=(increasing?values:values.reverse()).join('\n');
         clip.append(strip);
-        shadow.append(document.createElement('slot'),clip);
-        const frames=['translateY(0)','translateY(-'+(steps*1.1)+'em)'];
-        reels.push(strip.animate({transform:sign>0?frames:frames.reverse()},
-          {duration:780+steps*40,delay,fill:'both',easing:'cubic-bezier(.35,0,.25,1)'}).finished);
+        const spacer=document.createElement('span');
+        spacer.textContent=values.includes(',')?',':'0';
+        shadow.append(spacer,clip);
+        const frames=['translateY(0)','translateY(-80%)'];
+        const timing={duration:1050,delay:0,fill:'both',easing:'cubic-bezier(.35,0,.25,1)'};
+        reels.push(strip.animate({transform:increasing?frames:frames.reverse()},timing).finished);
+        if(!totals[0][i].trim()||!totals.at(-1)[i].trim()){
+          const size=spacer.getBoundingClientRect().width+'px';
+          const widths=['0px',size,size,size,size];
+          reels.push(cell.animate({width:increasing?widths:widths.reverse()},timing).finished);
+        }
       }
+      field.append(text.slice(target.index+target[0].length));
       Promise.all(reels).then(()=>field.textContent=text);
     });
-    const labels='.dsu-price-amount span,.dsu-cycle-label,.dsu-plan-description';
+    const labels='.dsu-price-amount > span,.dsu-cycle-label,.dsu-plan-description';
     const before=previous.querySelectorAll(labels);
     current.querySelectorAll(labels).forEach((el,i)=>{
       if(el.textContent!==before[i]?.textContent)el.animate({opacity:[0,1]},{duration:360});
@@ -449,7 +459,7 @@
     history.replaceState(history.state,'',link.hash);
     previous.replaceWith(card);
     card.querySelector('[aria-current]').focus({preventScroll:true});
-    rollPlan(previous,card,period==='year');
+    rollPlan(previous,card);
   });
   function purchaseControls(base,auto){
     const key=auto?base+'-auto':base;
@@ -472,7 +482,7 @@
     const host=toggle.closest('.dsu-plan-purchase');
     const previous=host.cloneNode(true);
     host.innerHTML=purchaseControls(toggle.dataset.renewPlan,toggle.getAttribute('aria-checked')!=='true');
-    rollPlan(previous,host,toggle.getAttribute('aria-checked')!=='true');
+    rollPlan(previous,host);
     host.querySelector('[role=switch]').focus({preventScroll:true});
   });
   function membership(code, period, cardOnly=false){
