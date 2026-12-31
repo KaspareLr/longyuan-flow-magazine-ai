@@ -53,7 +53,7 @@
         <label><input type="radio" name="rechargeTier" value="custom"><span>其他</span></label>
       </div>
     </fieldset>
-    <label class="mh-payment-amount" hidden><span><input type="text" name="amount" aria-label="充值额度" aria-describedby="mh-amount-rule" disabled value="${minimum}" inputmode="numeric" autocomplete="off"> DSU</span><small id="mh-amount-rule">单笔充值 ${minimum} 至 ${maxRecharge.toLocaleString('zh-CN')} DSU，仅限整数。</small></label>`:''}
+    <label class="mh-payment-amount" hidden><span><input type="text" name="amount" aria-label="充值额度" aria-describedby="mh-amount-rule" disabled value="${minimum}" inputmode="numeric" autocomplete="off"> DSU</span><small id="mh-amount-rule">${minimum} DSU 起充，请输入整数。</small></label>`:''}
     ${dsu?`<div class="mh-dsu-payment">
       <div><span>账户余额</span><strong data-publication-balance></strong></div>
       <button class="dsu-button dsu-primary" type="submit">确认支付</button>
@@ -115,9 +115,12 @@
    form.elements.provider.forEach(input=>input.addEventListener('change',refresh));
    dialog.querySelector('[data-qr-refresh]').addEventListener('click',refresh);
    if(minimum){
+    const hint=dialog.querySelector('#mh-amount-rule');
+    const defaultHint=hint.textContent;
     const updateAmount=()=>{
      amountField.setAttribute('aria-invalid',String(!validAmount()));
      const value=orderAmount();
+     hint.textContent=value>maxRecharge?`单笔充值不能超过 ${maxRecharge.toLocaleString('zh-CN')} DSU。`:defaultHint;
      total.textContent=validAmount()?formatPayment(value):'—';
      dialog.querySelector('[data-recharge-credit]').textContent=validAmount()?format(value):'—';
      refresh();

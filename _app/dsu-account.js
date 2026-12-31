@@ -833,7 +833,7 @@
     }
     if (button.hasAttribute('data-dsu-cancel')) {
       const cancelOwner=identity(profile()),cancelPlan=load(cancelOwner).subscription;
-      await confirm({title:'取消订阅',label:'确认取消订阅',
+      await confirm({title:'取消订阅',label:'取消订阅',
         message:'本期剩余额度可用至到期，到期后停止续订。',
         submit:()=>change(state=>{
           if(!active(state)||!state.subscription.autoRenew)throw Error('当前没有自动续订的套餐。');
