@@ -278,7 +278,7 @@
       <img alt="" decoding="async">
     </div>
     <h2 id="dsu-invite-title" tabindex="-1" autofocus>请先开通期刊网会员</h2>
-    <p id="dsu-invite-rule">首次开通后，才能使用或充值 DSU 额度。</p>
+    <p id="dsu-invite-rule">成为会员后，使用或充值 DSU 额度完成购买</p>
     <section aria-label="月度会员权益">
       <div>月度会员每月可用 <strong>${monthlyQuota} DSU</strong></div>
       <ul>

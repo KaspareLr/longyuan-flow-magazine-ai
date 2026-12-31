@@ -573,7 +573,7 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-member-invite {
  --invite-paper:#fff;--invite-ink:#131921;--invite-muted:#606775;--invite-tint:#f6f6f7;--invite-accent:#131921;
  position:fixed;box-sizing:border-box;margin:auto;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);
- border:none;border-radius:24px;padding:0 28px 28px;background:var(--invite-paper);color:var(--invite-ink);
+ border:none;border-radius:24px;padding:0 28px 28px;background:linear-gradient(165deg,#96bcff50,transparent 70%),linear-gradient(195deg,#b9a3ff52,transparent 75%),var(--invite-paper);color:var(--invite-ink);
  box-shadow:0 18px 64px #101a2e29;font:14px/1.6 Figtree,"PingFang SC",sans-serif;
 }
 .dsu-member-invite::backdrop {background:#10182766;backdrop-filter:blur(3px)}
@@ -585,13 +585,13 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 .dsu-member-invite .dsu-invite-close:hover {background:var(--invite-tint);color:var(--invite-ink)}
 .dsu-member-invite h2 {outline:none!important;text-align:center;margin:0 0 6px;font-size:clamp(18px,5vw,23px);line-height:32px;color:inherit}
 .dsu-member-invite p {text-align:center;font-size:13px;margin:0;color:var(--invite-muted)}
-.dsu-member-invite section {padding:18px 20px;background:var(--invite-tint);border-radius:16px;margin:22px 0}
-.dsu-member-invite section div {display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-weight:600}
-.dsu-member-invite strong {font-size:22px;color:var(--invite-accent);white-space:nowrap}
-.dsu-member-invite ul {margin:10px 0 0;padding:10px 0 0;border-top:1px solid #85858533;list-style:none;line-height:2}
-.dsu-member-invite li {display:flex;gap:16px;color:var(--invite-muted)}
-.dsu-member-invite li b {flex:none;color:var(--invite-ink)}
-.dsu-member-invite a {display:block;padding:12px;text-align:center;border-radius:24px;background:var(--invite-accent);color:var(--invite-paper);font-weight:600;text-decoration:none}
+.dsu-member-invite section {padding:16px;background:color-mix(in srgb,var(--invite-paper) 36%,transparent);border:1px solid #ffffffaa;box-shadow:0 2px 6px #0002;border-radius:16px;margin:22px 0}
+.dsu-member-invite section div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;font-weight:600}
+.dsu-member-invite strong {font-size:20px;color:var(--invite-accent);white-space:nowrap}
+.dsu-member-invite ul {margin:10px 0 0;padding:10px 0 0;border-top:1px solid #85858533;list-style:none;line-height:20px;display:grid;gap:10px}
+.dsu-member-invite li {display:flex;align-items:flex-start;gap:8px;color:var(--invite-muted)}
+.dsu-member-invite li b {flex:none;background:var(--invite-paper);padding:0 6px;border-radius:6px;font-size:12px;color:var(--invite-ink)}
+.dsu-member-invite a {display:block;padding:12px;margin-bottom:8px;text-align:center;border-radius:24px;background:var(--invite-accent);color:var(--invite-paper);font-weight:600;text-decoration:none}
 .dsu-member-invite a:hover {filter:brightness(.94)}
 .dsu-member-invite :is(a,button):focus-visible {outline:2px solid var(--invite-accent);outline-offset:2px}
 @media(max-width:440px){
@@ -604,9 +604,9 @@ body.portal-body:has(.dsu-poster-wall) { overflow-x: clip; }
 body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invite-ink:#f4f6fb;--invite-muted:#c1cad8;--invite-tint:#292f39;--invite-accent:#f4f6fb}
 .dsu-member-invite .invite-art {
  position:relative;display:grid;place-items:center;height:166px;margin:0 -28px 4px;
- background:radial-gradient(ellipse at 50% 40%,#fff9,transparent 43%),linear-gradient(165deg,#96bcff50,transparent 70%),linear-gradient(195deg,#b9a3ff52,transparent 75%);
+ background:radial-gradient(ellipse at 50% 40%,#fff9,transparent 43%);
 }
- .invite-art img {position:absolute;inset:0;margin:auto;width:100%;height:88%;object-fit:contain;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
+ .invite-art img {position:absolute;inset:0;margin:auto;width:100%;height:88%;transform:translateY(-7px);object-fit:contain;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
 @media(max-width:440px){
  .dsu-member-invite .invite-art {height:140px;margin-inline:-20px}
  .dsu-member-invite li {font-size:13px;gap:10px}
