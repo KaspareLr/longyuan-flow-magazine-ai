@@ -1,6 +1,7 @@
 /* Shared checkout for the Demo. */
 (()=>{
  const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const maxRecharge=1000000;
  const methods={
   wechat:{label:'微信支付',app:'微信'},
   alipay:{label:'支付宝支付',app:'支付宝'}
@@ -52,7 +53,7 @@
         <label><input type="radio" name="rechargeTier" value="custom"><span>其他</span></label>
       </div>
     </fieldset>
-    <label class="mh-payment-amount" hidden><span><input type="text" name="amount" aria-label="充值额度" disabled value="${minimum}" inputmode="numeric" autocomplete="off"> DSU</span></label>`:''}
+    <label class="mh-payment-amount" hidden><span><input type="text" name="amount" aria-label="充值额度" aria-describedby="mh-amount-rule" disabled value="${minimum}" inputmode="numeric" autocomplete="off"> DSU</span><small id="mh-amount-rule">单笔充值 ${minimum} 至 ${maxRecharge.toLocaleString('zh-CN')} DSU，仅限整数。</small></label>`:''}
     ${dsu?`<div class="mh-dsu-payment">
       <div><span>账户余额</span><strong data-publication-balance></strong></div>
       <button class="dsu-button dsu-primary" type="submit">确认支付</button>
@@ -96,12 +97,12 @@
   const validAmount=()=>{
    if(!amountField||amountField.disabled)return true;
    const amount=orderAmount();
-   return /^\d+$/.test(amountField.value.trim())&&amount>=minimum&&amount<=1000000;
+   return /^\d+$/.test(amountField.value.trim())&&amount>=minimum&&amount<=maxRecharge;
   };
   function updateCountdown(){
    const seconds=Math.max(0,Math.ceil((expires-Date.now())/1000));
    const valid=validAmount();
-   dialog.querySelector('[data-qr-status]').textContent=!valid?`请输入 ${minimum} 至 1,000,000 DSU 的整数额度，`:seconds?`${seconds} 秒后二维码失效，`:'二维码已失效，';
+   dialog.querySelector('[data-qr-status]').textContent=!valid?`请先修改充值额度，`:seconds?`${seconds} 秒后二维码失效，`:'二维码已失效，';
    payButton.classList.toggle('is-expired',!seconds||!valid);
    payButton.disabled=processing||!seconds||!valid;
   }
@@ -115,6 +116,7 @@
    dialog.querySelector('[data-qr-refresh]').addEventListener('click',refresh);
    if(minimum){
     const updateAmount=()=>{
+     amountField.setAttribute('aria-invalid',String(!validAmount()));
      const value=orderAmount();
      total.textContent=validAmount()?formatPayment(value):'—';
      dialog.querySelector('[data-recharge-credit]').textContent=validAmount()?format(value):'—';

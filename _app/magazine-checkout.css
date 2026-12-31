@@ -133,3 +133,6 @@
 
 .qikan-membership-checkout .mh-membership-return { width:100%;margin-top:40px; }
 .qikan-membership-checkout :is([data-payment-step=success],[data-payment-step=failure]) .mh-order-summary dt { text-align:start; }
+
+.mh-payment-amount small {font:400 12px/18px Figtree,"PingFang SC",sans-serif;color:#606775}
+.mh-payment-amount:has(input[aria-invalid=true]) small {color:#b42318}
