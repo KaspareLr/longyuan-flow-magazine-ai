@@ -630,3 +630,10 @@ body:has(.portal-reader.night) .dsu-member-invite {--invite-paper:#1c2230;--invi
 }
 .dsu-plan-purchase a.dsu-plan-buy{text-decoration:none;box-sizing:border-box}
 @media(max-width:480px){.dsu-plan-head .dsu-billing-switch a{padding-inline:8px}}
+
+.dsu-summary .dsu-actions button[data-dsu-cancel] {
+ background:transparent;color:#bec5ce;border-color:transparent;box-shadow:none;font-weight:400;
+}
+.dsu-summary .dsu-actions button[data-dsu-cancel]:is(:hover,:focus-visible) {
+ background:#ffffff14;color:#fff;
+}
