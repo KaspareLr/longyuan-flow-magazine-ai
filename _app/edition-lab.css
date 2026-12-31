@@ -88,3 +88,54 @@ body.magazine-home{background:linear-gradient(180deg,#eff3fc,transparent 430px),
 #lab .lead h2{font-size:23px}
 #lab .sectionHead{margin-top:30px}
 }
+#lab .identity{margin-top:32px;display:flex;align-items:center;justify-content:space-between;padding:28px 7%;border-radius:24px;background:linear-gradient(115deg,#fff,#e0eafa);min-height:284px}
+#lab .identity h1{font-size:48px;margin:10px 0}
+#lab .identity p{font-size:19px;line-height:1.7}
+#lab .actions{display:flex;align-items:center;gap:18px;margin-top:26px}
+#lab .plain{font-size:14px}
+#lab .reader-home .identity{background:linear-gradient(120deg,#fff,#f6eee0)}
+#lab .geo-home .identity{min-height:430px;background:linear-gradient(65deg,#111e22ac,transparent 90%),url(assets/nature-story/grassland.png) center/cover;color:white}
+#lab .geo-home .identity small{color:white}
+#lab .geo-home .pill:not(.dark){color:#131921}
+#lab .literary-home .identity{background:#fff url(assets/topics-generated/attention.png) right center/48% auto no-repeat;background-image:linear-gradient(90deg,white 46%,transparent 85%),url(assets/topics-generated/attention.png);background-size:100% 100%,58% auto}
+#lab :is(.geo-home,.literary-home,.reader-home) h1{font-family:'Songti SC',serif}
+#lab .markets{display:flex;align-items:center;justify-content:space-between;padding:20px 3%;background:white;border:1px solid #e4e7ed;border-radius:18px;margin-top:20px}
+#lab .markets small{display:block;font-size:13px}
+#lab .markets strong{font-size:22px;margin-right:10px}
+#lab .markets span{font-size:14px}
+.up{color:#bb3939}.down{color:#18845d}
+#lab .digest{grid-template-columns:1.12fr 1fr}
+#lab .digest .entry small{width:auto;font-size:12px}
+#lab .digest .entry{gap:10px}
+#lab .digest .entry:last-child{border:0}
+#lab .entry small:last-of-type{white-space:nowrap}
+#lab #shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:26px}
+#lab .issue{display:grid;text-align:center;gap:10px}
+#lab .issue img{width:100%;aspect-ratio: .73;object-fit:cover;box-shadow:0 6px 16px #101c3026;border-radius:3px 7px 7px 3px}
+#lab .latest{width:150px;margin-right:6%}
+#lab .issue:hover small,#lab .plain:hover,#lab .lead:hover h2{color:#365de0}
+#explore,#archive{scroll-margin-top:96px}
+@media(max-width:900px){
+#lab .markets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lab .markets br{display:none}
+#lab .markets strong{font-size:17px}
+#lab .digest{grid-template-columns:1fr}
+#lab #shelf{grid-template-columns:repeat(3,1fr);gap:12px}
+#lab .identity{padding:24px;position:relative;min-height:244px}
+#lab .identity h1{font-size:31px}
+#lab .identity p{font-size:15px;max-width:65%}
+#lab .identity .latest{position:absolute;right:16px;top:24px;width:24%;margin:0}
+#lab .identity .latest small{font-size:10px}
+#lab .actions{gap:12px;flex-wrap:wrap}
+#lab .actions .pill{font-size:13px;padding:0 11px}
+#lab .actions .plain{font-size:12px}
+#lab .identity .latest img{max-height:112px;width:auto;max-width:100%;margin:auto}
+#lab .literary-home .identity{background-size:100% 100%,auto 100%;background-image:linear-gradient(90deg,white 16%,#ffffff90),url(assets/topics-generated/attention.png)}
+#lab .entry small{font-size:12px}
+#lab .digest .paper{padding:16px}
+}
+
+#lab #rows .paper p{font:18px/2 'Songti SC',serif}
+#lab .literary-home .entry:last-child{border:0}
+#lab .photo:hover img{filter:brightness(1.08)}
+#lab .geo-home .plain:hover{color:white;text-decoration:underline}
