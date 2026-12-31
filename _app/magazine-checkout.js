@@ -140,7 +140,7 @@
    dialog.querySelector('[data-publication-balance]').textContent=format(available)+' 可用';
    const recovery=dialog.querySelector('[data-publication-recovery]');
    recovery.hidden=!needsFunds;
-   if(needsFunds)recovery.textContent=dsu.isMember?.()?'升级会员或购买额度':'购买会员';
+   if(needsFunds)recovery.textContent=dsu.recoveryLabel();
    payButton.hidden=needsFunds;
   }
   if(dsu){

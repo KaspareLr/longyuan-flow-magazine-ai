@@ -35,32 +35,16 @@
   const identity = p => p?.dsuId || (p && (p.email?.trim().toLowerCase() || p.nickname.trim().toLowerCase()));
   const key = id => 'qikan-dsu:' + id;
   const purchasedMembership=state=>Boolean(state.everMember||state.subscription||state.payments?.some(row=>/^(购买会员|会员续费) · /.test(row.title)));
-  function resetPurchasesOnReload(){
-    if(window.clubSession?.personalPreview)return;
-    let navigation=performance;
-    try{navigation=window.top.performance;}catch{}
-    if(navigation.getEntriesByType('navigation')[0]?.type!=='reload')return;
-    const resetKey='qikan-purchase-reset';
-    const stamp=String(navigation.timeOrigin);
-    const owner=identity(profile());
-    if(!owner)return;
-    try{
-      if(sessionStorage.getItem(resetKey)===stamp)return;
-      const ledger=JSON.parse(localStorage.getItem(key(owner))||'null');
-      if(plans[ledger?.subscription?.code]?.auto)return;
-      if(ledger){
-        const {walletEnabled}=ledger;
-        localStorage.setItem(key(owner),JSON.stringify({everMember:purchasedMembership(ledger),balance:0,subscription:null,records:[],walletEnabled}));
-      }
-      const contentKey='club-demo:reading-content:'+owner;
-      const content=JSON.parse(localStorage.getItem(contentKey)||'null');
-      if(Array.isArray(content)){
-        localStorage.setItem(contentKey,JSON.stringify(content.filter(row=>row.kind!=='issue'&&row.kind!=='subscription')));
-      }
-      sessionStorage.setItem(resetKey,stamp);
-    }catch{}
+  // Payment history survives reloads, including after the wallet is depleted.
+  const hasPaid=state=>purchasedMembership(state)||Boolean(
+    state.payments?.some(row=>row.amount>0)||state.records?.some(row=>row.wallet>0)
+  );
+  function recoveryLabel(){
+    const state=load(identity(profile()));
+    if(!active(state))return purchasedMembership(state)?'续费会员':'开通会员';
+    return state.subscription.code?.startsWith('pro')?'购买额度':'升级会员或购买额度';
   }
-  resetPurchasesOnReload();
+
   const month = time => new Intl.DateTimeFormat('sv-SE', {year:'numeric', month:'2-digit', timeZone:'Asia/Shanghai'}).format(time);
   function nextMonth(time, day) {
     const end = new Date(time);
@@ -125,7 +109,7 @@
   }
 
   function applyCharge(state, type, description, amount, article, publication) {
-    if(!purchasedMembership(state))throw Error('请先开通会员。');
+
     if (article && unlocked(state, article)) return;
     const quota = Math.min(remaining(state), amount);
     const wallet = amount - quota;
@@ -277,8 +261,8 @@
     <div class="invite-art" aria-hidden="true">
       <img alt="" decoding="async">
     </div>
-    <h2 id="dsu-invite-title" tabindex="-1" autofocus>请先开通期刊网会员</h2>
-    <p id="dsu-invite-rule">成为会员后，使用或充值 DSU 额度完成购买</p>
+    <h2 id="dsu-invite-title" tabindex="-1" autofocus>让每一次好奇，都有更多可能</h2>
+    <p id="dsu-invite-rule">开通期刊网会员，享受每月专属 DSU 额度。</p>
     <section aria-label="月度会员权益">
       <div>月度会员每月可用 <strong>${monthlyQuota} DSU</strong></div>
       <ul>
@@ -287,14 +271,15 @@
         <li><b>问答</b>向可信 AI 提问或追问</li>
       </ul>
     </section>
-    <a href="${esc(membershipURL)}">去开通会员</a>`;
+    <a href="${esc(membershipURL)}">查看会员权益</a>`;
   invitation.querySelector('button').onclick=()=>invitation.close();
   invitation.querySelector('a').onclick=()=>invitation.close();
   document.body.append(invitation);
 
-  function requireMember(){
+  function checkSpend(amount){
     if(!signedIn())return false;
-    if(purchasedMembership(load(identity(profile()))))return true;
+    const state=load(identity(profile()));
+    if(remaining(state)+walletAvailable(state)>=amount||hasPaid(state))return true;
     return showInvitation();
   }
   window.addEventListener('click',event=>{
@@ -346,11 +331,11 @@
   function showInsufficient(product){
     window.magazineCheckout.open({
       title:'单篇购买',product,issue:'永久有效',price:articlePrice,
-      dsu:{available:()=>summary().available,isMember:()=>summary().isMember,membershipURL,balanceOnly:true}
+      dsu:{available:()=>summary().available,recoveryLabel,membershipURL,balanceOnly:true}
     });
   }
   async function purchaseArticle(button){
-    if(button.disabled||!requireMember('article'))return false;
+    if(button.disabled||!checkSpend(articlePrice))return false;
     button.disabled=true;
     try{
       await change(state=>{
@@ -781,7 +766,7 @@
           <strong>${walletAvailable(state)} DSU 可用</strong>
           <p class="dsu-card-detail">单笔 ${minimum} DSU 起充</p>
         </div>
-        <button type="button" class="dsu-button" data-dsu-recharge>购买额度</button>
+        <a class="dsu-button" href="#/membership">购买额度</a>
         <div class="dsu-account-card-settings">
           <p class="dsu-card-detail">已消耗 ${walletUsage} / ${walletTotal} DSU</p>
           <div class="dsu-progress" role="progressbar" aria-label="充值额度消耗" aria-valuemin="0" aria-valuemax="${walletTotal||1}" aria-valuenow="${walletUsage}"><span data-usage="purchase" style="width:${walletTotal?100*walletUsage/walletTotal:0}%"></span></div>
@@ -861,7 +846,7 @@
   });
 
   function openRecharge(onDone){
-    if(!requireMember('recharge'))return;
+    if(!signedIn())return;
     const owner=identity(profile());
     window.magazineCheckout.open({
       title:'充值 DSU',product:'DSU 额度',minimum,success:'充值成功',onDone,
@@ -884,10 +869,11 @@
     window.addEventListener('club-session-change',reflectOwnership);
     function open(){
       const owner=identity(profile());
-      if(!owner||!trigger.isConnected||!requireMember(kind))return;
+      if(!owner||!trigger.isConnected)return;
       const publication=kind+':'+id;
       const hasPurchase=state=>state.records.some(record=>record.publication===publication&&(kind==='issue'||addMonths(record.time,12)>Date.now()));
       if(owned()){reflectOwnership();return;}
+      if(!checkSpend(options.price))return;
       const annual=kind==='subscription';
       const now=Date.now();
       const validity=time=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(time).replaceAll('-','.');
@@ -896,7 +882,7 @@
         title:annual?'期刊订购':'单期购买',
         product:annual?id:id==='dycy202609'?'第一财经 2026年09期':options.product,
         issue:annual?validity(now)+'–'+validity(addMonths(now,12)):'永久有效',
-        dsu:{available:()=>summary().available,isMember:()=>summary().isMember,membershipURL},
+        dsu:{available:()=>summary().available,recoveryLabel,membershipURL},
         onPaid:async amount=>{
           await change(state=>{
             if(identity(profile())!==owner)throw Error('账号已切换，请重新提交订单。');
@@ -916,7 +902,7 @@
 
   window.qikanDSU = {
     page(a) { return window.qikanArticleRoutes?.[articleId(a)]; },
-    panel, membership, summary, requireMember, mountPublicationPurchase, ownsIssue, confirmAI,
+    panel, membership, summary, checkSpend, mountPublicationPurchase, ownsIssue, confirmAI,
     aiPromptKey(kind){
       const owner=identity(profile());
       return owner?'qikan-ai-prompt:'+owner+':'+kind+':'+aiPrice:null;

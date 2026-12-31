@@ -37,7 +37,7 @@
   return history+question;
  }
  function presentQuote(request){
-  if(!qikanDSU.requireMember(request.report?.deep?'deep':'ai'))return;
+  if(!qikanDSU.checkSpend(qikanDSU.aiPrice))return;
   const sufficient=qikanDSU.summary().available>=qikanDSU.aiPrice;
   const preference=sufficient?qikanDSU.aiPromptKey('confirm'):null;
   quote={...request,preference};
@@ -61,7 +61,7 @@
     <div class="ai-cost-copy">
      <span class="ai-cost-title">每次 ${qikanDSU.aiPrice} DSU</span>
      <span>提问、追问、重新生成、深度搜索同价。</span>
-     <span class="ai-cost-balance">${guest?"登录后查看可用额度":sufficient?`当前可用 ${available} DSU`:'额度不足，请充值'}</span>
+     <span class="ai-cost-balance">${guest?"登录后查看可用额度":sufficient?`当前可用 ${available} DSU`:'当前额度不足'}</span>
      ${!guest&&sufficient&&request.preference?`<label class="ai-cost-choice"><input type="checkbox" data-ai-remember ${request.remember?'checked':''} ${request.charging?'disabled':''}><span>以后自动扣费，不再确认</span></label>`:''}
      ${request.error?`<span role="alert">${esc(request.error)}</span>`:''}
     </div>
@@ -518,7 +518,7 @@
  }
  // Use the same inline prompt for standalone guide and topic forms.
  function confirmAt(question,anchor){
-  if(!anchor||!qikanDSU.signedIn()||!qikanDSU.requireMember('ai'))return false;
+  if(!anchor||!qikanDSU.signedIn()||!qikanDSU.checkSpend(qikanDSU.aiPrice))return false;
   const preference=qikanDSU.aiPromptKey('confirm'),request={question,preference};
   if(!preference||anchor.previousElementSibling?.hasAttribute('data-local-quote'))return false;
   const host=document.createElement('div');

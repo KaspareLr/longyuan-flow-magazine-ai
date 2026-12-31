@@ -136,7 +136,7 @@
     event.preventDefault();
     const question = input.value.trim();
     if (!question || !canSend(form, question)) return input.focus();
-    if (!window.qikanDSU.requireMember(form.elements.mode.value === 'DEEP_RESEARCH' ? 'deep' : 'ai')) return;
+    if (!window.qikanDSU.checkSpend(qikanDSU.aiPrice)) return;
     window.longyuanConversation.startResearch('');
     const draft = chatForm.querySelector('textarea');
     draft.value = question;
